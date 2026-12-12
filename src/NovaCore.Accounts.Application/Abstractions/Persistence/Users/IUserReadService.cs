@@ -21,4 +21,17 @@ public interface IUserReadService
     Task<UserDetailDto[]> GetDetailsAsync(
         Guid[] ids,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Searches users by sign-in name or shown name.
+    /// </summary>
+    /// <param name="keyword">Text to look for; null lists everyone</param>
+    /// <param name="skip">Users to skip</param>
+    /// <param name="take">Users to return</param>
+    /// <returns>One page without emails, and the total count</returns>
+    Task<UserSearchResult> SearchAsync(
+        string? keyword,
+        int skip,
+        int take,
+        CancellationToken ct = default);
 }

@@ -35,6 +35,35 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         return [.. users.Select(ToDetail)];
     }
 
+    public async Task<UserSearchResult> SearchAsync(
+        string? keyword,
+        int skip,
+        int take,
+        CancellationToken ct = default)
+    {
+        var query = dbContext.Users
+            .AsNoTracking()
+            .Where(x => !x.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var pattern = $"%{keyword}%";
+
+            query = query.Where(x => EF.Functions.ILike(x.Username, pattern) || EF.Functions.ILike(x.DisplayName, pattern));
+        }
+
+        var total = await query.CountAsync(ct);
+        var page = await query
+            .OrderBy(x => x.Username)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(ct);
+        var items = page
+            .Select(x => new UserListItemDto(x.Id, x.Username, x.DisplayName, x.Status, null));
+
+        return new UserSearchResult([.. items], total);
+    }
+
     /// <summary>
     /// Picks the main phone, or the first one.
     /// </summary>
