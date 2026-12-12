@@ -16,6 +16,8 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     public UserStatus Status { get; private set; }
     /// <summary>Kind of user.</summary>
     public UserType UserType { get; private set; }
+    /// <summary>Whether the personal name was filled in.</summary>
+    public bool IsProfileCompleted { get; private set; }
     /// <summary>Last time the user was active.</summary>
     public DateTime? LastSeenAt { get; private set; }
     /// <summary>Whether the user is removed from normal queries.</summary>
@@ -91,6 +93,17 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
 
         Username = username;
         DisplayName = displayName;
+    }
+
+    /// <summary>
+    /// Changes the shown name.
+    /// </summary>
+    /// <param name="displayName">Name shown in the interface</param>
+    public void ChangeDisplayName(string displayName)
+    {
+        Guard.NotEmpty(displayName, "Display name");
+
+        DisplayName = displayName.Trim();
     }
 
     /// <summary>
@@ -181,6 +194,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
             language,
             timeZone,
             countryCode);
+        IsProfileCompleted = true;
     }
 
     /// <summary>
@@ -232,6 +246,23 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         Contacts.Add(contact);
 
         return contact;
+    }
+
+    /// <summary>
+    /// Sets the main contact of a channel, replacing the value of the current one.
+    /// </summary>
+    /// <param name="contactType">Channel</param>
+    /// <param name="value">Address or number</param>
+    public void SetPrimaryValue(
+        ContactType contactType,
+        string value)
+    {
+        var current = Contacts.FirstOrDefault(x => x.ContactType == contactType && x.IsPrimary);
+
+        if (current is null)
+            AddContact(contactType, value, isPrimary: true);
+        else if (current.Value != value)
+            current.ChangeValue(value);
     }
 
     /// <summary>

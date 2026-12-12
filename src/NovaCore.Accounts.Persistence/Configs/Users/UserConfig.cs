@@ -25,6 +25,9 @@ public sealed class UserConfig : IEntityTypeConfiguration<User>
         builder.Property(x => x.UserType)
             .IsRequired();
 
+        builder.Property(x => x.IsProfileCompleted)
+            .IsRequired();
+
         builder.Property(x => x.IsDeleted)
             .IsRequired();
 
