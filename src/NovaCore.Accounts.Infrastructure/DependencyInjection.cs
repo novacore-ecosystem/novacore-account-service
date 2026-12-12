@@ -36,6 +36,7 @@ public static class DependencyInjection
             .AddRedisCache(configuration["Cache:ConnectionString"]
                 ?? throw new InvalidOperationException("Cache:ConnectionString is not configured."))
             .AddSecurity(configuration)
+            .AddEmailVerification(configuration)
             .AddAccountCaching(configuration)
             .AddMessaging(configuration, _serviceName);
 
@@ -63,9 +64,27 @@ public static class DependencyInjection
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
-        services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
         services.AddScoped<IClientSettingsReader, ClientSettingsReader>();
         services.AddPasswordService();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers code delivery: through the notification service, or logged while that is off.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddEmailVerification(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(NotificationSettings.Section).Get<NotificationSettings>() ?? new();
+        if (settings.Enabled)
+            services.AddScoped<IEmailVerificationService, NotificationEmailVerificationService>();
+        else
+            services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
 
         return services;
     }
