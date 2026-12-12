@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: nova-prod
+
+resources:
+  - ../../../base/api
+  - ingress.yaml
+  - autoscaling.yaml
+
+components:
+  - ../vault
+
+images:
+  - name: account-service
+    newName: ghcr.io/novacore-ecosystem/account-service
+    # Set to the released version; never deploy a moving tag
+    newTag: 0.1.0

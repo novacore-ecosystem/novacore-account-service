@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: nova-dev
+
+resources:
+  - ../../../base/migrator
+
+components:
+  - ../vault
+
+configMapGenerator:
+  - name: account-migrator-config
+    behavior: merge
+    literals:
+      - Seeders__operators__Enabled=true
+      - Seeders__operators__processors__seedRootOperator__Enabled=true
+      - Seeders__services__Enabled=true
+      - Seeders__services__processors__seedServices__Enabled=true
+
+images:
+  - name: account-migrator
+    newName: ghcr.io/novacore-ecosystem/account-migrator
+    newTag: dev

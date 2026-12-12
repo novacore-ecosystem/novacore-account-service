@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: account-service
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: account-service
+      app.kubernetes.io/component: api
+  policyTypes: ["Ingress"]
+  ingress:
+    # REST: only through the ingress controller
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 8080
+    # gRPC: only namespaces whose services call the account service
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              novacore.io/account-consumer: "true"
+      ports:
+        - port: 5002

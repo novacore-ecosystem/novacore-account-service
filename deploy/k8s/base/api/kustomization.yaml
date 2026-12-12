@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+
+configMapGenerator:
+  - name: account-service-config
+    literals:
+      - ASPNETCORE_ENVIRONMENT=Production
+      # Trust the client address sent by the ingress, so the sign-in limit is per caller
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - ASPNETCORE_HTTP_PORT=8080
+      - ASPNETCORE_GRPC_PORT=5002
+      - HOME=/tmp
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: novacore
+    includeTemplates: true

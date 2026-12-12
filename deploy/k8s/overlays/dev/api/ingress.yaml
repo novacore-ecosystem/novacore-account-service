@@ -1,0 +1,49 @@
+# Only the REST routes are public; health, Swagger and gRPC stay inside the cluster
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: account-service
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["accounts.dev.example.com"]
+      secretName: account-service-tls
+  rules:
+    - host: accounts.dev.example.com
+      http:
+        paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  name: http
+          - path: /users
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  name: http
+          - path: /roles
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  name: http
+          - path: /permissions
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  name: http
+          - path: /positions
+            pathType: Prefix
+            backend:
+              service:
+                name: account-service
+                port:
+                  name: http
