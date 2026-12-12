@@ -4,6 +4,7 @@ using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
+using NovaCore.Accounts.Application.Features.Users.Commands.UpdateBasicInfo;
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetCurrentUser;
@@ -98,6 +99,27 @@ public sealed class UserHandlersTests
         var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
 
         await Should.ThrowAsync<NotFoundException>(() => handler.Handle(new GetCurrentUserQuery()));
+    }
+
+    [Fact]
+    public async Task UpdateBasicInfo_SetsDisplayNameAndPhone()
+    {
+        var user = User.Create(
+            Guid.CreateVersion7(),
+            "jane",
+            "jane",
+            UserType.Customer);
+        _currentUser.GetUserId().Returns(user.Id);
+        _userWrites
+            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var handler = new UpdateBasicInfoHandler(_currentUser, _userWrites, _snapshots);
+
+        await handler.Handle(new UpdateBasicInfoCommand(" Jane Doe ", "+84901234567"));
+
+        user.DisplayName.ShouldBe("Jane Doe");
+        user.Contacts.ShouldHaveSingleItem().Value.ShouldBe("+84901234567");
+        await _snapshots.Received(1).InvalidateAsync(user.Id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
