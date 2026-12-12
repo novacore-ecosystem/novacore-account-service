@@ -13,6 +13,15 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     public Email Email { get; private set; } = null!;
     /// <summary>Whether the address was confirmed.</summary>
     public bool EmailConfirmed { get; private set; }
+    /// <summary>Hash of the code sent to confirm the address.</summary>
+    [AuditIgnore]
+    public string? EmailVerificationCodeHash { get; private set; }
+    /// <summary>End of validity of the code.</summary>
+    public DateTime? EmailVerificationExpiresAt { get; private set; }
+    /// <summary>When the last code was sent.</summary>
+    public DateTime? EmailVerificationSentAt { get; private set; }
+    /// <summary>Wrong codes entered since the last send.</summary>
+    public int EmailVerificationFailedCount { get; private set; }
     /// <summary>Hashed password.</summary>
     [AuditIgnore]
     public string PasswordHash { get; private set; } = string.Empty;
@@ -96,7 +105,80 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     /// <summary>
     /// Marks the email as confirmed.
     /// </summary>
-    public void ConfirmEmail() => EmailConfirmed = true;
+    public void ConfirmEmail()
+    {
+        EmailConfirmed = true;
+        EmailVerificationCodeHash = null;
+        EmailVerificationExpiresAt = null;
+        EmailVerificationFailedCount = 0;
+    }
+
+    /// <summary>
+    /// Whether a new confirmation code may be sent now.
+    /// </summary>
+    /// <param name="minInterval">Least time between two sends</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when allowed</returns>
+    public bool CanSendEmailVerification(
+        TimeSpan minInterval,
+        DateTime now)
+        => !EmailConfirmed && (EmailVerificationSentAt is null || now - EmailVerificationSentAt >= minInterval);
+
+    /// <summary>
+    /// Stores a new confirmation code and resets the failure count.
+    /// </summary>
+    /// <param name="codeHash">Hash of the code</param>
+    /// <param name="expiresAt">End of validity of the code</param>
+    /// <param name="now">Current moment</param>
+    public void IssueEmailVerification(
+        string codeHash,
+        DateTime expiresAt,
+        DateTime now)
+    {
+        Guard.NotEmpty(codeHash, "Code hash");
+
+        EmailVerificationCodeHash = codeHash;
+        EmailVerificationExpiresAt = expiresAt;
+        EmailVerificationSentAt = now;
+        EmailVerificationFailedCount = 0;
+    }
+
+    /// <summary>
+    /// Checks a code and confirms the email when it matches.
+    /// </summary>
+    /// <param name="codeHash">Hash of the code entered</param>
+    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when the email became confirmed</returns>
+    public bool TryConfirmEmail(
+        string codeHash,
+        int maxFailures,
+        DateTime now)
+    {
+        if (EmailConfirmed) return true;
+
+        if (EmailVerificationCodeHash is null || EmailVerificationFailedCount >= maxFailures || now >= EmailVerificationExpiresAt)
+            return false;
+
+        if (!string.Equals(EmailVerificationCodeHash, codeHash, StringComparison.Ordinal))
+        {
+            EmailVerificationFailedCount++;
+            return false;
+        }
+
+        ConfirmEmail();
+
+        return true;
+    }
+
+    /// <summary>
+    /// Lets an account that waited for approval sign in.
+    /// </summary>
+    public void Approve()
+    {
+        if (Status == AccountStatus.PendingApproval)
+            Status = AccountStatus.Active;
+    }
 
     /// <summary>
     /// Allows sign in.

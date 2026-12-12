@@ -15,4 +15,6 @@ public enum AccountStatus : byte
     Suspended = 3,
     /// <summary>Removed.</summary>
     Deleted = 4,
+    /// <summary>Waits for an administrator to approve it.</summary>
+    PendingApproval = 5,
 }
