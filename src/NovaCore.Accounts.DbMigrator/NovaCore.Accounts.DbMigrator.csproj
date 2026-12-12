@@ -9,4 +9,15 @@
     <ProjectReference Include="..\NovaCore.Accounts.Infrastructure\NovaCore.Accounts.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="NovaCore.BuildingBlock.Migration" />
+    <PackageReference Include="NovaCore.BuildingBlock.Vault" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>

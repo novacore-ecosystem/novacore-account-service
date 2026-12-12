@@ -6,4 +6,18 @@
     <ProjectReference Include="..\NovaCore.Accounts.Persistence\NovaCore.Accounts.Persistence.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" />
+    <PackageReference Include="NovaCore.BuildingBlock.Contract.Grpc" />
+    <PackageReference Include="NovaCore.BuildingBlock.Grpc" />
+    <PackageReference Include="NovaCore.BuildingBlock.Observability.Logging" />
+    <PackageReference Include="NovaCore.BuildingBlock.Observability.Tracing" />
+    <PackageReference Include="NovaCore.BuildingBlock.Observability.Logging.Seq" />
+    <PackageReference Include="NovaCore.BuildingBlock.Web.Swagger" />
+    <PackageReference Include="Carter" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="NovaCore.BuildingBlock.Web" />
+    <PackageReference Include="NovaCore.BuildingBlock.Vault" />
+  </ItemGroup>
+
 </Project>
