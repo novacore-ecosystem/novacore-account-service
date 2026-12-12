@@ -16,7 +16,9 @@ public sealed class AccountGrpcServiceImpl(ISender sender) : AccountGrpcService.
 
         if (!Guid.TryParse(request.UserId, out var userId)) return response;
 
-        var roles = await sender.Send(new GetUserRolesQuery(userId), context.CancellationToken);
+        var query = new GetUserRolesQuery(userId);
+
+        var roles = await sender.Send(query, context.CancellationToken);
         response.Roles.AddRange(roles);
 
         return response;
@@ -26,7 +28,8 @@ public sealed class AccountGrpcServiceImpl(ISender sender) : AccountGrpcService.
         CheckEmailExistsRequest request,
         ServerCallContext context)
     {
-        var id = await sender.Send(new CheckEmailExistsQuery(request.Email), context.CancellationToken);
+        var query = new CheckEmailExistsQuery(request.Email);
+        var id = await sender.Send(query, context.CancellationToken);
 
         return new CheckEmailExistsResponse
         {

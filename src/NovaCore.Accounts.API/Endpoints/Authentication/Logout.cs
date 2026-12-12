@@ -13,7 +13,8 @@ public sealed class LogoutEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await sender.Send(new LogoutCommand(request.RefreshToken), ct);
+            var command = new LogoutCommand(request.RefreshToken);
+            await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
         .WithTags("Authentication")

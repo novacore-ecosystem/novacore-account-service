@@ -17,7 +17,8 @@ public sealed class UpdateRoleEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await sender.Send(new UpdateRoleCommand(id, request.Name, request.Description), ct);
+            var command = new UpdateRoleCommand(id, request.Name, request.Description);
+            await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles")

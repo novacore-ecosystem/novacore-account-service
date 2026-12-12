@@ -11,7 +11,8 @@ public sealed class GetCurrentUserEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new GetCurrentUserQuery(), ct);
+            var query = new GetCurrentUserQuery();
+            var result = await sender.Send(query, ct);
             return ApiResponse<CurrentUserDto>.Ok(result);
         })
         .WithTags("Users")

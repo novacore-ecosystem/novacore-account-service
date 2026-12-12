@@ -13,7 +13,8 @@ public sealed class GetRoleEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new GetRoleQuery(id), ct);
+            var query = new GetRoleQuery(id);
+            var result = await sender.Send(query, ct);
             return ApiResponse<RoleDetailDto>.Ok(result);
         })
         .WithTags("Roles")

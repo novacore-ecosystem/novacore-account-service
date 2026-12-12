@@ -12,7 +12,8 @@ public sealed class DeleteUserEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await sender.Send(new DeleteUserCommand(id), ct);
+            var command = new DeleteUserCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
         .WithTags("Users")

@@ -56,7 +56,9 @@ public sealed class UserGrpcServiceImpl(ISender sender) : UserGrpcService.UserGr
             .OfType<Guid>()
             .ToArray();
 
-        var users = await sender.Send(new GetUsersByIdsQuery(ids), ct);
+        var query = new GetUsersByIdsQuery(ids);
+
+        var users = await sender.Send(query, ct);
 
         return [.. users.Select(ToItem)];
     }

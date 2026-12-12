@@ -13,7 +13,8 @@ public sealed class GetUserByIdEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new GetUserByIdQuery(id), ct);
+            var query = new GetUserByIdQuery(id);
+            var result = await sender.Send(query, ct);
             return ApiResponse<UserDetailDto>.Ok(result);
         })
         .WithTags("Users")

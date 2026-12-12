@@ -12,7 +12,8 @@ public sealed class DeleteRoleEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await sender.Send(new DeleteRoleCommand(id), ct);
+            var command = new DeleteRoleCommand(id);
+            await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles")

@@ -12,7 +12,8 @@ public sealed class ListPermissionsEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new ListPermissionsQuery(), ct);
+            var query = new ListPermissionsQuery();
+            var result = await sender.Send(query, ct);
             return ApiResponse<PermissionDto[]>.Ok(result);
         })
         .WithTags("Permissions")

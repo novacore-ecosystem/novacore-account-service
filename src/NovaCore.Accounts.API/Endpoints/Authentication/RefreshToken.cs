@@ -14,7 +14,8 @@ public sealed class RefreshTokenEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new RefreshTokenCommand(request.RefreshToken), ct);
+            var command = new RefreshTokenCommand(request.RefreshToken);
+            var result = await sender.Send(command, ct);
             return ApiResponse<AuthTokensResult>.Ok(result);
         })
         .WithTags("Authentication")

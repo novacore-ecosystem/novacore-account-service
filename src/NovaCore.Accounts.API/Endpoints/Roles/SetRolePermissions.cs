@@ -15,7 +15,8 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            await sender.Send(new SetRolePermissionsCommand(id, request.Permissions), ct);
+            var command = new SetRolePermissionsCommand(id, request.Permissions);
+            await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles")

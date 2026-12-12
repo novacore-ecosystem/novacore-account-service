@@ -12,7 +12,8 @@ public sealed class ListRolesEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var result = await sender.Send(new ListRolesQuery(), ct);
+            var query = new ListRolesQuery();
+            var result = await sender.Send(query, ct);
             return ApiResponse<RoleDto[]>.Ok(result);
         })
         .WithTags("Roles")
