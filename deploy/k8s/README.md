@@ -24,8 +24,9 @@ The reference is `appsettings.json` of the API and the migrator: every `{{name}}
 |---|---|
 | `ConnectionStrings__DefaultConnection` | PostgreSQL of this service |
 | `Cache__ConnectionString` | Redis (refresh tokens, cache) |
-| `Mongo__ConnectionString` | Mongo shared by services, holds the outbox |
+| `Mongo__ConnectionString` | Mongo shared by services, holds the outbox and inbox |
 | `Kafka__BootstrapServers` | Brokers |
+| `Notifications__Enabled` | `true` publishes verification codes as events for delivery; `false` writes a fixed code to the log, never use it in production |
 | `Jwt__SecretKey`, `Jwt__Issuer`, `Jwt__Audience` | Access tokens (key of 32+ characters) |
 | `Encryption__Keys__v1` | Base64 32-byte key (`openssl rand -base64 32`) protecting MFA secrets. To rotate, add `v2` and set `Encryption__ActiveKeyId` |
 | `ServiceAccess__ApiKey` | Key of service-to-service gRPC calls |
