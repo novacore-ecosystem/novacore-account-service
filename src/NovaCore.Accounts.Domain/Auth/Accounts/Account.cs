@@ -83,6 +83,17 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     #region Lifecycle
 
     /// <summary>
+    /// Changes the sign-in name.
+    /// </summary>
+    /// <param name="username">New sign-in name</param>
+    public void ChangeUsername(string username)
+    {
+        Guard.NotEmpty(username, "Username");
+
+        Username = NormalizeUsername(username);
+    }
+
+    /// <summary>
     /// Marks the email as confirmed.
     /// </summary>
     public void ConfirmEmail() => EmailConfirmed = true;

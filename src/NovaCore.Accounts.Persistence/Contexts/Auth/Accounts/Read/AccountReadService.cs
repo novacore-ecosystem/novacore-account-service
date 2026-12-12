@@ -39,6 +39,14 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
         return await dbContext.Accounts.AnyAsync(x => x.Username == username || x.Email == normalizedEmail, ct);
     }
 
+    public async Task<bool> IsUsernameTakenAsync(
+        string username,
+        Guid exceptAccountId,
+        CancellationToken ct = default)
+    {
+        return await dbContext.Accounts.AnyAsync(x => x.Username == username && x.Id != exceptAccountId, ct);
+    }
+
     public async Task<string[]> GetEffectivePermissionsAsync(
         Guid accountId,
         CancellationToken ct = default)

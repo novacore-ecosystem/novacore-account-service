@@ -35,6 +35,17 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Whether another account uses a sign-in name.
+    /// </summary>
+    /// <param name="username">Normalized sign-in name</param>
+    /// <param name="exceptAccountId">Account to leave out</param>
+    /// <returns>True when taken</returns>
+    Task<bool> IsUsernameTakenAsync(
+        string username,
+        Guid exceptAccountId,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Resolves the permissions an account holds through its roles.
     /// </summary>
     /// <param name="accountId">Account id</param>
