@@ -97,6 +97,49 @@ public static class DependencyInjection
     {
         services.ConfigureAuditHierarchy(builder =>
         {
+            builder.Entity<Account>().IsRoot(x => x.Id);
+            builder.Entity<AccountRole>()
+                .BelongsTo<Account>(x => x.AccountId);
+            builder.Entity<AccountPosition>()
+                .BelongsTo<Account>(x => x.AccountId);
+            builder.Entity<PasswordHistory>()
+                .BelongsTo<Account>(x => x.AccountId);
+            builder.Entity<Device>().IsRoot(x => x.Id);
+            builder.Entity<Session>().IsRoot(x => x.Id);
+            builder.Entity<RefreshToken>().IsRoot(x => x.Id);
+            builder.Entity<LoginHistory>().IsRoot(x => x.Id);
+            builder.Entity<Role>().IsRoot(x => x.Id);
+            builder.Entity<RoleTranslation>()
+                .BelongsTo<Role>(x => x.Id);
+            builder.Entity<Position>().IsRoot(x => x.Id);
+            builder.Entity<PositionRole>()
+                .BelongsTo<Position>(x => x.PositionId);
+            builder.Entity<PositionTranslation>()
+                .BelongsTo<Position>(x => x.Id);
+            builder.Entity<PermissionGroup>().IsRoot(x => x.Id);
+            builder.Entity<PermissionGroupTranslation>()
+                .BelongsTo<PermissionGroup>(x => x.Id);
+            builder.Entity<PermissionDefinition>().IsRoot(x => x.Id);
+            builder.Entity<PermissionDefinitionTranslation>()
+                .BelongsTo<PermissionDefinition>(x => x.Id);
+            builder.Entity<PermissionGrant>().IsRoot(x => x.Id);
+            builder.Entity<User>().IsRoot(x => x.Id);
+            builder.Entity<UserProfile>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserAvatar>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserContact>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserAddress>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserSetting>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserNotificationSetting>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserPrivacySetting>()
+                .BelongsTo<User>(x => x.UserId);
+            builder.Entity<UserVerification>()
+                .BelongsTo<User>(x => x.UserId);
         });
 
         return services;
