@@ -6,6 +6,6 @@ public sealed record RoleDetailDto(
     string Name,
     string? Description,
     bool IsStatic,
-    bool IsPublic,
     bool IsDefault,
-    string[] Permissions);
+    string[] Permissions,
+    RoleTranslationDto[] Translations);

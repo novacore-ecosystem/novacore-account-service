@@ -65,11 +65,38 @@ public sealed class PrivilegeGuardTests
     }
 
     [Fact]
-    public async Task EnsureRoleEditable_StaticRole_ThrowsForbidden()
+    public async Task EnsureRoleDeletable_StaticRoleByNonRoot_ThrowsForbidden()
     {
         var id = Guid.NewGuid();
         _protected.IsStaticRoleAsync(id, Arg.Any<CancellationToken>()).Returns(true);
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "role:manage" });
 
-        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureRoleEditableAsync(id));
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureRoleDeletableAsync(id));
+    }
+
+    [Fact]
+    public async Task EnsureRoleDeletable_StaticRoleByRoot_Passes()
+    {
+        var id = Guid.NewGuid();
+        _protected.IsStaticRoleAsync(id, Arg.Any<CancellationToken>()).Returns(true);
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "system:root" });
+
+        await Should.NotThrowAsync(() => _guard.EnsureRoleDeletableAsync(id));
+    }
+
+    [Fact]
+    public void EnsureHolds_MissingPermission_ThrowsForbidden()
+    {
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "role:manage" });
+
+        Should.Throw<ForbiddenException>(() => _guard.EnsureHolds("role:set-default"));
+    }
+
+    [Fact]
+    public void EnsureRoot_NonRoot_ThrowsForbidden()
+    {
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "role:manage" });
+
+        Should.Throw<ForbiddenException>(() => _guard.EnsureRoot("do it"));
     }
 }

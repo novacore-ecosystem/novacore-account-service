@@ -14,8 +14,6 @@ public sealed class SetRolePermissionsHandler(
         SetRolePermissionsCommand request,
         CancellationToken ct = default)
     {
-        await privilegeGuard.EnsureRoleEditableAsync(request.Id, ct);
-
         var role = await roleReadService.GetDetailAsync(request.Id, ct)
             ?? throw new NotFoundException("Role", request.Id);
         var permissions = request.Permissions.Distinct().ToArray();

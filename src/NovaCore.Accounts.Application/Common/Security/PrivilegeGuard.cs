@@ -10,14 +10,26 @@ public sealed class PrivilegeGuard(
 {
     public void EnsureCanGrant(IReadOnlyCollection<string> permissionKeys)
     {
+        if (IsRoot()) return;
+
         var held = currentUser.GetPermissions();
-
-        if (held.Contains(PlatformPermissions.Root)) return;
-
         var missing = permissionKeys.Where(x => !held.Contains(x)).ToArray();
 
         if (missing.Length > 0)
             throw new ForbiddenException($"Cannot grant permissions you do not hold: {string.Join(", ", missing)}.");
+    }
+
+    public void EnsureHolds(string permissionKey)
+    {
+        if (IsRoot() || currentUser.GetPermissions().Contains(permissionKey)) return;
+
+        throw new ForbiddenException($"Permission \"{permissionKey}\" is required.");
+    }
+
+    public void EnsureRoot(string action)
+    {
+        if (!IsRoot())
+            throw new ForbiddenException($"Only root can {action}.");
     }
 
     public async Task EnsureCanModifyAccountAsync(
@@ -33,11 +45,17 @@ public sealed class PrivilegeGuard(
             throw new ForbiddenException("Root accounts cannot be changed.");
     }
 
-    public async Task EnsureRoleEditableAsync(
+    public async Task EnsureRoleDeletableAsync(
         Guid roleId,
         CancellationToken ct = default)
     {
         if (await protectedSubjects.IsStaticRoleAsync(roleId, ct))
-            throw new ForbiddenException("Static roles cannot be changed.");
+            EnsureRoot("delete a static role");
     }
+
+    /// <summary>
+    /// Whether the caller holds the root permission.
+    /// </summary>
+    /// <returns>True for root</returns>
+    private bool IsRoot() => currentUser.GetPermissions().Contains(PlatformPermissions.Root);
 }

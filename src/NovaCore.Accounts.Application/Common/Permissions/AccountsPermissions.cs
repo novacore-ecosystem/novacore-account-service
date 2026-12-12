@@ -23,8 +23,10 @@ public static class AccountsPermissions
     {
         /// <summary>Read roles.</summary>
         public const string View = "role:view";
-        /// <summary>Change roles and their permissions.</summary>
+        /// <summary>Create, rename, translate and delete roles and change their permissions.</summary>
         public const string Manage = "role:manage";
+        /// <summary>Choose which roles new accounts receive.</summary>
+        public const string SetDefault = "role:set-default";
     }
 
     /// <summary>

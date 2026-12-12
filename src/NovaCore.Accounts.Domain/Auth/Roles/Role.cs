@@ -11,7 +11,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     public RoleCode Code { get; private set; } = null!;
     /// <summary>Explanation.</summary>
     public string? Description { get; private set; }
-    /// <summary>Whether it is fixed by the platform; it cannot be edited, deleted or have its permissions replaced.</summary>
+    /// <summary>Whether it is fixed by the platform; only root can delete it or switch this flag, others may still rename and translate it.</summary>
     public bool IsStatic { get; private set; }
     /// <summary>Whether other tenants can see and use it.</summary>
     public bool IsPublic { get; private set; }
@@ -58,7 +58,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
 
     // ============================================================================
     // Details
-    // Name and explanation; system roles keep their name.
+    // Name and explanation.
     // ============================================================================
     #region Details
 
@@ -68,8 +68,6 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// <param name="name">Name</param>
     public void Rename(string name)
     {
-        EnsureNotStatic();
-
         Guard.NotEmpty(name, "Role name");
 
         Name = name;
@@ -79,12 +77,27 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// Replaces the explanation.
     /// </summary>
     /// <param name="description">Explanation</param>
-    public void UpdateDescription(string? description)
-    {
-        EnsureNotStatic();
+    public void UpdateDescription(string? description) => Description = description;
 
-        Description = description;
-    }
+    #endregion
+
+    // ============================================================================
+    // Flags
+    // Switches that change how the role is protected and used.
+    // ============================================================================
+    #region Flags
+
+    /// <summary>
+    /// Marks the role as given to new accounts or not.
+    /// </summary>
+    /// <param name="isDefault">Is given to new accounts</param>
+    public void SetDefault(bool isDefault) => IsDefault = isDefault;
+
+    /// <summary>
+    /// Marks the role as fixed by the platform or not.
+    /// </summary>
+    /// <param name="isStatic">Is fixed by the platform</param>
+    public void SetStatic(bool isStatic) => IsStatic = isStatic;
 
     #endregion
 
@@ -114,13 +127,4 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     }
 
     #endregion
-
-    /// <summary>
-    /// Fails when the role is fixed by the platform.
-    /// </summary>
-    private void EnsureNotStatic()
-    {
-        if (IsStatic)
-            throw ExceptionFactory.InvalidState("A static role cannot be changed.");
-    }
 }

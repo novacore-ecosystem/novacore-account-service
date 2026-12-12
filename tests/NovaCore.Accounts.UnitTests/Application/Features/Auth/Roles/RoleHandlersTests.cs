@@ -2,9 +2,13 @@ using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.CreateRole;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.DeleteRole;
+using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRoleDefault;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRolePermissions;
+using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRoleStatic;
+using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.TranslateRole;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.UpdateRole;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Queries.GetRole;
@@ -29,50 +33,137 @@ public sealed class RoleHandlersTests
         _guard,
         _protected);
 
+    private static Role CreateRole() => Role.Create("Old", RoleCode.Create("editor"));
+
+    private void CaptureChange(Role role) => _writes
+        .UpdateAsync(role.Id, Arg.Do<Action<Role>>(change => change(role)), Arg.Any<CancellationToken>())
+        .Returns(Task.CompletedTask);
+
     [Fact]
     public async Task CreateRole_ExistingCode_ThrowsConflict()
     {
         _reads.FindIdByCodeAsync("editor", Arg.Any<CancellationToken>()).Returns(Guid.NewGuid());
-        var handler = new CreateRoleHandler(_reads, _writes);
+        var handler = new CreateRoleHandler(_reads, _writes, _guard);
 
         await Should.ThrowAsync<ConflictException>(() => handler.Handle(new CreateRoleCommand("editor", "Editor", null)));
     }
 
     [Fact]
-    public async Task CreateRole_NewCode_AddsRoleAndReturnsId()
+    public async Task CreateRole_PlainRole_NeedsNoSpecialPermission()
     {
-        var handler = new CreateRoleHandler(_reads, _writes);
+        var handler = new CreateRoleHandler(_reads, _writes, _guard);
 
         var id = await handler.Handle(new CreateRoleCommand("editor", "Editor", "Edits content"));
 
+        _guard.DidNotReceiveWithAnyArgs().EnsureHolds(default!);
+        _guard.DidNotReceiveWithAnyArgs().EnsureRoot(default!);
         await _writes.Received(1).AddAsync(
-            Arg.Is<Role>(x => x!.Id == id && x.Code.Value == "editor" && x.Name == "Editor"),
+            Arg.Is<Role>(x => x!.Id == id && x.Code.Value == "editor" && !x.IsDefault && !x.IsStatic),
             Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task UpdateRole_RenamesRole()
+    public async Task CreateRole_Default_RequiresSetDefaultPermission()
     {
-        var role = Role.Create("Old", RoleCode.Create("editor"));
-        _writes
-            .UpdateAsync(role.Id, Arg.Do<Action<Role>>(change => change(role)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        var handler = new UpdateRoleHandler(_writes, _guard);
+        var handler = new CreateRoleHandler(_reads, _writes, _guard);
 
-        await handler.Handle(new UpdateRoleCommand(role.Id, "New", "Text"));
+        await handler.Handle(new CreateRoleCommand("editor", "Editor", null, IsDefault: true));
+
+        _guard.Received(1).EnsureHolds(AccountsPermissions.Role.SetDefault);
+    }
+
+    [Fact]
+    public async Task CreateRole_Static_RequiresRoot_AndStopsWhenRefused()
+    {
+        _guard.When(x => x.EnsureRoot(Arg.Any<string>())).Do(_ => throw new ForbiddenException("no"));
+        var handler = new CreateRoleHandler(_reads, _writes, _guard);
+
+        await Should.ThrowAsync<ForbiddenException>(() => handler.Handle(new CreateRoleCommand("editor", "Editor", null, IsStatic: true)));
+
+        await _writes.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task UpdateRole_RenamesRole_EvenWhenStatic()
+    {
+        var role = Role.Create("Old", RoleCode.Create("editor"), isStatic: true);
+        CaptureChange(role);
+
+        await new UpdateRoleHandler(_writes).Handle(new UpdateRoleCommand(role.Id, "New", "Text"));
 
         role.Name.ShouldBe("New");
         role.Description.ShouldBe("Text");
     }
 
     [Fact]
-    public async Task DeleteRole_Delegates()
+    public async Task TranslateRole_AddsTranslation()
+    {
+        var role = CreateRole();
+        CaptureChange(role);
+
+        await new TranslateRoleHandler(_writes).Handle(new TranslateRoleCommand(role.Id, "vi", "Biên tập viên", null));
+
+        role.Translations.Single().DisplayName.ShouldBe("Biên tập viên");
+    }
+
+    [Fact]
+    public async Task DeleteRole_ChecksGuardThenDeletes()
     {
         var id = Guid.NewGuid();
+        _reads.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.NewGuid()]);
 
-        await new DeleteRoleHandler(_writes, _guard).Handle(new DeleteRoleCommand(id));
+        await new DeleteRoleHandler(_reads, _writes, _guard).Handle(new DeleteRoleCommand(id));
 
+        await _guard.Received(1).EnsureRoleDeletableAsync(id, Arg.Any<CancellationToken>());
         await _writes.Received(1).DeleteAsync(id, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteRole_LastDefault_ThrowsConflict()
+    {
+        var id = Guid.NewGuid();
+        _reads.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([id]);
+
+        await Should.ThrowAsync<ConflictException>(() => new DeleteRoleHandler(_reads, _writes, _guard).Handle(new DeleteRoleCommand(id)));
+
+        await _writes.DidNotReceiveWithAnyArgs().DeleteAsync(default, default);
+    }
+
+    [Fact]
+    public async Task SetRoleDefault_RequiresPermission_AndSwitchesFlag()
+    {
+        var role = CreateRole();
+        CaptureChange(role);
+        _reads.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([]);
+        var handler = new SetRoleDefaultHandler(_reads, _writes, _guard);
+
+        await handler.Handle(new SetRoleDefaultCommand(role.Id, true));
+
+        _guard.Received(1).EnsureHolds(AccountsPermissions.Role.SetDefault);
+        role.IsDefault.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task SetRoleDefault_TurningOffTheLastDefault_ThrowsConflict()
+    {
+        var id = Guid.NewGuid();
+        _reads.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([id]);
+        var handler = new SetRoleDefaultHandler(_reads, _writes, _guard);
+
+        await Should.ThrowAsync<ConflictException>(() => handler.Handle(new SetRoleDefaultCommand(id, false)));
+    }
+
+    [Fact]
+    public async Task SetRoleStatic_RequiresRoot_AndRefreshesProtectedLists()
+    {
+        var role = CreateRole();
+        CaptureChange(role);
+
+        await new SetRoleStaticHandler(_writes, _guard, _protected).Handle(new SetRoleStaticCommand(role.Id, true));
+
+        _guard.Received(1).EnsureRoot(Arg.Any<string>());
+        role.IsStatic.ShouldBeTrue();
+        await _protected.Received(1).RefreshAsync(Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -80,7 +171,7 @@ public sealed class RoleHandlersTests
     {
         var id = Guid.NewGuid();
         _reads.GetDetailAsync(id, Arg.Any<CancellationToken>())
-            .Returns(new RoleDetailDto(id, "editor", "Editor", null, false, false, false, ["a:view"]));
+            .Returns(new RoleDetailDto(id, "editor", "Editor", null, false, false, ["a:view"], []));
 
         await CreateSetPermissionsHandler().Handle(new SetRolePermissionsCommand(id, ["a:view", "a:view", "b:view"]));
 
@@ -97,7 +188,7 @@ public sealed class RoleHandlersTests
     {
         var id = Guid.NewGuid();
         _reads.GetDetailAsync(id, Arg.Any<CancellationToken>())
-            .Returns(new RoleDetailDto(id, "editor", "Editor", null, false, false, false, []));
+            .Returns(new RoleDetailDto(id, "editor", "Editor", null, false, false, [], []));
         _guard.When(x => x.EnsureCanGrant(Arg.Any<IReadOnlyCollection<string>>())).Do(_ => throw new ForbiddenException("no"));
 
         await Should.ThrowAsync<ForbiddenException>(() => CreateSetPermissionsHandler().Handle(new SetRolePermissionsCommand(id, ["x:manage"])));
@@ -105,16 +196,6 @@ public sealed class RoleHandlersTests
         await _writes.DidNotReceiveWithAnyArgs().ReplacePermissionsAsync(default, default!, default);
     }
 
-    [Fact]
-    public async Task UpdateRole_StaticRole_ChecksGuardFirst()
-    {
-        var id = Guid.NewGuid();
-        _guard.When(x => x.EnsureRoleEditableAsync(id, Arg.Any<CancellationToken>())).Do(_ => throw new ForbiddenException("static"));
-
-        await Should.ThrowAsync<ForbiddenException>(() => new UpdateRoleHandler(_writes, _guard).Handle(new UpdateRoleCommand(id, "N", null)));
-
-        await _writes.DidNotReceiveWithAnyArgs().UpdateAsync(default, default!, default);
-    }
     [Fact]
     public async Task GetRole_Missing_ThrowsNotFound()
     {
@@ -126,7 +207,7 @@ public sealed class RoleHandlersTests
     [Fact]
     public async Task ListRoles_ReturnsReadResult()
     {
-        RoleDto[] roles = [new(Guid.NewGuid(), "user", "User", null, false, true, true)];
+        RoleDto[] roles = [new(Guid.NewGuid(), "user", "User", null, true, true)];
         _reads.ListAsync(Arg.Any<CancellationToken>()).Returns(roles);
 
         var result = await new ListRolesHandler(_reads).Handle(new ListRolesQuery());

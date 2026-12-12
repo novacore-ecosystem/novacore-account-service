@@ -9,7 +9,6 @@ public sealed class RoleTests
         "Editor",
         RoleCode.Create("editor"),
         isStatic: isStatic,
-        isPublic: true,
         isDefault: true);
 
     [Fact]
@@ -17,26 +16,29 @@ public sealed class RoleTests
     {
         var role = CreateRole();
 
-        role.IsPublic.ShouldBeTrue();
         role.IsDefault.ShouldBeTrue();
         role.IsStatic.ShouldBeFalse();
     }
 
     [Fact]
-    public void Rename_StaticRole_Throws()
-        => Should.Throw<Exception>(() => CreateRole(isStatic: true).Rename("Other"));
-
-    [Fact]
-    public void UpdateDescription_StaticRole_Throws()
-        => Should.Throw<Exception>(() => CreateRole(isStatic: true).UpdateDescription("Text"));
-
-    [Fact]
-    public void Rename_NormalRole_ChangesName()
+    public void Rename_StaticRole_StillAllowed()
     {
-        var role = CreateRole();
+        var role = CreateRole(isStatic: true);
 
         role.Rename("Other");
 
         role.Name.ShouldBe("Other");
+    }
+
+    [Fact]
+    public void SetFlags_SwitchesThem()
+    {
+        var role = CreateRole();
+
+        role.SetDefault(false);
+        role.SetStatic(true);
+
+        role.IsDefault.ShouldBeFalse();
+        role.IsStatic.ShouldBeTrue();
     }
 }

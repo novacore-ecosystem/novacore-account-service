@@ -30,6 +30,9 @@ public sealed class RegisterHandler(
 
         var roleIds = await roleReadService.FindDefaultIdsAsync(ct);
 
+        if (roleIds.Length == 0)
+            throw new ConflictException("No default role is configured; registration is unavailable.");
+
         var id = Guid.CreateVersion7();
         var name = PersonalName.Create(
             request.FirstName,

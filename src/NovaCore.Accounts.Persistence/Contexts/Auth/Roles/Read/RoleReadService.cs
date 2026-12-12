@@ -41,7 +41,6 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
                 x.Name,
                 x.Description,
                 x.IsStatic,
-                x.IsPublic,
                 x.IsDefault))
             .ToArrayAsync(ct);
     }
@@ -52,6 +51,7 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
     {
         var role = await dbContext.Roles
             .AsNoTracking()
+            .Include(x => x.Translations)
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
         if (role is null) return null;
@@ -72,8 +72,13 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             role.Name,
             role.Description,
             role.IsStatic,
-            role.IsPublic,
             role.IsDefault,
-            [.. permissions.Select(x => x.Value).Order()]);
+            [.. permissions.Select(x => x.Value).Order()],
+            [.. role.Translations
+                .OrderBy(x => x.LanguageCode.Value)
+                .Select(x => new RoleTranslationDto(
+                    x.LanguageCode.Value,
+                    x.DisplayName,
+                    x.Description))]);
     }
 }

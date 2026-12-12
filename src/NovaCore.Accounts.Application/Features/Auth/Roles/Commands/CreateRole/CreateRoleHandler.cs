@@ -1,4 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 
@@ -6,12 +8,19 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.CreateRole;
 
 public sealed class CreateRoleHandler(
     IRoleReadService roleReadService,
-    IRoleWriteService roleWriteService) : ICommandHandler<CreateRoleCommand, Guid>
+    IRoleWriteService roleWriteService,
+    IPrivilegeGuard privilegeGuard) : ICommandHandler<CreateRoleCommand, Guid>
 {
     public async Task<Guid> Handle(
         CreateRoleCommand request,
         CancellationToken ct = default)
     {
+        if (request.IsDefault)
+            privilegeGuard.EnsureHolds(AccountsPermissions.Role.SetDefault);
+
+        if (request.IsStatic)
+            privilegeGuard.EnsureRoot("create a static role");
+
         var code = RoleCode.Create(request.Code);
 
         if (await roleReadService.FindIdByCodeAsync(code.Value, ct) is not null)
@@ -20,7 +29,9 @@ public sealed class CreateRoleHandler(
         var role = Role.Create(
             request.Name,
             code,
-            request.Description);
+            request.Description,
+            request.IsStatic,
+            request.IsDefault);
 
         await roleWriteService.AddAsync(role, ct);
 

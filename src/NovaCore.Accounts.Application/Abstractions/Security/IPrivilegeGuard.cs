@@ -15,6 +15,18 @@ public interface IPrivilegeGuard
     void EnsureCanGrant(IReadOnlyCollection<string> permissionKeys);
 
     /// <summary>
+    /// Fails unless the caller holds a permission; root always passes.
+    /// </summary>
+    /// <param name="permissionKey">Permission key required</param>
+    void EnsureHolds(string permissionKey);
+
+    /// <summary>
+    /// Fails unless the caller is root.
+    /// </summary>
+    /// <param name="action">What the caller tried to do</param>
+    void EnsureRoot(string action);
+
+    /// <summary>
     /// Fails when the target is a root account or the caller itself.
     /// </summary>
     /// <param name="targetId">Account id being changed</param>
@@ -23,10 +35,10 @@ public interface IPrivilegeGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Fails when the role is fixed by the platform.
+    /// Fails when a static role is deleted by someone other than root.
     /// </summary>
-    /// <param name="roleId">Role id being changed</param>
-    Task EnsureRoleEditableAsync(
+    /// <param name="roleId">Role id being deleted</param>
+    Task EnsureRoleDeletableAsync(
         Guid roleId,
         CancellationToken ct = default);
 }

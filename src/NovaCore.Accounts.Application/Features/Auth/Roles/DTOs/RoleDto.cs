@@ -6,5 +6,4 @@ public sealed record RoleDto(
     string Name,
     string? Description,
     bool IsStatic,
-    bool IsPublic,
     bool IsDefault);
