@@ -23,9 +23,11 @@ public static partial class PermissionHistoryLoader
         if (!Directory.Exists(directory))
             throw new InvalidOperationException($"Permission history folder '{directory}' does not exist.");
 
-        return [.. Directory.EnumerateFiles(directory, "*.json")
+        var files = Directory.EnumerateFiles(directory, "*.json")
             .Select(Read)
-            .OrderBy(x => x.Name, StringComparer.Ordinal)];
+            .OrderBy(x => x.Name, StringComparer.Ordinal);
+
+        return [.. files];
     }
 
     /// <summary>
