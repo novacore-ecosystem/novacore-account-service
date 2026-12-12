@@ -19,7 +19,8 @@ public sealed class UpdateBasicInfoHandler(
             id,
             user =>
             {
-                user.ChangeDisplayName(request.DisplayName);
+                if (request.DisplayName is not null)
+                    user.ChangeDisplayName(request.DisplayName);
 
                 if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
                     user.SetPrimaryValue(ContactType.Phone, request.PhoneNumber.Trim());

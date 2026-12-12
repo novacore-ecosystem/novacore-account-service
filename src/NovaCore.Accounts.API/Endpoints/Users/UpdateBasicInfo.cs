@@ -3,7 +3,7 @@ using NovaCore.Accounts.Application.Features.Users.Commands.UpdateBasicInfo;
 namespace NovaCore.Accounts.API.Endpoints.Users;
 
 public sealed record UpdateBasicInfoRequest(
-    string DisplayName,
+    string? DisplayName,
     string? PhoneNumber);
 
 public sealed class UpdateBasicInfoEndpoint : ICarterModule
@@ -25,6 +25,7 @@ public sealed class UpdateBasicInfoEndpoint : ICarterModule
         .RequireAuthorization()
         .WithSummary("Accounts_UpdateBasicInfo")
         .WithDisplayName("Update Basic Info API")
+        .WithDescription("Patch: a field that is missing or null keeps its current value.")
         .Produces<ApiResponse<object>>();
     }
 }

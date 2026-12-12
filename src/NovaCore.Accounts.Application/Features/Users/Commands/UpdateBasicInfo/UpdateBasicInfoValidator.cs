@@ -8,7 +8,8 @@ public sealed class UpdateBasicInfoValidator : AbstractValidator<UpdateBasicInfo
     {
         RuleFor(x => x.DisplayName)
             .NotEmpty()
-            .MaximumLength(200);
+            .MaximumLength(200)
+            .When(x => x.DisplayName is not null);
 
         RuleFor(x => x.PhoneNumber)
             .IsPhoneNumber();
