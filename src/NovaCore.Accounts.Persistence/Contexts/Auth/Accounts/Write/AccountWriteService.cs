@@ -9,4 +9,12 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
     public Task AddAsync(
         Account account,
         CancellationToken ct = default) => repository.AddAsync(account, ct);
+
+    public Task UpdateAsync(
+        Guid id,
+        Action<Account> change,
+        CancellationToken ct = default) => repository.UpdateAsync(
+            id,
+            change,
+            ct);
 }

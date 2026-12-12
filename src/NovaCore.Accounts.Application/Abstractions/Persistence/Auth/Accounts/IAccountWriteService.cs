@@ -11,4 +11,14 @@ public interface IAccountWriteService
     Task AddAsync(
         Account account,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Loads an account, applies a change and saves.
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="change">Change to apply</param>
+    Task UpdateAsync(
+        Guid id,
+        Action<Account> change,
+        CancellationToken ct = default);
 }
