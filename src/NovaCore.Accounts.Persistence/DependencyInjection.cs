@@ -44,7 +44,9 @@ public static class DependencyInjection
     /// <param name="builder">Tracer builder</param>
     /// <returns>The same builder</returns>
     public static TracerProviderBuilder AddPersistenceTracing(this TracerProviderBuilder builder)
-        => builder.AddNpgsql();
+    {
+        return builder.AddNpgsql();
+    }
 
     /// <summary>
     /// Registers the context of this service.
@@ -70,7 +72,9 @@ public static class DependencyInjection
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
     private static IServiceCollection AddRepositories(this IServiceCollection services)
-        => services.AddScopedByInterface(typeof(IRepository<>), typeof(AccountsDbContext));
+    {
+        return services.AddScopedByInterface(typeof(IRepository<>), typeof(AccountsDbContext));
+    }
 
     /// <summary>
     /// Registers read and write services.
@@ -78,7 +82,9 @@ public static class DependencyInjection
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
     private static IServiceCollection AddPersistenceServices(this IServiceCollection services)
-        => services.AddScopedByInterface(typeof(IPersistenceService), typeof(AccountsDbContext));
+    {
+        return services.AddScopedByInterface(typeof(IPersistenceService), typeof(AccountsDbContext));
+    }
 
     /// <summary>
     /// Registers the unit of work.
@@ -86,7 +92,9 @@ public static class DependencyInjection
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
     private static IServiceCollection AddUnitOfWork(this IServiceCollection services)
-        => services.AddScoped<IUnitOfWork, AccountsUnitOfWork>();
+    {
+        return services.AddScoped<IUnitOfWork, AccountsUnitOfWork>();
+    }
 
     /// <summary>
     /// Declares how audit entries group their entities.
@@ -97,6 +105,9 @@ public static class DependencyInjection
     {
         services.ConfigureAuditHierarchy(builder =>
         {
+            // ==================== Auth ====================
+            // Entities of the Auth module. Add new Auth entities here so the module can be split out later.
+
             builder.Entity<Account>().IsRoot(x => x.Id);
             builder.Entity<AccountRole>()
                 .BelongsTo<Account>(x => x.AccountId);
@@ -104,25 +115,38 @@ public static class DependencyInjection
                 .BelongsTo<Account>(x => x.AccountId);
             builder.Entity<PasswordHistory>()
                 .BelongsTo<Account>(x => x.AccountId);
+
             builder.Entity<Device>().IsRoot(x => x.Id);
+
             builder.Entity<Session>().IsRoot(x => x.Id);
+
             builder.Entity<RefreshToken>().IsRoot(x => x.Id);
+
             builder.Entity<LoginHistory>().IsRoot(x => x.Id);
+
             builder.Entity<Role>().IsRoot(x => x.Id);
             builder.Entity<RoleTranslation>()
                 .BelongsTo<Role>(x => x.Id);
+
             builder.Entity<Position>().IsRoot(x => x.Id);
             builder.Entity<PositionRole>()
                 .BelongsTo<Position>(x => x.PositionId);
             builder.Entity<PositionTranslation>()
                 .BelongsTo<Position>(x => x.Id);
+
             builder.Entity<PermissionGroup>().IsRoot(x => x.Id);
             builder.Entity<PermissionGroupTranslation>()
                 .BelongsTo<PermissionGroup>(x => x.Id);
+
             builder.Entity<PermissionDefinition>().IsRoot(x => x.Id);
             builder.Entity<PermissionDefinitionTranslation>()
                 .BelongsTo<PermissionDefinition>(x => x.Id);
+
             builder.Entity<PermissionGrant>().IsRoot(x => x.Id);
+
+            // ==================== Users ====================
+            // Entities of the Users module. Add new Users entities here so the module can be split out later.
+
             builder.Entity<User>().IsRoot(x => x.Id);
             builder.Entity<UserProfile>()
                 .BelongsTo<User>(x => x.UserId);
