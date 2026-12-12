@@ -38,7 +38,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     /// <summary>
     /// Creates an account.
     /// </summary>
-    /// <param name="id">Account id; also the id of the matching user</param>
+    /// <param name="id">Account id</param>
     /// <param name="username">Sign-in name</param>
     /// <param name="email">Email</param>
     /// <param name="passwordHash">Hashed password</param>
