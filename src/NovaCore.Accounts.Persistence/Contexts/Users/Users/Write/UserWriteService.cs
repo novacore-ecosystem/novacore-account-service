@@ -9,7 +9,10 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
 {
     public async Task AddAsync(
         User user,
-        CancellationToken ct = default) => await dbContext.Users.AddAsync(user, ct);
+        CancellationToken ct = default)
+    {
+        await dbContext.Users.AddAsync(user, ct);
+    }
 
     public async Task UpdateAsync(
         Guid id,

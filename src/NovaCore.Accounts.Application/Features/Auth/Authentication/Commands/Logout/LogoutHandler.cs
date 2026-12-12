@@ -8,10 +8,13 @@ public sealed class LogoutHandler(
     ISessionWriteService sessionWriteService,
     IRefreshTokenFactory refreshTokenFactory) : ICommandHandler<LogoutCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         LogoutCommand request,
-        CancellationToken ct = default) => sessionWriteService.RevokeAsync(
+        CancellationToken ct = default)
+    {
+        await sessionWriteService.RevokeAsync(
             refreshTokenFactory.Hash(request.RefreshToken),
             RevocationReason.UserLogout,
             ct);
+    }
 }

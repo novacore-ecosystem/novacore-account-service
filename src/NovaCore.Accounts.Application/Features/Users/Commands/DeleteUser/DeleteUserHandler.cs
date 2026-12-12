@@ -8,11 +8,14 @@ public sealed class DeleteUserHandler(
     IAccountWriteService accountWriteService,
     IUnitOfWork unitOfWork) : ICommandHandler<DeleteUserCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         DeleteUserCommand request,
-        CancellationToken ct = default) => unitOfWork.ExecuteTransactionAsync(async () =>
+        CancellationToken ct = default)
+    {
+        await unitOfWork.ExecuteTransactionAsync(async () =>
         {
             await userWriteService.UpdateAsync(request.Id, user => user.MarkDeleted(), ct);
             await accountWriteService.UpdateAsync(request.Id, account => account.MarkDeleted(), ct);
         }, ct: ct);
+    }
 }

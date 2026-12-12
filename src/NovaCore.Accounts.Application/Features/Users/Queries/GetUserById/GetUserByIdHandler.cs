@@ -8,6 +8,8 @@ public sealed class GetUserByIdHandler(IUserReadService userReadService) : IQuer
     public async Task<UserDetailDto> Handle(
         GetUserByIdQuery request,
         CancellationToken ct = default)
-        => await userReadService.GetDetailAsync(request.Id, ct)
+    {
+        return await userReadService.GetDetailAsync(request.Id, ct)
             ?? throw new NotFoundException("User", request.Id);
+    }
 }

@@ -5,7 +5,10 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListPermissi
 
 public sealed class ListPermissionsHandler(IPermissionReadService permissionReadService) : IQueryHandler<ListPermissionsQuery, PermissionDto[]>
 {
-    public Task<PermissionDto[]> Handle(
+    public async Task<PermissionDto[]> Handle(
         ListPermissionsQuery request,
-        CancellationToken ct = default) => permissionReadService.ListAsync(ct);
+        CancellationToken ct = default)
+    {
+        return await permissionReadService.ListAsync(ct);
+    }
 }

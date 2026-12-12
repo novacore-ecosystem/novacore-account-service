@@ -8,7 +8,7 @@ public sealed class UpdateProfileHandler(
     ICurrentUserService currentUser,
     IUserWriteService userWriteService) : ICommandHandler<UpdateProfileCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         UpdateProfileCommand request,
         CancellationToken ct = default)
     {
@@ -19,7 +19,7 @@ public sealed class UpdateProfileHandler(
             request.LastName);
         var language = string.IsNullOrWhiteSpace(request.Language) ? null : LanguageCode.Create(request.Language);
 
-        return userWriteService.UpdateAsync(
+        await userWriteService.UpdateAsync(
             id,
             user =>
             {

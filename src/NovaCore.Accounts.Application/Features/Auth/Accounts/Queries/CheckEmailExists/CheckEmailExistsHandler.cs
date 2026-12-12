@@ -4,7 +4,10 @@ namespace NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.CheckEmai
 
 public sealed class CheckEmailExistsHandler(IAccountReadService accountReadService) : IQueryHandler<CheckEmailExistsQuery, Guid?>
 {
-    public Task<Guid?> Handle(
+    public async Task<Guid?> Handle(
         CheckEmailExistsQuery request,
-        CancellationToken ct = default) => accountReadService.FindIdByEmailAsync(request.Email, ct);
+        CancellationToken ct = default)
+    {
+        return await accountReadService.FindIdByEmailAsync(request.Email, ct);
+    }
 }

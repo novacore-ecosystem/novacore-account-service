@@ -5,7 +5,10 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListRoles;
 
 public sealed class ListRolesHandler(IRoleReadService roleReadService) : IQueryHandler<ListRolesQuery, RoleDto[]>
 {
-    public Task<RoleDto[]> Handle(
+    public async Task<RoleDto[]> Handle(
         ListRolesQuery request,
-        CancellationToken ct = default) => roleReadService.ListAsync(ct);
+        CancellationToken ct = default)
+    {
+        return await roleReadService.ListAsync(ct);
+    }
 }

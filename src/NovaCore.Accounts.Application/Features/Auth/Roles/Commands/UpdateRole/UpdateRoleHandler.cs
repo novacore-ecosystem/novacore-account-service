@@ -4,9 +4,11 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.UpdateRole;
 
 public sealed class UpdateRoleHandler(IRoleWriteService roleWriteService) : ICommandHandler<UpdateRoleCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         UpdateRoleCommand request,
-        CancellationToken ct = default) => roleWriteService.UpdateAsync(
+        CancellationToken ct = default)
+    {
+        await roleWriteService.UpdateAsync(
             request.Id,
             role =>
             {
@@ -14,4 +16,5 @@ public sealed class UpdateRoleHandler(IRoleWriteService roleWriteService) : ICom
                 role.UpdateDescription(request.Description);
             },
             ct);
+    }
 }

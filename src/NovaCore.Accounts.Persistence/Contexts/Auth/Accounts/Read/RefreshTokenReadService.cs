@@ -6,10 +6,12 @@ namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;
 
 public sealed class RefreshTokenReadService(AccountsDbContext dbContext) : IRefreshTokenReadService, IPersistenceService
 {
-    public Task<RefreshToken?> FindByHashAsync(
+    public async Task<RefreshToken?> FindByHashAsync(
         string hash,
         CancellationToken ct = default)
-        => dbContext.RefreshTokens
+    {
+        return await dbContext.RefreshTokens
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.TokenHash == hash, ct);
+    }
 }

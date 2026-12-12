@@ -21,8 +21,9 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             .FirstOrDefaultAsync(ct);
     }
 
-    public Task<RoleDto[]> ListAsync(CancellationToken ct = default)
-        => dbContext.Roles
+    public async Task<RoleDto[]> ListAsync(CancellationToken ct = default)
+    {
+        return await dbContext.Roles
             .AsNoTracking()
             .OrderBy(x => x.Name)
             .Select(x => new RoleDto(
@@ -32,6 +33,7 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
                 x.Description,
                 x.IsSystemRole))
             .ToArrayAsync(ct);
+    }
 
     public async Task<RoleDetailDto?> GetDetailAsync(
         Guid id,

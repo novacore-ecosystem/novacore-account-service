@@ -4,10 +4,13 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRolePerm
 
 public sealed class SetRolePermissionsHandler(IRoleWriteService roleWriteService) : ICommandHandler<SetRolePermissionsCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         SetRolePermissionsCommand request,
-        CancellationToken ct = default) => roleWriteService.ReplacePermissionsAsync(
+        CancellationToken ct = default)
+    {
+        await roleWriteService.ReplacePermissionsAsync(
             request.Id,
             [.. request.Permissions.Distinct()],
             ct);
+    }
 }

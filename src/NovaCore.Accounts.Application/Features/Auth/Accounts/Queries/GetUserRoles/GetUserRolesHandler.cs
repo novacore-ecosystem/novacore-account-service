@@ -4,7 +4,10 @@ namespace NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.GetUserRo
 
 public sealed class GetUserRolesHandler(IAccountReadService accountReadService) : IQueryHandler<GetUserRolesQuery, string[]>
 {
-    public Task<string[]> Handle(
+    public async Task<string[]> Handle(
         GetUserRolesQuery request,
-        CancellationToken ct = default) => accountReadService.GetRoleCodesAsync(request.UserId, ct);
+        CancellationToken ct = default)
+    {
+        return await accountReadService.GetRoleCodesAsync(request.UserId, ct);
+    }
 }

@@ -8,32 +8,34 @@ namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;
 
 public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountReadService, IPersistenceService
 {
-    public Task<Account?> FindByLoginAsync(
+    public async Task<Account?> FindByLoginAsync(
         string identifier,
         CancellationToken ct = default)
     {
         var query = dbContext.Accounts.AsNoTracking();
 
         return Email.IsValid(identifier)
-            ? query.FirstOrDefaultAsync(x => x.Username == identifier || x.Email == Email.Create(identifier), ct)
-            : query.FirstOrDefaultAsync(x => x.Username == identifier, ct);
+            ? await query.FirstOrDefaultAsync(x => x.Username == identifier || x.Email == Email.Create(identifier), ct)
+            : await query.FirstOrDefaultAsync(x => x.Username == identifier, ct);
     }
 
-    public Task<Account?> FindByIdAsync(
+    public async Task<Account?> FindByIdAsync(
         Guid id,
         CancellationToken ct = default)
-        => dbContext.Accounts
+    {
+        return await dbContext.Accounts
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, ct);
+    }
 
-    public Task<bool> ExistsAsync(
+    public async Task<bool> ExistsAsync(
         string username,
         string email,
         CancellationToken ct = default)
     {
         var normalizedEmail = Email.Create(email.Trim().ToLowerInvariant());
 
-        return dbContext.Accounts.AnyAsync(x => x.Username == username || x.Email == normalizedEmail, ct);
+        return await dbContext.Accounts.AnyAsync(x => x.Username == username || x.Email == normalizedEmail, ct);
     }
 
     public async Task<string[]> GetEffectivePermissionsAsync(
@@ -59,15 +61,15 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
         return [.. keys.Select(x => x.Value).Distinct()];
     }
 
-    public Task<Guid?> FindIdByEmailAsync(
+    public async Task<Guid?> FindIdByEmailAsync(
         string email,
         CancellationToken ct = default)
     {
-        if (!Email.IsValid(email.Trim())) return Task.FromResult<Guid?>(null);
+        if (!Email.IsValid(email.Trim())) return null;
 
         var normalized = Email.Create(email.Trim().ToLowerInvariant());
 
-        return dbContext.Accounts
+        return await dbContext.Accounts
             .AsNoTracking()
             .Where(x => x.Email == normalized)
             .Select(x => (Guid?)x.Id)

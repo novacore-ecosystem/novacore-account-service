@@ -119,7 +119,8 @@ public static class DependencyInjection
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
     private static IServiceCollection AddLoginRateLimit(this IServiceCollection services)
-        => services.AddRateLimiter(options =>
+    {
+        return services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(LoginRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
@@ -130,6 +131,7 @@ public static class DependencyInjection
                     Window = TimeSpan.FromMinutes(1),
                 }));
         });
+    }
 
     /// <summary>
     /// Registers gRPC with the caller check.
@@ -140,6 +142,8 @@ public static class DependencyInjection
     private static IServiceCollection AddServiceGrpc(
         this IServiceCollection services,
         IConfiguration configuration)
-        => services.AddGrpcServer(options => options.Interceptors.Add<ServiceKeyInterceptor>(
+    {
+        return services.AddGrpcServer(options => options.Interceptors.Add<ServiceKeyInterceptor>(
             configuration["ServiceAccess:ApiKey"] ?? string.Empty));
+    }
 }

@@ -8,6 +8,8 @@ public sealed class GetRoleHandler(IRoleReadService roleReadService) : IQueryHan
     public async Task<RoleDetailDto> Handle(
         GetRoleQuery request,
         CancellationToken ct = default)
-        => await roleReadService.GetDetailAsync(request.Id, ct)
+    {
+        return await roleReadService.GetDetailAsync(request.Id, ct)
             ?? throw new NotFoundException("Role", request.Id);
+    }
 }
