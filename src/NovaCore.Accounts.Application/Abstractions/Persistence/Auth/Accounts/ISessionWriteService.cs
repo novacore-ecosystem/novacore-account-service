@@ -1,0 +1,64 @@
+using NovaCore.Accounts.Domain.Auth.Enums;
+
+namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+
+public interface ISessionWriteService
+{
+    /// <summary>
+    /// Records a refused sign in and locks the account at the limit.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="ipAddress">Address of the caller</param>
+    /// <param name="userAgent">Client description</param>
+    /// <param name="result">Why it was refused</param>
+    /// <param name="maxAttempts">Failures allowed before the lock</param>
+    Task RecordFailedLoginAsync(
+        Guid accountId,
+        string ipAddress,
+        string? userAgent,
+        LoginResult result,
+        int maxAttempts,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Records a successful sign in and opens a session with its refresh token.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="ipAddress">Address of the caller</param>
+    /// <param name="userAgent">Client description</param>
+    /// <param name="jwtId">Id of the access token</param>
+    /// <param name="refreshTokenHash">Hash of the refresh token</param>
+    /// <param name="refreshExpiresAt">End of validity of the refresh token</param>
+    Task OpenAsync(
+        Guid accountId,
+        string ipAddress,
+        string? userAgent,
+        Guid jwtId,
+        string refreshTokenHash,
+        DateTime refreshExpiresAt,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Replaces a refresh token with a new one in the same session.
+    /// </summary>
+    /// <param name="refreshTokenId">Token being replaced</param>
+    /// <param name="jwtId">Id of the new access token</param>
+    /// <param name="refreshTokenHash">Hash of the new refresh token</param>
+    /// <param name="refreshExpiresAt">End of validity of the new refresh token</param>
+    Task RotateAsync(
+        Guid refreshTokenId,
+        Guid jwtId,
+        string refreshTokenHash,
+        DateTime refreshExpiresAt,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Revokes a refresh token and ends its session.
+    /// </summary>
+    /// <param name="refreshTokenHash">Hash of the refresh token</param>
+    /// <param name="reason">Why it is revoked</param>
+    Task RevokeAsync(
+        string refreshTokenHash,
+        RevocationReason reason,
+        CancellationToken ct = default);
+}
