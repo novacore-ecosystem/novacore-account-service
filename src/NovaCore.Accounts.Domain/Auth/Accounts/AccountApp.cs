@@ -29,8 +29,8 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     public int VerificationFailedCount { get; private set; }
     /// <summary>When the link became usable.</summary>
     public DateTime? ActivatedAt { get; private set; }
-    /// <summary>Free-form JSON for data that depends on the app.</summary>
-    public string DataJson { get; private set; } = "{}";
+    /// <summary>Data bag for values that depend on the app.</summary>
+    public AccountAppMetadata Metadata { get; private set; } = new();
 
     private AccountApp()
     {
@@ -211,14 +211,14 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     public void ClearPassword() => PasswordHash = null;
 
     /// <summary>
-    /// Replaces the app-specific data.
+    /// Replaces the data bag.
     /// </summary>
-    /// <param name="dataJson">JSON document</param>
-    public void SetData(string dataJson)
+    /// <param name="metadata">New data bag</param>
+    public void SetMetadata(AccountAppMetadata metadata)
     {
-        Guard.NotEmpty(dataJson, "Data");
+        metadata.Validate();
 
-        DataJson = dataJson;
+        Metadata = metadata;
     }
 
     #endregion

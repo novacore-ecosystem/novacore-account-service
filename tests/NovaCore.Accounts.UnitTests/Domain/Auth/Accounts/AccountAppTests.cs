@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
+using NovaCore.BuildingBlock.Domain.Metadata;
 
 namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;
 
@@ -117,5 +118,13 @@ public sealed class AccountAppTests
         link.ClearPassword();
 
         link.PasswordHash.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Metadata_RoundTripKeepsUnknownKeys()
+    {
+        var metadata = MetadataBase.FromJson<AccountAppMetadata>("{\"theme\":\"dark\"}");
+
+        MetadataBase.FromJson<AccountAppMetadata>(metadata.ToJson()).ToDictionary().ShouldContainKey("theme");
     }
 }
