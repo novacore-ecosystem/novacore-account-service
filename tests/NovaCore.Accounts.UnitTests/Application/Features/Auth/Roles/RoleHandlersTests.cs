@@ -1,4 +1,3 @@
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
@@ -18,6 +17,7 @@ using NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListRoles;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.BuildingBlock.Application.Exceptions;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Roles;
 

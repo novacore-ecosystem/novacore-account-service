@@ -69,4 +69,30 @@ public sealed class AccountEmailVerificationTests
 
         account.CanSignIn().ShouldBeTrue();
     }
+
+    [Fact]
+    public void TryConfirmEmailChange_MatchingCode_AppliesPendingEmail()
+    {
+        var account = CreateAccount();
+        account.ConfirmEmail();
+        account.RequestEmailChange(Email.Create("New@Mail.com"), "code", _now.AddMinutes(10), _now);
+
+        account.TryConfirmEmailChange("code", 3, _now.AddMinutes(1)).ShouldBeTrue();
+
+        account.Email.Value.ShouldBe("new@mail.com");
+        account.PendingEmail.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryConfirmEmailChange_WrongCode_KeepsCurrentEmail()
+    {
+        var account = CreateAccount();
+        account.ConfirmEmail();
+        account.RequestEmailChange(Email.Create("new@mail.com"), "code", _now.AddMinutes(10), _now);
+
+        account.TryConfirmEmailChange("bad", 3, _now).ShouldBeFalse();
+
+        account.Email.Value.ShouldBe("user@novacore.local");
+        account.PendingEmail.ShouldNotBeNull();
+    }
 }
