@@ -11,12 +11,11 @@ public sealed class TranslateRoleHandler(IRoleWriteService roleWriteService) : I
     {
         var language = LanguageCode.Create(request.LanguageCode);
 
-        await roleWriteService.UpdateAsync(
+        await roleWriteService.TranslateAsync(
             request.Id,
-            role => role.Translate(
-                language,
-                request.DisplayName,
-                request.Description),
+            language,
+            request.DisplayName,
+            request.Description,
             ct);
     }
 }

@@ -23,9 +23,6 @@ public sealed class SetRoleDefaultHandler(
                 throw new ConflictException("At least one role must stay default.");
         }
 
-        await roleWriteService.UpdateAsync(
-            request.Id,
-            role => role.SetDefault(request.IsDefault),
-            ct);
+        await roleWriteService.SetDefaultAsync(request.Id, request.IsDefault, ct);
     }
 }

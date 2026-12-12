@@ -96,17 +96,13 @@ public sealed class AppLinkHandlersTests
     }
 
     [Fact]
-    public async Task Confirm_RightCode_ActivatesLink()
+    public async Task Confirm_RightCode_AsksTheServiceToConfirm()
     {
         var link = AccountApp.CreatePending(_account.Id, _appId, null, "app-hash", "hash-123456", DateTime.UtcNow.AddMinutes(5));
         _apps.FindAsync(_account.Id, _appId, Arg.Any<CancellationToken>()).Returns(link);
         _appWrites
-            .UpdateAsync(link.Id, Arg.Any<Action<AccountApp>>(), Arg.Any<CancellationToken>())
-            .Returns(call =>
-            {
-                call.ArgAt<Action<AccountApp>>(1)(link);
-                return Task.CompletedTask;
-            });
+            .ConfirmAsync(link.Id, "hash-123456", Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(true);
         var handler = new ConfirmAppLinkHandler(
             _accounts,
             _apps,
@@ -117,7 +113,7 @@ public sealed class AppLinkHandlersTests
 
         await handler.Handle(new ConfirmAppLinkCommand("jane", "123456", "key"));
 
-        link.Status.ShouldBe(AccountAppStatus.Active);
+        await _appWrites.Received(1).ConfirmAsync(link.Id, "hash-123456", Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

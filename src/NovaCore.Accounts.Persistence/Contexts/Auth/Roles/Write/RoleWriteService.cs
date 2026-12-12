@@ -17,16 +17,46 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         await dbContext.SaveChangesAsync(ct);
     }
 
-    public async Task UpdateAsync(
+    public async Task RenameAsync(
         Guid id,
-        Action<Role> change,
+        string name,
+        string? description,
         CancellationToken ct = default)
     {
-        var role = await FindAsync(id, ct);
+        await UpdateAsync(
+            id,
+            role =>
+            {
+                role.Rename(name);
+                role.UpdateDescription(description);
+            },
+            ct);
+    }
 
-        change(role);
+    public async Task SetDefaultAsync(
+        Guid id,
+        bool isDefault,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, role => role.SetDefault(isDefault), ct);
+    }
 
-        await dbContext.SaveChangesAsync(ct);
+    public async Task SetStaticAsync(
+        Guid id,
+        bool isStatic,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, role => role.SetStatic(isStatic), ct);
+    }
+
+    public async Task TranslateAsync(
+        Guid id,
+        LanguageCode language,
+        string displayName,
+        string? description,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, role => role.Translate(language, displayName, description), ct);
     }
 
     public async Task DeleteAsync(
@@ -75,6 +105,23 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
                 PermissionProviderName.Role,
                 id.ToString())),
             ct);
+
+        await dbContext.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Loads a role, applies a change and saves.
+    /// </summary>
+    /// <param name="id">Role id</param>
+    /// <param name="change">Change to apply</param>
+    private async Task UpdateAsync(
+        Guid id,
+        Action<Role> change,
+        CancellationToken ct)
+    {
+        var role = await FindAsync(id, ct);
+
+        change(role);
 
         await dbContext.SaveChangesAsync(ct);
     }

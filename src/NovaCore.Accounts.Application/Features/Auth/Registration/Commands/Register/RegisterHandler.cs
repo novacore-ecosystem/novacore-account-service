@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
@@ -9,8 +11,6 @@ using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.Accounts.Domain.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
-using Microsoft.Extensions.Options;
-
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
 
@@ -54,23 +54,28 @@ public sealed class RegisterHandler(
         var name = HasName(request)
             ? PersonalName.Create(request.FirstName!, request.MiddleName, request.LastName!)
             : null;
+        var status = settings.RequiresApproval
+            ? AccountStatus.PendingApproval
+            : AccountStatus.Active;
 
         var account = Account.Create(
             id,
             username,
             Email.Create(request.Email.Trim()),
             passwordService.Hash(request.Password),
-            settings.RequiresApproval ? AccountStatus.PendingApproval : AccountStatus.Active,
+            status,
             settings.ClientId);
+
+        foreach (var roleId in roleIds)
+            account.AssignRole(roleId);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var code = emailVerificationService.NewCode();
+
         account.IssueEmailVerification(
             emailVerificationService.HashCode(code),
             now.Add(_settings.EmailVerificationLifetime),
             now);
-        foreach (var roleId in roleIds)
-            account.AssignRole(roleId);
 
         var user = User.Create(
             id,
@@ -88,12 +93,15 @@ public sealed class RegisterHandler(
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
             await accountWriteService.AddAsync(account, ct);
-            if (settings.AppId is not null)
-                await accountAppWriteService.AddAsync(
-                    AccountApp.CreateActive(id, settings.AppId.Value, settings.ClientId),
-                    ct);
-
             await userWriteService.AddAsync(user, ct);
+
+            if (settings.AppId is not null)
+            {
+                var link = AccountApp.CreateActive(id, settings.AppId.Value, settings.ClientId);
+
+                await accountAppWriteService.AddAsync(link, ct);
+            }
+
             await unitOfWork.SaveChangesAsync(ct);
         }, ct: ct);
 
@@ -122,5 +130,7 @@ public sealed class RegisterHandler(
         RegisterCommand request,
         PersonalName? name,
         string username)
-        => !string.IsNullOrWhiteSpace(request.DisplayName) ? request.DisplayName.Trim() : name?.FullName ?? username;
+        => !string.IsNullOrWhiteSpace(request.DisplayName)
+            ? request.DisplayName.Trim()
+            : name?.FullName ?? username;
 }

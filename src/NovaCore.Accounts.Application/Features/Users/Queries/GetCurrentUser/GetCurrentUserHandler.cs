@@ -12,7 +12,8 @@ public sealed class GetCurrentUserHandler(
         GetCurrentUserQuery request,
         CancellationToken ct = default)
     {
-        var id = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var id = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
 
         var snapshot = await snapshotCache.GetAsync(id, ct)
             ?? throw new NotFoundException("User", id);

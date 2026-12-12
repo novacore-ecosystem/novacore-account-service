@@ -13,10 +13,61 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         await repository.AddAsync(account, ct);
     }
 
-    public async Task UpdateAsync(
+    public async Task ChangeUsernameAsync(
+        Guid id,
+        string username,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, account => account.ChangeUsername(username), ct);
+    }
+
+    public async Task ApproveAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, account => account.Approve(), ct);
+    }
+
+    public async Task MarkDeletedAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, account => account.MarkDeleted(), ct);
+    }
+
+    public async Task IssueEmailVerificationAsync(
+        Guid id,
+        string codeHash,
+        DateTime expiresAt,
+        DateTime now,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, account => account.IssueEmailVerification(codeHash, expiresAt, now), ct);
+    }
+
+    public async Task<bool> ConfirmEmailAsync(
+        Guid id,
+        string codeHash,
+        int maxFailures,
+        DateTime now,
+        CancellationToken ct = default)
+    {
+        var confirmed = false;
+
+        await UpdateAsync(id, account => confirmed = account.TryConfirmEmail(codeHash, maxFailures, now), ct);
+
+        return confirmed;
+    }
+
+    /// <summary>
+    /// Loads an account, applies a change and saves.
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="change">Change to apply</param>
+    private async Task UpdateAsync(
         Guid id,
         Action<Account> change,
-        CancellationToken ct = default)
+        CancellationToken ct)
     {
         await repository.UpdateAsync(
             id,

@@ -1,3 +1,4 @@
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
@@ -32,12 +33,6 @@ public sealed class RoleHandlersTests
         _writes,
         _guard,
         _protected);
-
-    private static Role CreateRole() => Role.Create("Old", RoleCode.Create("editor"));
-
-    private void CaptureChange(Role role) => _writes
-        .UpdateAsync(role.Id, Arg.Do<Action<Role>>(change => change(role)), Arg.Any<CancellationToken>())
-        .Returns(Task.CompletedTask);
 
     [Fact]
     public async Task CreateRole_ExistingCode_ThrowsConflict()
@@ -86,24 +81,26 @@ public sealed class RoleHandlersTests
     [Fact]
     public async Task UpdateRole_RenamesRole_EvenWhenStatic()
     {
-        var role = Role.Create("Old", RoleCode.Create("editor"), isStatic: true);
-        CaptureChange(role);
+        var id = Guid.NewGuid();
 
-        await new UpdateRoleHandler(_writes).Handle(new UpdateRoleCommand(role.Id, "New", "Text"));
+        await new UpdateRoleHandler(_writes).Handle(new UpdateRoleCommand(id, "New", "Text"));
 
-        role.Name.ShouldBe("New");
-        role.Description.ShouldBe("Text");
+        await _writes.Received(1).RenameAsync(id, "New", "Text", Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task TranslateRole_AddsTranslation()
+    public async Task TranslateRole_PassesTheLanguage()
     {
-        var role = CreateRole();
-        CaptureChange(role);
+        var id = Guid.NewGuid();
 
-        await new TranslateRoleHandler(_writes).Handle(new TranslateRoleCommand(role.Id, "vi", "Biên tập viên", null));
+        await new TranslateRoleHandler(_writes).Handle(new TranslateRoleCommand(id, "vi", "Biên tập viên", null));
 
-        role.Translations.Single().DisplayName.ShouldBe("Biên tập viên");
+        await _writes.Received(1).TranslateAsync(
+            id,
+            Arg.Is<LanguageCode>(x => x!.Value == "vi"),
+            "Biên tập viên",
+            null,
+            Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -132,15 +129,14 @@ public sealed class RoleHandlersTests
     [Fact]
     public async Task SetRoleDefault_RequiresPermission_AndSwitchesFlag()
     {
-        var role = CreateRole();
-        CaptureChange(role);
+        var id = Guid.NewGuid();
         _reads.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([]);
         var handler = new SetRoleDefaultHandler(_reads, _writes, _guard);
 
-        await handler.Handle(new SetRoleDefaultCommand(role.Id, true));
+        await handler.Handle(new SetRoleDefaultCommand(id, true));
 
         _guard.Received(1).EnsureHolds(AccountsPermissions.Role.SetDefault);
-        role.IsDefault.ShouldBeTrue();
+        await _writes.Received(1).SetDefaultAsync(id, true, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -156,13 +152,12 @@ public sealed class RoleHandlersTests
     [Fact]
     public async Task SetRoleStatic_RequiresRoot_AndRefreshesProtectedLists()
     {
-        var role = CreateRole();
-        CaptureChange(role);
+        var id = Guid.NewGuid();
 
-        await new SetRoleStaticHandler(_writes, _guard, _protected).Handle(new SetRoleStaticCommand(role.Id, true));
+        await new SetRoleStaticHandler(_writes, _guard, _protected).Handle(new SetRoleStaticCommand(id, true));
 
         _guard.Received(1).EnsureRoot(Arg.Any<string>());
-        role.IsStatic.ShouldBeTrue();
+        await _writes.Received(1).SetStaticAsync(id, true, Arg.Any<CancellationToken>());
         await _protected.Received(1).RefreshAsync(Arg.Any<CancellationToken>());
     }
 

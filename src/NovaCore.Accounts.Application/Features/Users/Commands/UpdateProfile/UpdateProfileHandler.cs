@@ -14,30 +14,30 @@ public sealed class UpdateProfileHandler(
         UpdateProfileCommand request,
         CancellationToken ct = default)
     {
-        var id = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var id = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
+
         var name = PersonalName.Create(
             request.FirstName,
             request.MiddleName,
             request.LastName);
-        var language = string.IsNullOrWhiteSpace(request.Language) ? null : LanguageCode.Create(request.Language);
+        var language = string.IsNullOrWhiteSpace(request.Language)
+            ? null
+            : LanguageCode.Create(request.Language);
 
-        await userWriteService.UpdateAsync(
+        await userWriteService.UpdateProfileAsync(
             id,
-            user =>
-            {
-                user.Rename(user.Username, name.FullName);
-                user.UpdateProfile(
-                    name,
-                    request.Birthday,
-                    request.Gender,
-                    request.Biography ?? string.Empty,
-                    request.Occupation,
-                    request.Company,
-                    request.Website,
-                    language,
-                    request.TimeZone,
-                    request.CountryCode);
-            },
+            name.FullName,
+            name,
+            request.Birthday,
+            request.Gender,
+            request.Biography ?? string.Empty,
+            request.Occupation,
+            request.Company,
+            request.Website,
+            language,
+            request.TimeZone,
+            request.CountryCode,
             ct);
         await snapshotCache.InvalidateAsync(id, ct);
     }

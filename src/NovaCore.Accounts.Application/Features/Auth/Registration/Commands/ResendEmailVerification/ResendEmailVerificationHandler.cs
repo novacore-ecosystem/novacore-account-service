@@ -30,10 +30,7 @@ public sealed class ResendEmailVerificationHandler(
         var codeHash = emailVerificationService.HashCode(code);
         var expiresAt = now.Add(_settings.EmailVerificationLifetime);
 
-        await accountWriteService.UpdateAsync(
-            account.Id,
-            x => x.IssueEmailVerification(codeHash, expiresAt, now),
-            ct);
+        await accountWriteService.IssueEmailVerificationAsync(account.Id, codeHash, expiresAt, now, ct);
         await emailVerificationService.SendAsync(account.Email.Value, code, ct);
     }
 }

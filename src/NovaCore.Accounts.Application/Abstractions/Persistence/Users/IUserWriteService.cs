@@ -1,4 +1,7 @@
 using NovaCore.Accounts.Domain.Users;
+using NovaCore.Accounts.Domain.Users.Enums;
+using NovaCore.Accounts.Domain.Users.ValueObjects;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 
@@ -13,12 +16,62 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Loads a user with its details, applies a change and saves.
+    /// Changes the sign-in name and keeps the shown name.
     /// </summary>
     /// <param name="id">User id</param>
-    /// <param name="change">Change to apply</param>
-    Task UpdateAsync(
+    /// <param name="username">New sign-in name</param>
+    Task RenameAsync(
         Guid id,
-        Action<User> change,
+        string username,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Updates the basic details; a value left null keeps the current one.
+    /// </summary>
+    /// <param name="id">User id</param>
+    /// <param name="displayName">New shown name</param>
+    /// <param name="phoneNumber">New primary phone number</param>
+    Task UpdateBasicInfoAsync(
+        Guid id,
+        string? displayName,
+        string? phoneNumber,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Replaces the personal details and the shown name.
+    /// </summary>
+    /// <param name="id">User id</param>
+    /// <param name="displayName">Shown name</param>
+    /// <param name="name">Name of the person</param>
+    /// <param name="birthday">Date of birth</param>
+    /// <param name="gender">Gender</param>
+    /// <param name="biography">Short self description</param>
+    /// <param name="occupation">Job title</param>
+    /// <param name="company">Employer</param>
+    /// <param name="website">Personal website</param>
+    /// <param name="language">Preferred language</param>
+    /// <param name="timeZone">Time zone id</param>
+    /// <param name="countryCode">Country code</param>
+    Task UpdateProfileAsync(
+        Guid id,
+        string displayName,
+        PersonalName name,
+        DateOnly? birthday,
+        Gender gender,
+        string biography,
+        string? occupation,
+        string? company,
+        string? website,
+        LanguageCode? language,
+        string? timeZone,
+        string? countryCode,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Marks the user as removed.
+    /// </summary>
+    /// <param name="id">User id</param>
+    Task MarkDeletedAsync(
+        Guid id,
         CancellationToken ct = default);
 }

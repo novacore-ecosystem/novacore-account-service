@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Domain.Auth.Roles;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 
@@ -13,13 +14,49 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Loads a role, applies a change and saves.
+    /// Changes the name and the description of a role.
     /// </summary>
     /// <param name="id">Role id</param>
-    /// <param name="change">Change to apply</param>
-    Task UpdateAsync(
+    /// <param name="name">New name</param>
+    /// <param name="description">New description</param>
+    Task RenameAsync(
         Guid id,
-        Action<Role> change,
+        string name,
+        string? description,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Sets whether new accounts get the role.
+    /// </summary>
+    /// <param name="id">Role id</param>
+    /// <param name="isDefault">Is default</param>
+    Task SetDefaultAsync(
+        Guid id,
+        bool isDefault,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Sets whether the role is a system role.
+    /// </summary>
+    /// <param name="id">Role id</param>
+    /// <param name="isStatic">Is static</param>
+    Task SetStaticAsync(
+        Guid id,
+        bool isStatic,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Sets the shown name of a role in one language.
+    /// </summary>
+    /// <param name="id">Role id</param>
+    /// <param name="language">Language</param>
+    /// <param name="displayName">Shown name</param>
+    /// <param name="description">Description</param>
+    Task TranslateAsync(
+        Guid id,
+        LanguageCode language,
+        string displayName,
+        string? description,
         CancellationToken ct = default);
 
     /// <summary>

@@ -17,7 +17,9 @@ public sealed class ChangeUsernameHandler(
         ChangeUsernameCommand request,
         CancellationToken ct = default)
     {
-        var id = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var id = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
+
         var username = Account.NormalizeUsername(request.Username);
 
         if (await accountReadService.IsUsernameTakenAsync(username, id, ct))
@@ -25,8 +27,8 @@ public sealed class ChangeUsernameHandler(
 
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
-            await accountWriteService.UpdateAsync(id, account => account.ChangeUsername(username), ct);
-            await userWriteService.UpdateAsync(id, user => user.Rename(username, user.DisplayName), ct);
+            await accountWriteService.ChangeUsernameAsync(id, username, ct);
+            await userWriteService.RenameAsync(id, username, ct);
         }, ct: ct);
 
         await snapshotCache.InvalidateAsync(id, ct);

@@ -14,9 +14,6 @@ public sealed class ApproveAccountHandler(
         _ = await accountReadService.FindByIdAsync(request.Id, ct)
             ?? throw new NotFoundException(nameof(Account), request.Id);
 
-        await accountWriteService.UpdateAsync(
-            request.Id,
-            account => account.Approve(),
-            ct);
+        await accountWriteService.ApproveAsync(request.Id, ct);
     }
 }

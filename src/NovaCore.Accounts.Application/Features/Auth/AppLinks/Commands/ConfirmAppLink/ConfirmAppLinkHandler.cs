@@ -28,6 +28,7 @@ public sealed class ConfirmAppLinkHandler(
         CancellationToken ct = default)
     {
         var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+
         var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct);
         var link = settings.AppId is null || account is null
             ? null
@@ -37,11 +38,11 @@ public sealed class ConfirmAppLinkHandler(
             throw new ValidationException(nameof(request.Code), _invalidCode);
 
         var codeHash = emailVerificationService.HashCode(request.Code.Trim());
-        var confirmed = false;
 
-        await accountAppWriteService.UpdateAsync(
+        var confirmed = await accountAppWriteService.ConfirmAsync(
             link.Id,
-            x => confirmed = x.TryConfirm(codeHash, _settings.MaxEmailVerificationFailures),
+            codeHash,
+            _settings.MaxEmailVerificationFailures,
             ct);
 
         if (!confirmed)

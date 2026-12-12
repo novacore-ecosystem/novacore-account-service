@@ -17,20 +17,24 @@ public sealed class ChangeAppPasswordHandler(
         ChangeAppPasswordCommand request,
         CancellationToken ct = default)
     {
-        var accountId = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var accountId = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
+
         var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
-        var appId = settings.AppId ?? throw new ValidationException("ClientKey", "A client key is required.");
+        var appId = settings.AppId
+            ?? throw new ValidationException("ClientKey", "A client key is required.");
+
         var link = await accountAppReadService.FindAsync(accountId, appId, ct)
             ?? throw new NotFoundException("AccountApp", appId);
-        var hash = request.NewPassword is null ? null : passwordService.Hash(request.NewPassword);
 
-        await accountAppWriteService.UpdateAsync(
-            link.Id,
-            x =>
-            {
-                if (hash is null) x.ClearPassword();
-                else x.SetPassword(hash);
-            },
-            ct);
+        if (request.NewPassword is null)
+        {
+            await accountAppWriteService.ClearPasswordAsync(link.Id, ct);
+            return;
+        }
+
+        var passwordHash = passwordService.Hash(request.NewPassword);
+
+        await accountAppWriteService.SetPasswordAsync(link.Id, passwordHash, ct);
     }
 }

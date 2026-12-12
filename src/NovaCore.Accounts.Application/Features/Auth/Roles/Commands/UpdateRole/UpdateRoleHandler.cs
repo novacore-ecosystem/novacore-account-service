@@ -8,13 +8,10 @@ public sealed class UpdateRoleHandler(IRoleWriteService roleWriteService) : ICom
         UpdateRoleCommand request,
         CancellationToken ct = default)
     {
-        await roleWriteService.UpdateAsync(
+        await roleWriteService.RenameAsync(
             request.Id,
-            role =>
-            {
-                role.Rename(request.Name);
-                role.UpdateDescription(request.Description);
-            },
+            request.Name,
+            request.Description,
             ct);
     }
 }

@@ -13,18 +13,13 @@ public sealed class UpdateBasicInfoHandler(
         UpdateBasicInfoCommand request,
         CancellationToken ct = default)
     {
-        var id = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var id = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
 
-        await userWriteService.UpdateAsync(
+        await userWriteService.UpdateBasicInfoAsync(
             id,
-            user =>
-            {
-                if (request.DisplayName is not null)
-                    user.ChangeDisplayName(request.DisplayName);
-
-                if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
-                    user.SetPrimaryValue(ContactType.Phone, request.PhoneNumber.Trim());
-            },
+            request.DisplayName,
+            request.PhoneNumber,
             ct);
         await snapshotCache.InvalidateAsync(id, ct);
     }

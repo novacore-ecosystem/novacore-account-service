@@ -20,8 +20,8 @@ public sealed class DeleteUserHandler(
 
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
-            await userWriteService.UpdateAsync(request.Id, user => user.MarkDeleted(), ct);
-            await accountWriteService.UpdateAsync(request.Id, account => account.MarkDeleted(), ct);
+            await userWriteService.MarkDeletedAsync(request.Id, ct);
+            await accountWriteService.MarkDeletedAsync(request.Id, ct);
         }, ct: ct);
 
         await snapshotCache.InvalidateAsync(request.Id, ct);

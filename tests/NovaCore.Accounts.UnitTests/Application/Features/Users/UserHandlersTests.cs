@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Domain.Users.ValueObjects;
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
@@ -103,45 +104,16 @@ public sealed class UserHandlersTests
     }
 
     [Fact]
-    public async Task UpdateBasicInfo_SetsDisplayNameAndPhone()
+    public async Task UpdateBasicInfo_PassesFieldsAndInvalidatesSnapshot()
     {
-        var user = User.Create(
-            Guid.CreateVersion7(),
-            "jane",
-            "jane",
-            UserType.Customer);
-        _currentUser.GetUserId().Returns(user.Id);
-        _userWrites
-            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+        var id = Guid.CreateVersion7();
+        _currentUser.GetUserId().Returns(id);
         var handler = new UpdateBasicInfoHandler(_currentUser, _userWrites, _snapshots);
 
         await handler.Handle(new UpdateBasicInfoCommand(" Jane Doe ", "+84901234567"));
 
-        user.DisplayName.ShouldBe("Jane Doe");
-        user.Contacts.ShouldHaveSingleItem().Value.ShouldBe("+84901234567");
-        await _snapshots.Received(1).InvalidateAsync(user.Id, Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task UpdateBasicInfo_MissingFields_KeepCurrentValues()
-    {
-        var user = User.Create(
-            Guid.CreateVersion7(),
-            "jane",
-            "Jane",
-            UserType.Customer);
-        user.SetPrimaryValue(ContactType.Phone, "+84901234567");
-        _currentUser.GetUserId().Returns(user.Id);
-        _userWrites
-            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        var handler = new UpdateBasicInfoHandler(_currentUser, _userWrites, _snapshots);
-
-        await handler.Handle(new UpdateBasicInfoCommand(null, null));
-
-        user.DisplayName.ShouldBe("Jane");
-        user.Contacts.ShouldHaveSingleItem().Value.ShouldBe("+84901234567");
+        await _userWrites.Received(1).UpdateBasicInfoAsync(id, " Jane Doe ", "+84901234567", Arg.Any<CancellationToken>());
+        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -172,23 +144,16 @@ public sealed class UserHandlersTests
 
         await handler.Handle(new ChangeUsernameCommand(" John "));
 
-        await _accountWrites.Received(1).UpdateAsync(id, Arg.Any<Action<Account>>(), Arg.Any<CancellationToken>());
-        await _userWrites.Received(1).UpdateAsync(id, Arg.Any<Action<User>>(), Arg.Any<CancellationToken>());
+        await _accountWrites.Received(1).ChangeUsernameAsync(id, "john", Arg.Any<CancellationToken>());
+        await _userWrites.Received(1).RenameAsync(id, "john", Arg.Any<CancellationToken>());
         await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task UpdateProfile_AppliesNameToUser()
+    public async Task UpdateProfile_PassesFullNameAndDetails()
     {
-        var user = User.Create(
-            Guid.CreateVersion7(),
-            "jane",
-            "Jane",
-            UserType.Customer);
-        _currentUser.GetUserId().Returns(user.Id);
-        _userWrites
-            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
+        var id = Guid.CreateVersion7();
+        _currentUser.GetUserId().Returns(id);
         var handler = new UpdateProfileHandler(_currentUser, _userWrites, _snapshots);
 
         await handler.Handle(new UpdateProfileCommand(
@@ -205,25 +170,27 @@ public sealed class UserHandlersTests
             null,
             null));
 
-        user.DisplayName.ShouldBe("Jane Doe");
-        user.Profile!.Occupation.ShouldBe("Engineer");
-        user.Profile.Gender.ShouldBe(Gender.Female);
+        await _userWrites.Received(1).UpdateProfileAsync(
+            id,
+            "Jane Doe",
+            Arg.Any<PersonalName>(),
+            null,
+            Gender.Female,
+            string.Empty,
+            "Engineer",
+            null,
+            null,
+            Arg.Is<LanguageCode?>(x => x!.Value == "en"),
+            null,
+            null,
+            Arg.Any<CancellationToken>());
+        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task DeleteUser_MarksUserAndAccountDeleted()
     {
         var id = Guid.CreateVersion7();
-        var user = User.Create(
-            id,
-            "jane",
-            "Jane",
-            UserType.Customer);
-        var account = Account.Create(
-            id,
-            "jane",
-            Email.Create("jane@mail.com"),
-            "hash");
         var unitOfWork = Substitute.For<IUnitOfWork>();
         unitOfWork
             .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
@@ -232,19 +199,13 @@ public sealed class UserHandlersTests
                 await call.ArgAt<Func<Task>>(0)();
                 return true;
             });
-        _userWrites
-            .UpdateAsync(id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
-        _accountWrites
-            .UpdateAsync(id, Arg.Do<Action<Account>>(change => change(account)), Arg.Any<CancellationToken>())
-            .Returns(Task.CompletedTask);
         var handler = new DeleteUserHandler(_userWrites, _accountWrites, _guard, _snapshots, unitOfWork);
 
         await handler.Handle(new DeleteUserCommand(id));
 
         await _guard.Received(1).EnsureCanModifyAccountAsync(id, Arg.Any<CancellationToken>());
         await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
-        user.IsDeleted.ShouldBeTrue();
-        account.Status.ShouldBe(NovaCore.Accounts.Domain.Auth.Enums.AccountStatus.Deleted);
+        await _userWrites.Received(1).MarkDeletedAsync(id, Arg.Any<CancellationToken>());
+        await _accountWrites.Received(1).MarkDeletedAsync(id, Arg.Any<CancellationToken>());
     }
 }

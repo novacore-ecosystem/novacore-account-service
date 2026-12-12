@@ -29,11 +29,12 @@ public sealed class ConfirmEmailHandler(
 
         var codeHash = emailVerificationService.HashCode(request.Code.Trim());
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var confirmed = false;
 
-        await accountWriteService.UpdateAsync(
+        var confirmed = await accountWriteService.ConfirmEmailAsync(
             account.Id,
-            x => confirmed = x.TryConfirmEmail(codeHash, _settings.MaxEmailVerificationFailures, now),
+            codeHash,
+            _settings.MaxEmailVerificationFailures,
+            now,
             ct);
 
         if (!confirmed)

@@ -28,10 +28,9 @@ public sealed class LoginHandler(
     {
         var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
 
-        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct);
-
         // One message for every failure so callers cannot probe which accounts exist
-        if (account is null) throw new UnauthorizedException("Invalid username or password.");
+        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct)
+            ?? throw new UnauthorizedException("Invalid username or password.");
 
         var link = settings.AppId is null
             ? null

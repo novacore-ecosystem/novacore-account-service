@@ -29,13 +29,6 @@ public sealed class EmailVerificationHandlersTests
         _verification.HashCode(Arg.Any<string>()).Returns(x => "hash-" + x.Arg<string>());
         _reads.FindByLoginAsync("jane", Arg.Any<CancellationToken>()).Returns(_account);
         _reads.FindByIdAsync(_account.Id, Arg.Any<CancellationToken>()).Returns(_account);
-        _writes
-            .UpdateAsync(_account.Id, Arg.Any<Action<Account>>(), Arg.Any<CancellationToken>())
-            .Returns(call =>
-            {
-                call.ArgAt<Action<Account>>(1)(_account);
-                return Task.CompletedTask;
-            });
     }
 
     private ConfirmEmailHandler ConfirmHandler() => new(
@@ -53,20 +46,18 @@ public sealed class EmailVerificationHandlersTests
         TimeProvider.System);
 
     [Fact]
-    public async Task Confirm_RightCode_ConfirmsEmail()
+    public async Task Confirm_RightCode_AsksTheServiceToConfirm()
     {
-        _account.IssueEmailVerification("hash-123456", DateTime.UtcNow.AddMinutes(5), DateTime.UtcNow);
+        _writes
+            .ConfirmEmailAsync(_account.Id, "hash-123456", Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(true);
 
-        await ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456"));
-
-        _account.EmailConfirmed.ShouldBeTrue();
+        await Should.NotThrowAsync(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456")));
     }
 
     [Fact]
     public async Task Confirm_WrongCode_ThrowsValidation()
     {
-        _account.IssueEmailVerification("hash-123456", DateTime.UtcNow.AddMinutes(5), DateTime.UtcNow);
-
         await Should.ThrowAsync<ValidationException>(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "000000")));
     }
 
@@ -85,25 +76,20 @@ public sealed class EmailVerificationHandlersTests
     {
         await ResendHandler().Handle(new ResendEmailVerificationCommand("jane"));
 
-        _account.EmailVerificationCodeHash.ShouldBe("hash-123456");
+        await _writes.Received(1).IssueEmailVerificationAsync(
+            _account.Id,
+            "hash-123456",
+            Arg.Any<DateTime>(),
+            Arg.Any<DateTime>(),
+            Arg.Any<CancellationToken>());
         await _verification.Received(1).SendAsync("jane@mail.com", "123456", Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Approve_PendingAccount_BecomesActive()
+    public async Task Approve_ExistingAccount_AsksTheServiceToApprove()
     {
-        var pending = Account.Create(Guid.CreateVersion7(), "p", Email.Create("p@mail.com"), "hash", AccountStatus.PendingApproval);
-        _reads.FindByIdAsync(pending.Id, Arg.Any<CancellationToken>()).Returns(pending);
-        _writes
-            .UpdateAsync(pending.Id, Arg.Any<Action<Account>>(), Arg.Any<CancellationToken>())
-            .Returns(call =>
-            {
-                call.ArgAt<Action<Account>>(1)(pending);
-                return Task.CompletedTask;
-            });
+        await new ApproveAccountHandler(_reads, _writes).Handle(new ApproveAccountCommand(_account.Id));
 
-        await new ApproveAccountHandler(_reads, _writes).Handle(new ApproveAccountCommand(pending.Id));
-
-        pending.Status.ShouldBe(AccountStatus.Active);
+        await _writes.Received(1).ApproveAsync(_account.Id, Arg.Any<CancellationToken>());
     }
 }
