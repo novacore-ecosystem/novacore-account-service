@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
+using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Infrastructure.Caching;
 using NovaCore.Accounts.Infrastructure.Messaging;
 using NovaCore.Accounts.Infrastructure.Security;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
@@ -30,6 +32,7 @@ public static class DependencyInjection
             .AddRedisCache(configuration["Cache:ConnectionString"]
                 ?? throw new InvalidOperationException("Cache:ConnectionString is not configured."))
             .AddSecurity(configuration)
+            .AddAccountCaching(configuration)
             .AddMessaging(configuration, _serviceName);
 
         return services;
@@ -57,6 +60,23 @@ public static class DependencyInjection
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
         services.AddPasswordService();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the account snapshot and protected subject caches.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddAccountCaching(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.Configure<AccountCacheSettings>(configuration.GetSection(AccountCacheSettings.Section));
+        services.AddScoped<IAccountSnapshotCache, AccountSnapshotCache>();
+        services.AddScoped<IProtectedSubjects, ProtectedSubjects>();
 
         return services;
     }
