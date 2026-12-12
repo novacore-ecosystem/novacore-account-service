@@ -8,6 +8,7 @@
     <ProjectReference Include="..\..\src\NovaCore.Accounts.Application\NovaCore.Accounts.Application.csproj" />
     <ProjectReference Include="..\..\src\NovaCore.Accounts.Domain\NovaCore.Accounts.Domain.csproj" />
     <ProjectReference Include="..\..\src\NovaCore.Accounts.DbMigrator\NovaCore.Accounts.DbMigrator.csproj" />
+    <ProjectReference Include="..\..\src\NovaCore.Accounts.Infrastructure\NovaCore.Accounts.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

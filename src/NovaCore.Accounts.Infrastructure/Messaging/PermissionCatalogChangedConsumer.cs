@@ -43,7 +43,7 @@ public sealed class PermissionCatalogChangedConsumer(
     /// </summary>
     /// <param name="received">Received event</param>
     /// <returns>The catalog change</returns>
-    internal static PermissionCatalogChange ToChange(PermissionCatalogChangedIntegrationEvent received)
+    public static PermissionCatalogChange ToChange(PermissionCatalogChangedIntegrationEvent received)
         => new(
             [.. received.Permissions
                 .Where(x => x.Operation == CatalogOperation.Upsert && !string.IsNullOrWhiteSpace(x.GroupCode))
