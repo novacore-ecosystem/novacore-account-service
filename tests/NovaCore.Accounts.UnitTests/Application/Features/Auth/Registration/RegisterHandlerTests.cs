@@ -1,0 +1,87 @@
+using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
+using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Common;
+using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
+using NovaCore.Accounts.Domain.Auth.Accounts;
+using NovaCore.Accounts.Domain.Users;
+using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
+using NovaCore.BuildingBlock.Application.Abstractions.Security;
+using NovaCore.BuildingBlock.Application.Exceptions;
+
+namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Registration;
+
+public sealed class RegisterHandlerTests
+{
+    private readonly IAccountReadService _accountReads = Substitute.For<IAccountReadService>();
+    private readonly IAccountWriteService _accountWrites = Substitute.For<IAccountWriteService>();
+    private readonly IUserWriteService _userWrites = Substitute.For<IUserWriteService>();
+    private readonly IRoleReadService _roles = Substitute.For<IRoleReadService>();
+    private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly RegisterHandler _handler;
+
+    public RegisterHandlerTests()
+    {
+        _passwords.Hash("password1").Returns("hashed");
+        _unitOfWork
+            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                await call.ArgAt<Func<Task>>(0)();
+                return true;
+            });
+
+        _handler = new RegisterHandler(
+            _accountReads,
+            _accountWrites,
+            _userWrites,
+            _roles,
+            _passwords,
+            _unitOfWork);
+    }
+
+    private static RegisterCommand Command() => new(
+        " Jane ",
+        "Jane@Mail.com",
+        "password1",
+        "Jane",
+        null,
+        "Doe");
+
+    [Fact]
+    public async Task Handle_TakenName_ThrowsConflict()
+    {
+        _accountReads.ExistsAsync("jane", "Jane@Mail.com", Arg.Any<CancellationToken>()).Returns(true);
+
+        await Should.ThrowAsync<ConflictException>(() => _handler.Handle(Command()));
+    }
+
+    [Fact]
+    public async Task Handle_MissingDefaultRole_ThrowsNotFound()
+    {
+        _roles.FindIdByCodeAsync(SystemRoles.User, Arg.Any<CancellationToken>()).Returns((Guid?)null);
+
+        await Should.ThrowAsync<NotFoundException>(() => _handler.Handle(Command()));
+    }
+
+    [Fact]
+    public async Task Handle_Valid_AddsAccountAndUserWithSameId()
+    {
+        var roleId = Guid.CreateVersion7();
+        _roles.FindIdByCodeAsync(SystemRoles.User, Arg.Any<CancellationToken>()).Returns(roleId);
+
+        var id = await _handler.Handle(Command());
+
+        await _accountWrites.Received(1).AddAsync(
+            Arg.Is<Account>(x => x!.Id == id
+                && x.Username == "jane"
+                && x.Email.Value == "jane@mail.com"
+                && x.PasswordHash == "hashed"
+                && x.Roles.Any(r => r.RoleId == roleId)),
+            Arg.Any<CancellationToken>());
+        await _userWrites.Received(1).AddAsync(
+            Arg.Is<User>(x => x!.Id == id && x.DisplayName == "Jane Doe"),
+            Arg.Any<CancellationToken>());
+    }
+}
