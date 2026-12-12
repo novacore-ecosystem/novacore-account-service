@@ -1,0 +1,24 @@
+using NovaCore.Accounts.Application.Common.Permissions;
+using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
+using NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListRoles;
+
+namespace NovaCore.Accounts.API.Endpoints.Roles;
+
+public sealed class ListRolesEndpoint : ICarterModule
+{
+    public void AddRoutes(IEndpointRouteBuilder app)
+    {
+        app.MapGet("/roles", async (
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var result = await sender.Send(new ListRolesQuery(), ct);
+            return ApiResponse<RoleDto[]>.Ok(result);
+        })
+        .WithTags("Roles")
+        .RequirePermissions(AccountsPermissions.Role.View)
+        .WithSummary("Accounts_ListRoles")
+        .WithDisplayName("List Roles API")
+        .Produces<ApiResponse<RoleDto[]>>();
+    }
+}
