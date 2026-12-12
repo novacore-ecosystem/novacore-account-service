@@ -1,0 +1,15 @@
+{
+  "added": [
+    { "key": "system:root", "group": "system", "providers": ["Role", "User"] },
+    { "key": "account:view", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account:manage", "group": "account", "providers": ["Role", "User"] },
+    { "key": "role:view", "group": "role", "providers": ["Role", "User"] },
+    { "key": "role:manage", "group": "role", "providers": ["Role", "User"] },
+    { "key": "role:set-default", "group": "role", "providers": ["Role", "User"] },
+    { "key": "permission:view", "group": "permission", "providers": ["Role", "User"] },
+    { "key": "permission:manage", "group": "permission", "providers": ["Role", "User"] },
+    { "key": "user:view", "group": "user", "providers": ["Role", "User"] },
+    { "key": "user:manage", "group": "user", "providers": ["Role", "User"] }
+  ],
+  "removed": []
+}

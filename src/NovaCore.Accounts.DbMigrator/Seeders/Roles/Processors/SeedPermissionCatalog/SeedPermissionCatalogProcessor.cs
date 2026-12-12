@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 
 using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Application.Common.Permissions;
+using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
+using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Persistence.Engine;
@@ -13,61 +15,49 @@ using NovaCore.BuildingBlock.SharedKernel.Constants;
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog;
 
 /// <summary>
-/// Declares this service's permissions and grants them to the system administrator role; existing items are left untouched.
+/// Applies the permission history of this service and grants its permissions to the system administrator role.
 /// </summary>
+/// <remarks>
+/// Permissions come from the dated history files, never from code; code is only compared against them. A dropped permission that someone still holds is deprecated, otherwise it is deleted. A permission that appears again is activated.
+/// </remarks>
 public sealed class SeedPermissionCatalogProcessor(
     AccountsDbContext dbContext,
     ILogger<SeedPermissionCatalogProcessor> logger) : ProcessorBase<ProcessorOptions>
 {
+    private const string _historyFolder = "PermissionHistory";
     private const string _systemGroup = "system";
-
-    private const PermissionProviderName _holders = PermissionProviderName.Role | PermissionProviderName.User;
 
     public override string Name => RoleSeederKeys.SeedPermissionCatalog;
 
     protected override async Task ProcessAsync(CancellationToken ct)
     {
-        var keysByGroup = GetKeysByGroup();
-        var groups = await EnsureGroupsAsync(keysByGroup.Keys, ct);
-        var definitions = await EnsureDefinitionsAsync(keysByGroup, groups, ct);
+        var catalog = PermissionCatalogFolder.Fold(
+            PermissionHistoryLoader.Load(Path.Combine(AppContext.BaseDirectory, _historyFolder)));
 
+        PermissionCatalogVerifier.Verify(catalog, GetDeclaredKeys());
+
+        var groups = await EnsureGroupsAsync(catalog.Present.Values.Select(x => x.Group), ct);
+        var definitions = await ApplyPresentAsync(catalog, groups, ct);
+
+        await ApplyRemovedAsync(catalog.Removed, ct);
         await GrantAsync(
             SystemRoles.SystemAdmin,
-            [.. GetServiceKeys()],
+            [.. catalog.Present.Values.Where(x => x.Group != _systemGroup).Select(x => x.Key)],
             definitions,
             ct);
     }
 
     /// <summary>
-    /// Groups the declared permission keys by the module that owns them.
-    /// </summary>
-    /// <returns>Keys per group code</returns>
-    private static Dictionary<string, string[]> GetKeysByGroup()
-    {
-        var result = typeof(AccountsPermissions)
-            .GetNestedTypes()
-            .ToDictionary(
-                x => x.Name.ToLowerInvariant(),
-                x => x.GetFields()
-                    .Where(f => f.IsLiteral)
-                    .Select(f => (string)f.GetRawConstantValue()!)
-                    .ToArray());
-
-        result[_systemGroup] = [Permissions.Root];
-
-        return result;
-    }
-
-    /// <summary>
-    /// Lists the permission keys of this service, without the root bypass.
+    /// Lists the permission keys declared in code, root bypass included.
     /// </summary>
     /// <returns>A collection of keys</returns>
-    private static IEnumerable<string> GetServiceKeys()
-    {
-        return GetKeysByGroup()
-            .Where(x => x.Key != _systemGroup)
-            .SelectMany(x => x.Value);
-    }
+    private static IEnumerable<string> GetDeclaredKeys()
+        => typeof(AccountsPermissions)
+            .GetNestedTypes()
+            .SelectMany(x => x.GetFields())
+            .Where(x => x.IsLiteral)
+            .Select(x => (string)x.GetRawConstantValue()!)
+            .Append(Permissions.Root);
 
     /// <summary>
     /// Creates the missing groups.
@@ -81,7 +71,7 @@ public sealed class SeedPermissionCatalogProcessor(
         var existing = (await dbContext.PermissionGroups.ToListAsync(ct)).ToDictionary(x => x.Code.Value, x => x.Id);
         var order = existing.Count;
 
-        foreach (var code in codes.Where(x => !existing.ContainsKey(x)))
+        foreach (var code in codes.Distinct().Where(x => !existing.ContainsKey(x)))
         {
             var group = PermissionGroup.Create(PermissionGroupCode.Create(code), order++);
 
@@ -95,38 +85,84 @@ public sealed class SeedPermissionCatalogProcessor(
     }
 
     /// <summary>
-    /// Creates the missing permissions.
+    /// Creates the missing permissions and activates the ones that came back.
     /// </summary>
-    /// <param name="keysByGroup">Keys per group code</param>
+    /// <param name="catalog">Folded history</param>
     /// <param name="groups">Group ids by code</param>
     /// <returns>Permissions by key</returns>
-    private async Task<Dictionary<string, PermissionDefinition>> EnsureDefinitionsAsync(
-        Dictionary<string, string[]> keysByGroup,
+    private async Task<Dictionary<string, PermissionDefinition>> ApplyPresentAsync(
+        PermissionCatalog catalog,
         Dictionary<string, Guid> groups,
         CancellationToken ct)
     {
         var existing = (await dbContext.PermissionDefinitions.ToListAsync(ct)).ToDictionary(x => x.Key.Value);
 
-        foreach (var (group, keys) in keysByGroup)
+        foreach (var entry in catalog.Present.Values)
         {
-            foreach (var key in keys.Where(x => !existing.ContainsKey(x)))
+            if (existing.TryGetValue(entry.Key, out var definition))
             {
-                var definition = PermissionDefinition.Create(
-                    PermissionKey.Create(key),
-                    groups[group],
-                    _holders,
-                    isSystemPermission: true);
+                if (definition.Status == PermissionDefinitionStatus.Deprecated)
+                    definition.Activate();
 
-                dbContext.PermissionDefinitions.Add(definition);
-                existing[key] = definition;
-                logger.LogInformation("Seeded permission {Key}", key);
+                continue;
             }
+
+            definition = PermissionDefinition.Create(
+                PermissionKey.Create(entry.Key),
+                groups[entry.Group],
+                ToProviders(entry.Providers),
+                isSystemPermission: true);
+
+            dbContext.PermissionDefinitions.Add(definition);
+            existing[entry.Key] = definition;
+            logger.LogInformation("Seeded permission {Key}", entry.Key);
         }
 
         await dbContext.SaveChangesAsync(ct);
 
         return existing;
     }
+
+    /// <summary>
+    /// Deprecates dropped permissions that are still held and deletes the others.
+    /// </summary>
+    /// <param name="removedKeys">Keys the history dropped</param>
+    private async Task ApplyRemovedAsync(
+        IReadOnlySet<string> removedKeys,
+        CancellationToken ct)
+    {
+        var definitions = (await dbContext.PermissionDefinitions.ToListAsync(ct))
+            .Where(x => removedKeys.Contains(x.Key.Value))
+            .ToList();
+
+        foreach (var definition in definitions)
+        {
+            var held = await dbContext.PermissionGrants.AnyAsync(x => x.PermissionDefinitionId == definition.Id, ct);
+
+            if (held)
+            {
+                definition.Deprecate();
+                logger.LogInformation("Deprecated permission {Key}", definition.Key.Value);
+            }
+            else
+            {
+                dbContext.PermissionDefinitions.Remove(definition);
+                logger.LogInformation("Deleted permission {Key}", definition.Key.Value);
+            }
+        }
+
+        await dbContext.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// Converts provider names to flags.
+    /// </summary>
+    /// <param name="providers">Provider names</param>
+    /// <returns>The combined flags</returns>
+    private static PermissionProviderName ToProviders(string[] providers)
+        => providers.Aggregate(
+            PermissionProviderName.None,
+            (flags, name) => flags | Enum.Parse<PermissionProviderName>(name, ignoreCase: true));
 
     /// <summary>
     /// Grants the missing permissions to a role.
