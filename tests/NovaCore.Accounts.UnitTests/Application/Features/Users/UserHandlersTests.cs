@@ -1,0 +1,151 @@
+using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
+using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
+using NovaCore.Accounts.Application.Features.Users.DTOs;
+using NovaCore.Accounts.Application.Features.Users.Queries.GetCurrentUser;
+using NovaCore.Accounts.Application.Features.Users.Queries.GetUserById;
+using NovaCore.Accounts.Domain.Auth.Accounts;
+using NovaCore.Accounts.Domain.Users;
+using NovaCore.Accounts.Domain.Users.Enums;
+using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
+using NovaCore.BuildingBlock.Application.Abstractions.Services;
+using NovaCore.BuildingBlock.Application.Exceptions;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
+
+namespace NovaCore.Accounts.UnitTests.Application.Features.Users;
+
+public sealed class UserHandlersTests
+{
+    private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
+    private readonly IUserReadService _userReads = Substitute.For<IUserReadService>();
+    private readonly IUserWriteService _userWrites = Substitute.For<IUserWriteService>();
+    private readonly IAccountReadService _accountReads = Substitute.For<IAccountReadService>();
+    private readonly IAccountWriteService _accountWrites = Substitute.For<IAccountWriteService>();
+
+    private static UserDetailDto Detail(Guid id) => new(
+        id,
+        "jane",
+        "Jane Doe",
+        UserStatus.Active,
+        UserType.Customer,
+        "Jane",
+        null,
+        "Doe",
+        null,
+        Gender.Unknown,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null);
+
+    [Fact]
+    public async Task GetUserById_Missing_ThrowsNotFound()
+    {
+        var handler = new GetUserByIdHandler(_userReads);
+
+        await Should.ThrowAsync<NotFoundException>(() => handler.Handle(new GetUserByIdQuery(Guid.NewGuid())));
+    }
+
+    [Fact]
+    public async Task GetCurrentUser_NotSignedIn_ThrowsUnauthorized()
+    {
+        _currentUser.GetUserId().Returns((Guid?)null);
+        var handler = new GetCurrentUserHandler(_currentUser, _userReads, _accountReads);
+
+        await Should.ThrowAsync<UnauthorizedException>(() => handler.Handle(new GetCurrentUserQuery()));
+    }
+
+    [Fact]
+    public async Task GetCurrentUser_Valid_ReturnsUserEmailAndPermissions()
+    {
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "jane",
+            Email.Create("jane@mail.com"),
+            "hash");
+        _currentUser.GetUserId().Returns(account.Id);
+        _userReads.GetDetailAsync(account.Id, Arg.Any<CancellationToken>()).Returns(Detail(account.Id));
+        _accountReads.FindByIdAsync(account.Id, Arg.Any<CancellationToken>()).Returns(account);
+        _accountReads.GetEffectivePermissionsAsync(account.Id, Arg.Any<CancellationToken>()).Returns(["user:view"]);
+        var handler = new GetCurrentUserHandler(_currentUser, _userReads, _accountReads);
+
+        var result = await handler.Handle(new GetCurrentUserQuery());
+
+        result.Email.ShouldBe("jane@mail.com");
+        result.Permissions.ShouldBe(["user:view"]);
+        result.User.Username.ShouldBe("jane");
+    }
+
+    [Fact]
+    public async Task UpdateProfile_AppliesNameToUser()
+    {
+        var user = User.Create(
+            Guid.CreateVersion7(),
+            "jane",
+            "Jane",
+            UserType.Customer);
+        _currentUser.GetUserId().Returns(user.Id);
+        _userWrites
+            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var handler = new UpdateProfileHandler(_currentUser, _userWrites);
+
+        await handler.Handle(new UpdateProfileCommand(
+            "Jane",
+            null,
+            "Doe",
+            null,
+            Gender.Female,
+            null,
+            "Engineer",
+            null,
+            null,
+            "en",
+            null,
+            null));
+
+        user.DisplayName.ShouldBe("Jane Doe");
+        user.Profile!.Occupation.ShouldBe("Engineer");
+        user.Profile.Gender.ShouldBe(Gender.Female);
+    }
+
+    [Fact]
+    public async Task DeleteUser_MarksUserAndAccountDeleted()
+    {
+        var id = Guid.CreateVersion7();
+        var user = User.Create(
+            id,
+            "jane",
+            "Jane",
+            UserType.Customer);
+        var account = Account.Create(
+            id,
+            "jane",
+            Email.Create("jane@mail.com"),
+            "hash");
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        unitOfWork
+            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                await call.ArgAt<Func<Task>>(0)();
+                return true;
+            });
+        _userWrites
+            .UpdateAsync(id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        _accountWrites
+            .UpdateAsync(id, Arg.Do<Action<Account>>(change => change(account)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var handler = new DeleteUserHandler(_userWrites, _accountWrites, unitOfWork);
+
+        await handler.Handle(new DeleteUserCommand(id));
+
+        user.IsDeleted.ShouldBeTrue();
+        account.Status.ShouldBe(NovaCore.Accounts.Domain.Auth.Enums.AccountStatus.Deleted);
+    }
+}
