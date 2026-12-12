@@ -6,7 +6,9 @@ namespace NovaCore.Accounts.API.Endpoints.Roles;
 public sealed record CreateRoleRequest(
     string Code,
     string Name,
-    string? Description);
+    string? Description,
+    bool IsDefault = false,
+    bool IsStatic = false);
 
 public sealed class CreateRoleEndpoint : ICarterModule
 {
@@ -17,7 +19,13 @@ public sealed class CreateRoleEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var id = await sender.Send(new CreateRoleCommand(request.Code, request.Name, request.Description), ct);
+            var command = new CreateRoleCommand(
+                request.Code,
+                request.Name,
+                request.Description,
+                request.IsDefault,
+                request.IsStatic);
+            var id = await sender.Send(command, ct);
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Roles")
