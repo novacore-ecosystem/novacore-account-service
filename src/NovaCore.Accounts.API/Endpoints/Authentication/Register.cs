@@ -6,9 +6,11 @@ public sealed record RegisterRequest(
     string Username,
     string Email,
     string Password,
-    string FirstName,
+    string? DisplayName,
+    string? FirstName,
     string? MiddleName,
-    string LastName);
+    string? LastName,
+    string? PhoneNumber);
 
 public sealed class RegisterEndpoint : ICarterModule
 {
@@ -23,9 +25,11 @@ public sealed class RegisterEndpoint : ICarterModule
                 request.Username,
                 request.Email,
                 request.Password,
+                request.DisplayName,
                 request.FirstName,
                 request.MiddleName,
-                request.LastName);
+                request.LastName,
+                request.PhoneNumber);
             var id = await sender.Send(command, ct);
             return ApiResponse<Guid>.Ok(id);
         })

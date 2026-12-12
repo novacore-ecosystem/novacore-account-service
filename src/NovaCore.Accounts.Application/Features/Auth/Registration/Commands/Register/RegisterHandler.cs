@@ -34,10 +34,9 @@ public sealed class RegisterHandler(
             throw new ConflictException("No default role is configured; registration is unavailable.");
 
         var id = Guid.CreateVersion7();
-        var name = PersonalName.Create(
-            request.FirstName,
-            request.MiddleName,
-            request.LastName);
+        var name = HasName(request)
+            ? PersonalName.Create(request.FirstName!, request.MiddleName, request.LastName!)
+            : null;
 
         var account = Account.Create(
             id,
@@ -51,10 +50,15 @@ public sealed class RegisterHandler(
         var user = User.Create(
             id,
             username,
-            name.FullName,
+            ResolveDisplayName(request, name, username),
             UserType.Customer,
             UserStatus.Active);
-        user.UpdateProfile(name);
+
+        if (name is not null)
+            user.UpdateProfile(name);
+
+        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+            user.SetPrimaryValue(ContactType.Phone, request.PhoneNumber.Trim());
 
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
@@ -65,4 +69,13 @@ public sealed class RegisterHandler(
 
         return id;
     }
+
+    private static bool HasName(RegisterCommand request)
+        => !string.IsNullOrWhiteSpace(request.FirstName) && !string.IsNullOrWhiteSpace(request.LastName);
+
+    private static string ResolveDisplayName(
+        RegisterCommand request,
+        PersonalName? name,
+        string username)
+        => !string.IsNullOrWhiteSpace(request.DisplayName) ? request.DisplayName.Trim() : name?.FullName ?? username;
 }

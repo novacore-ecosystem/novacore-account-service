@@ -40,13 +40,18 @@ public sealed class RegisterHandlerTests
             _unitOfWork);
     }
 
-    private static RegisterCommand Command() => new(
+    private static RegisterCommand Command(
+        string? firstName = "Jane",
+        string? lastName = "Doe",
+        string? phoneNumber = null) => new(
         " Jane ",
         "Jane@Mail.com",
         "password1",
-        "Jane",
         null,
-        "Doe");
+        firstName,
+        null,
+        lastName,
+        phoneNumber);
 
     [Fact]
     public async Task Handle_TakenName_ThrowsConflict()
@@ -73,6 +78,30 @@ public sealed class RegisterHandlerTests
             Arg.Any<CancellationToken>());
         await _userWrites.Received(1).AddAsync(
             Arg.Is<User>(x => x!.Id == id && x.DisplayName == "Jane Doe"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WithoutName_UsesUsernameAndLeavesProfileIncomplete()
+    {
+        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.CreateVersion7()]);
+
+        await _handler.Handle(Command(null, null));
+
+        await _userWrites.Received(1).AddAsync(
+            Arg.Is<User>(x => x!.DisplayName == "jane" && !x.IsProfileCompleted),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WithPhone_StoresPrimaryPhone()
+    {
+        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.CreateVersion7()]);
+
+        await _handler.Handle(Command(phoneNumber: " +84901234567 "));
+
+        await _userWrites.Received(1).AddAsync(
+            Arg.Is<User>(x => x!.Contacts.Any(c => c.Value == "+84901234567" && c.IsPrimary)),
             Arg.Any<CancellationToken>());
     }
 }
