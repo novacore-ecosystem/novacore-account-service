@@ -59,7 +59,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         {
             Id = id,
             Username = NormalizeUsername(username),
-            Email = email,
+            Email = Email.Create(email.Value.Trim().ToLowerInvariant()),
             PasswordHash = passwordHash,
             Status = status,
         };
