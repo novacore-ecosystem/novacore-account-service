@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 
 using NovaCore.BuildingBlock.Messaging.Abstractions;
+using NovaCore.BuildingBlock.Messaging.Inbox;
+using NovaCore.BuildingBlock.Messaging.Inbox.Configuration;
 using NovaCore.BuildingBlock.Messaging.Kafka;
 using NovaCore.BuildingBlock.Messaging.Kafka.Configuration;
 using NovaCore.BuildingBlock.Messaging.Mongo;
@@ -18,7 +20,7 @@ internal static class MessagingExtensions
     private const string _outboxSection = "Outbox";
 
     /// <summary>
-    /// Registers Kafka and the Mongo-backed outbox that feeds it.
+    /// Registers Kafka, the outbox that feeds it and the inbox that retries what it delivers.
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -36,17 +38,36 @@ internal static class MessagingExtensions
             throw new InvalidOperationException($"{MongoSettings.Section}:ConnectionString is not configured.");
 
         outbox.TopicPrefix = serviceName;
+        var database = new MongoClient(mongo.ConnectionString).GetDatabase(mongo.Database);
 
         services.AddOptions<PermissionCatalogConsumerSettings>()
             .Bind(configuration.GetSection(PermissionCatalogConsumerSettings.Section));
         services.AddSingleton<IIntegrationEventConsumer, PermissionCatalogChangedConsumer>();
         services.AddKafkaMessaging(serviceName, kafka);
-        services.AddMongoOutbox(new MongoOutboxOptions
-        {
-            Database = new MongoClient(mongo.ConnectionString).GetDatabase(mongo.Database)
-        });
+        services.AddMongoOutbox(new MongoOutboxOptions { Database = database });
         services.AddOutbox(outbox);
+        services.AddMongoInbox(new MongoInboxOptions { Database = database });
+        services.AddInbox(ToInboxOptions(configuration));
 
         return services;
+    }
+
+    /// <summary>
+    /// Builds inbox options whose retries double from two seconds up to five minutes.
+    /// </summary>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>Options, overridden by the Inbox section</returns>
+    private static InboxOptions ToInboxOptions(IConfiguration configuration)
+    {
+        var options = new InboxOptions
+        {
+            PollingInterval = TimeSpan.FromSeconds(2),
+            MaxRetryCount = 8,
+            InitialRetryDelay = TimeSpan.FromSeconds(2),
+            MaximumRetryDelay = TimeSpan.FromMinutes(5),
+        };
+        configuration.GetSection("Inbox").Bind(options);
+
+        return options;
     }
 }
