@@ -1,3 +1,5 @@
+using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
+
 namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 
 public interface IRoleReadService
@@ -9,5 +11,20 @@ public interface IRoleReadService
     /// <returns>The id, or null</returns>
     Task<Guid?> FindIdByCodeAsync(
         string code,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists every role.
+    /// </summary>
+    /// <returns>A collection of roles</returns>
+    Task<RoleDto[]> ListAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads a role with the permissions it grants.
+    /// </summary>
+    /// <param name="id">Role id</param>
+    /// <returns>The detail, or null</returns>
+    Task<RoleDetailDto?> GetDetailAsync(
+        Guid id,
         CancellationToken ct = default);
 }
