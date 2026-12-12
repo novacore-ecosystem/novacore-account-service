@@ -19,21 +19,30 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         string username,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, account => account.ChangeUsername(username), ct);
+        await repository.UpdateAsync(
+            id,
+            account => account.ChangeUsername(username),
+            ct);
     }
 
     public async Task ApproveAsync(
         Guid id,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, account => account.Approve(), ct);
+        await repository.UpdateAsync(
+            id,
+            account => account.Approve(),
+            ct);
     }
 
     public async Task MarkDeletedAsync(
         Guid id,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, account => account.MarkDeleted(), ct);
+        await repository.UpdateAsync(
+            id,
+            account => account.MarkDeleted(),
+            ct);
     }
 
     public async Task IssueEmailVerificationAsync(
@@ -43,7 +52,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         DateTime now,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, account => account.IssueEmailVerification(codeHash, expiresAt, now), ct);
+        await repository.UpdateAsync(
+            id,
+            account => account.IssueEmailVerification(codeHash, expiresAt, now),
+            ct);
     }
 
     public async Task<bool> ConfirmEmailAsync(
@@ -55,7 +67,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
     {
         var confirmed = false;
 
-        await UpdateAsync(id, account => confirmed = account.TryConfirmEmail(codeHash, maxFailures, now), ct);
+        await repository.UpdateAsync(
+            id,
+            account => confirmed = account.TryConfirmEmail(codeHash, maxFailures, now),
+            ct);
 
         return confirmed;
     }
@@ -68,7 +83,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         DateTime now,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, account => account.RequestEmailChange(newEmail, codeHash, expiresAt, now), ct);
+        await repository.UpdateAsync(
+            id,
+            account => account.RequestEmailChange(newEmail, codeHash, expiresAt, now),
+            ct);
     }
 
     public async Task<bool> ConfirmEmailChangeAsync(
@@ -80,24 +98,11 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
     {
         var changed = false;
 
-        await UpdateAsync(id, account => changed = account.TryConfirmEmailChange(codeHash, maxFailures, now), ct);
-
-        return changed;
-    }
-
-    /// <summary>
-    /// Loads an account, applies a change and saves.
-    /// </summary>
-    /// <param name="id">Account id</param>
-    /// <param name="change">Change to apply</param>
-    private async Task UpdateAsync(
-        Guid id,
-        Action<Account> change,
-        CancellationToken ct)
-    {
         await repository.UpdateAsync(
             id,
-            change,
+            account => changed = account.TryConfirmEmailChange(codeHash, maxFailures, now),
             ct);
+
+        return changed;
     }
 }

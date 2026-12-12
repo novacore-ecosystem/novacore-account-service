@@ -21,7 +21,10 @@ public sealed class AccountAppWriteService(IAccountAppRepository repository) : I
     {
         var confirmed = false;
 
-        await UpdateAsync(id, link => confirmed = link.TryConfirm(codeHash, maxFailures), ct);
+        await repository.UpdateAsync(
+            id,
+            link => confirmed = link.TryConfirm(codeHash, maxFailures),
+            ct);
 
         return confirmed;
     }
@@ -32,7 +35,10 @@ public sealed class AccountAppWriteService(IAccountAppRepository repository) : I
         DateTime expiresAt,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, link => link.Resend(codeHash, expiresAt), ct);
+        await repository.UpdateAsync(
+            id,
+            link => link.Resend(codeHash, expiresAt),
+            ct);
     }
 
     public async Task SetPasswordAsync(
@@ -40,29 +46,19 @@ public sealed class AccountAppWriteService(IAccountAppRepository repository) : I
         string passwordHash,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, link => link.SetPassword(passwordHash), ct);
+        await repository.UpdateAsync(
+            id,
+            link => link.SetPassword(passwordHash),
+            ct);
     }
 
     public async Task ClearPasswordAsync(
         Guid id,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, link => link.ClearPassword(), ct);
-    }
-
-    /// <summary>
-    /// Loads a link, applies a change and saves.
-    /// </summary>
-    /// <param name="id">Link id</param>
-    /// <param name="change">Change to apply</param>
-    private async Task UpdateAsync(
-        Guid id,
-        Action<AccountApp> change,
-        CancellationToken ct)
-    {
         await repository.UpdateAsync(
             id,
-            change,
+            link => link.ClearPassword(),
             ct);
     }
 }
