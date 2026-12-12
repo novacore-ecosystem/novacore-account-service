@@ -12,12 +12,16 @@ public interface ISessionWriteService
     /// <param name="userAgent">Client description</param>
     /// <param name="result">Why it was refused</param>
     /// <param name="maxAttempts">Failures allowed before the lock</param>
+    /// <param name="appId">App the attempt was made for</param>
+    /// <param name="clientId">Client the attempt came from</param>
     Task RecordFailedLoginAsync(
         Guid accountId,
         string ipAddress,
         string? userAgent,
         LoginResult result,
         int maxAttempts,
+        Guid? appId = null,
+        Guid? clientId = null,
         CancellationToken ct = default);
 
     /// <summary>
@@ -29,6 +33,8 @@ public interface ISessionWriteService
     /// <param name="jwtId">Id of the access token</param>
     /// <param name="refreshTokenHash">Hash of the refresh token</param>
     /// <param name="refreshExpiresAt">End of validity of the refresh token</param>
+    /// <param name="appId">App the session belongs to</param>
+    /// <param name="clientId">Client the session was opened from</param>
     Task OpenAsync(
         Guid accountId,
         string ipAddress,
@@ -36,6 +42,8 @@ public interface ISessionWriteService
         Guid jwtId,
         string refreshTokenHash,
         DateTime refreshExpiresAt,
+        Guid? appId = null,
+        Guid? clientId = null,
         CancellationToken ct = default);
 
     /// <summary>

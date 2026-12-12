@@ -13,6 +13,8 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         string? userAgent,
         LoginResult result,
         int maxAttempts,
+        Guid? appId = null,
+        Guid? clientId = null,
         CancellationToken ct = default)
     {
         var account = await dbContext.Accounts.FirstOrDefaultAsync(x => x.Id == accountId, ct);
@@ -22,7 +24,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
             accountId,
             IpAddress.Create(ipAddress),
             result,
-            userAgent: userAgent));
+            userAgent: userAgent,
+            appId: appId,
+            clientId: clientId));
 
         await dbContext.SaveChangesAsync(ct);
     }
@@ -34,6 +38,8 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         Guid jwtId,
         string refreshTokenHash,
         DateTime refreshExpiresAt,
+        Guid? appId = null,
+        Guid? clientId = null,
         CancellationToken ct = default)
     {
         var account = await dbContext.Accounts.FirstAsync(x => x.Id == accountId, ct);
@@ -42,7 +48,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
             accountId,
             ip,
             refreshExpiresAt,
-            userAgent: userAgent);
+            userAgent: userAgent,
+            appId: appId,
+            clientId: clientId);
 
         account.RecordLogin();
         dbContext.Sessions.Add(session);
@@ -56,7 +64,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
             accountId,
             ip,
             LoginResult.Success,
-            userAgent: userAgent));
+            userAgent: userAgent,
+            appId: appId,
+            clientId: clientId));
 
         await dbContext.SaveChangesAsync(ct);
     }

@@ -46,6 +46,8 @@ public sealed class LinkAppHandler(
                 request.UserAgent,
                 LoginResult.InvalidCredentials,
                 _settings.MaxFailedLoginAttempts,
+                settings.AppId,
+                settings.ClientId,
                 ct);
 
             throw new UnauthorizedException("Invalid username or password.");

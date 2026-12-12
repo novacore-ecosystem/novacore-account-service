@@ -44,6 +44,8 @@ public sealed class LoginHandler(
                 request.UserAgent,
                 LoginResult.InvalidCredentials,
                 _settings.MaxFailedLoginAttempts,
+                settings.AppId,
+                settings.ClientId,
                 ct);
 
             throw new UnauthorizedException("Invalid username or password.");
@@ -73,6 +75,8 @@ public sealed class LoginHandler(
             accessToken.JwtId,
             refreshToken.Hash,
             refreshExpiresAt,
+            settings.AppId,
+            settings.ClientId,
             ct);
 
         return new AuthTokensResult(

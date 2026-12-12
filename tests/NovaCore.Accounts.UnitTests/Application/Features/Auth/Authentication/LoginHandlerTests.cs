@@ -57,8 +57,10 @@ public sealed class LoginHandlerTests
             "agent",
             LoginResult.InvalidCredentials,
             AuthTestSupport.Settings.MaxFailedLoginAttempts,
+            null,
+            null,
             Arg.Any<CancellationToken>());
-        await _sessions.DidNotReceiveWithAnyArgs().OpenAsync(default, default!, default, default, default!, default, default);
+        await _sessions.DidNotReceiveWithAnyArgs().OpenAsync(default, default!, default, default, default!, default, default, default, default);
     }
 
     [Fact]
@@ -163,6 +165,8 @@ public sealed class LoginHandlerTests
             Arg.Any<Guid>(),
             "refresh-hash",
             result.RefreshTokenExpiresAt,
+            null,
+            null,
             Arg.Any<CancellationToken>());
     }
 }
