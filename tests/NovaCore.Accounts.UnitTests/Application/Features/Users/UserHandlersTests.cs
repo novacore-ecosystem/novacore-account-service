@@ -1,5 +1,8 @@
+using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
@@ -22,6 +25,8 @@ public sealed class UserHandlersTests
     private readonly IUserWriteService _userWrites = Substitute.For<IUserWriteService>();
     private readonly IAccountReadService _accountReads = Substitute.For<IAccountReadService>();
     private readonly IAccountWriteService _accountWrites = Substitute.For<IAccountWriteService>();
+    private readonly IAccountSnapshotCache _snapshots = Substitute.For<IAccountSnapshotCache>();
+    private readonly IPrivilegeGuard _guard = Substitute.For<IPrivilegeGuard>();
 
     private static UserDetailDto Detail(Guid id) => new(
         id,
@@ -54,30 +59,42 @@ public sealed class UserHandlersTests
     public async Task GetCurrentUser_NotSignedIn_ThrowsUnauthorized()
     {
         _currentUser.GetUserId().Returns((Guid?)null);
-        var handler = new GetCurrentUserHandler(_currentUser, _userReads, _accountReads);
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
 
         await Should.ThrowAsync<UnauthorizedException>(() => handler.Handle(new GetCurrentUserQuery()));
     }
 
     [Fact]
-    public async Task GetCurrentUser_Valid_ReturnsUserEmailAndPermissions()
+    public async Task GetCurrentUser_Valid_ReturnsSnapshotData()
     {
-        var account = Account.Create(
-            Guid.CreateVersion7(),
+        var id = Guid.CreateVersion7();
+        RoleRefDto[] roles = [new(Guid.NewGuid(), "user", "User")];
+        _currentUser.GetUserId().Returns(id);
+        _snapshots.GetAsync(id, Arg.Any<CancellationToken>()).Returns(new AccountSnapshot(
+            id,
             "jane",
-            Email.Create("jane@mail.com"),
-            "hash");
-        _currentUser.GetUserId().Returns(account.Id);
-        _userReads.GetDetailAsync(account.Id, Arg.Any<CancellationToken>()).Returns(Detail(account.Id));
-        _accountReads.FindByIdAsync(account.Id, Arg.Any<CancellationToken>()).Returns(account);
-        _accountReads.GetEffectivePermissionsAsync(account.Id, Arg.Any<CancellationToken>()).Returns(["user:view"]);
-        var handler = new GetCurrentUserHandler(_currentUser, _userReads, _accountReads);
+            "jane@mail.com",
+            false,
+            Detail(id),
+            roles,
+            ["user:view"]));
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
 
         var result = await handler.Handle(new GetCurrentUserQuery());
 
         result.Email.ShouldBe("jane@mail.com");
         result.Permissions.ShouldBe(["user:view"]);
+        result.Roles.ShouldBe(roles);
         result.User.Username.ShouldBe("jane");
+    }
+
+    [Fact]
+    public async Task GetCurrentUser_MissingSnapshot_ThrowsNotFound()
+    {
+        _currentUser.GetUserId().Returns(Guid.NewGuid());
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
+
+        await Should.ThrowAsync<NotFoundException>(() => handler.Handle(new GetCurrentUserQuery()));
     }
 
     [Fact]
@@ -92,7 +109,7 @@ public sealed class UserHandlersTests
         _userWrites
             .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
-        var handler = new UpdateProfileHandler(_currentUser, _userWrites);
+        var handler = new UpdateProfileHandler(_currentUser, _userWrites, _snapshots);
 
         await handler.Handle(new UpdateProfileCommand(
             "Jane",
@@ -141,10 +158,12 @@ public sealed class UserHandlersTests
         _accountWrites
             .UpdateAsync(id, Arg.Do<Action<Account>>(change => change(account)), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);
-        var handler = new DeleteUserHandler(_userWrites, _accountWrites, unitOfWork);
+        var handler = new DeleteUserHandler(_userWrites, _accountWrites, _guard, _snapshots, unitOfWork);
 
         await handler.Handle(new DeleteUserCommand(id));
 
+        await _guard.Received(1).EnsureCanModifyAccountAsync(id, Arg.Any<CancellationToken>());
+        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
         user.IsDeleted.ShouldBeTrue();
         account.Status.ShouldBe(NovaCore.Accounts.Domain.Auth.Enums.AccountStatus.Deleted);
     }

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Common.Security;
 using NovaCore.BuildingBlock.Application;
 
 namespace NovaCore.Accounts.Application;
@@ -18,6 +20,7 @@ public static class DependencyInjection
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));
         services.AddValidatorsFromAssembly(assembly);
         services.AddApplicationBehaviors();
+        services.AddScoped<IPrivilegeGuard, PrivilegeGuard>();
 
         return services;
     }

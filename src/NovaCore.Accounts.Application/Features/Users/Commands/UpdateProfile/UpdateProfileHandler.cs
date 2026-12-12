@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
@@ -6,7 +7,8 @@ namespace NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
 
 public sealed class UpdateProfileHandler(
     ICurrentUserService currentUser,
-    IUserWriteService userWriteService) : ICommandHandler<UpdateProfileCommand>
+    IUserWriteService userWriteService,
+    IAccountSnapshotCache snapshotCache) : ICommandHandler<UpdateProfileCommand>
 {
     public async Task Handle(
         UpdateProfileCommand request,
@@ -37,5 +39,6 @@ public sealed class UpdateProfileHandler(
                     request.CountryCode);
             },
             ct);
+        await snapshotCache.InvalidateAsync(id, ct);
     }
 }

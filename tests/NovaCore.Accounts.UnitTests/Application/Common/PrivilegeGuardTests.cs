@@ -1,0 +1,75 @@
+using NovaCore.Accounts.Application.Abstractions.Caching;
+using NovaCore.Accounts.Application.Common.Security;
+using NovaCore.BuildingBlock.Application.Abstractions.Services;
+using NovaCore.BuildingBlock.Application.Exceptions;
+
+namespace NovaCore.Accounts.UnitTests.Application.Common;
+
+public sealed class PrivilegeGuardTests
+{
+    private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
+    private readonly IProtectedSubjects _protected = Substitute.For<IProtectedSubjects>();
+    private readonly PrivilegeGuard _guard;
+
+    public PrivilegeGuardTests() => _guard = new PrivilegeGuard(_currentUser, _protected);
+
+    [Fact]
+    public void EnsureCanGrant_HoldingEverything_Passes()
+    {
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "role:manage", "user:view" });
+
+        Should.NotThrow(() => _guard.EnsureCanGrant(["user:view"]));
+    }
+
+    [Fact]
+    public void EnsureCanGrant_MissingOne_ThrowsForbidden()
+    {
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "role:manage" });
+
+        Should.Throw<ForbiddenException>(() => _guard.EnsureCanGrant(["user:view", "role:manage"]));
+    }
+
+    [Fact]
+    public void EnsureCanGrant_Root_MayGrantAnything()
+    {
+        _currentUser.GetPermissions().Returns(new HashSet<string> { "system:root" });
+
+        Should.NotThrow(() => _guard.EnsureCanGrant(["anything:manage"]));
+    }
+
+    [Fact]
+    public async Task EnsureCanModifyAccount_Self_ThrowsForbidden()
+    {
+        var id = Guid.NewGuid();
+        _currentUser.GetUserId().Returns(id);
+
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanModifyAccountAsync(id));
+    }
+
+    [Fact]
+    public async Task EnsureCanModifyAccount_RootTarget_ThrowsForbidden()
+    {
+        var target = Guid.NewGuid();
+        _currentUser.GetUserId().Returns(Guid.NewGuid());
+        _protected.IsRootAsync(target, Arg.Any<CancellationToken>()).Returns(true);
+
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanModifyAccountAsync(target));
+    }
+
+    [Fact]
+    public async Task EnsureCanModifyAccount_OrdinaryTarget_Passes()
+    {
+        _currentUser.GetUserId().Returns(Guid.NewGuid());
+
+        await Should.NotThrowAsync(() => _guard.EnsureCanModifyAccountAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task EnsureRoleEditable_StaticRole_ThrowsForbidden()
+    {
+        var id = Guid.NewGuid();
+        _protected.IsStaticRoleAsync(id, Arg.Any<CancellationToken>()).Returns(true);
+
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureRoleEditableAsync(id));
+    }
+}

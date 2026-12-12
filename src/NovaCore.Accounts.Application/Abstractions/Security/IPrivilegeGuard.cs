@@ -12,9 +12,7 @@ public interface IPrivilegeGuard
     /// <remarks>
     /// Root callers may grant anything.
     /// </remarks>
-    Task EnsureCanGrantAsync(
-        IReadOnlyCollection<string> permissionKeys,
-        CancellationToken ct = default);
+    void EnsureCanGrant(IReadOnlyCollection<string> permissionKeys);
 
     /// <summary>
     /// Fails when the target is a root account or the caller itself.
