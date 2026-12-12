@@ -124,6 +124,27 @@ public sealed class UserHandlersTests
     }
 
     [Fact]
+    public async Task UpdateBasicInfo_MissingFields_KeepCurrentValues()
+    {
+        var user = User.Create(
+            Guid.CreateVersion7(),
+            "jane",
+            "Jane",
+            UserType.Customer);
+        user.SetPrimaryValue(ContactType.Phone, "+84901234567");
+        _currentUser.GetUserId().Returns(user.Id);
+        _userWrites
+            .UpdateAsync(user.Id, Arg.Do<Action<User>>(change => change(user)), Arg.Any<CancellationToken>())
+            .Returns(Task.CompletedTask);
+        var handler = new UpdateBasicInfoHandler(_currentUser, _userWrites, _snapshots);
+
+        await handler.Handle(new UpdateBasicInfoCommand(null, null));
+
+        user.DisplayName.ShouldBe("Jane");
+        user.Contacts.ShouldHaveSingleItem().Value.ShouldBe("+84901234567");
+    }
+
+    [Fact]
     public async Task ChangeUsername_Taken_ThrowsConflict()
     {
         var id = Guid.CreateVersion7();
