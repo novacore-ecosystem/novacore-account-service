@@ -7,4 +7,7 @@
     <Project Path="src/NovaCore.Accounts.Infrastructure/NovaCore.Accounts.Infrastructure.csproj" />
     <Project Path="src/NovaCore.Accounts.Persistence/NovaCore.Accounts.Persistence.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NovaCore.Accounts.UnitTests/NovaCore.Accounts.UnitTests.csproj" />
+  </Folder>
 </Solution>
