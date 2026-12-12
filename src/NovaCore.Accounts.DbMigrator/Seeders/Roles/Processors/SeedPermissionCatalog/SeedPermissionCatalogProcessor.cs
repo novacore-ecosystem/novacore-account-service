@@ -37,9 +37,9 @@ public sealed class SeedPermissionCatalogProcessor(
 
         PermissionCatalogVerifier.Verify(catalog, GetDeclaredKeys());
 
-        var change = new PermissionCatalogChange(
-            [.. catalog.Present.Values.Select(x => new PermissionCatalogEntry(x.Key, x.Group, x.Providers))],
-            [.. catalog.Removed]);
+        var present = catalog.Present.Values
+            .Select(x => new PermissionCatalogEntry(x.Key, x.Group, x.Providers));
+        var change = new PermissionCatalogChange([.. present], [.. catalog.Removed]);
         var result = await new PermissionCatalogWriteService(dbContext).ApplyAsync(change, ct);
 
         logger.LogInformation(
@@ -49,9 +49,12 @@ public sealed class SeedPermissionCatalogProcessor(
             result.Deprecated,
             result.Deleted);
 
+        var grantable = catalog.Present.Values
+            .Where(x => x.Group != _systemGroup)
+            .Select(x => x.Key);
         await GrantAsync(
             SystemRoles.SystemAdmin,
-            [.. catalog.Present.Values.Where(x => x.Group != _systemGroup).Select(x => x.Key)],
+            [.. grantable],
             ct);
     }
 
@@ -89,7 +92,11 @@ public sealed class SeedPermissionCatalogProcessor(
             .Select(x => x.PermissionDefinitionId)
             .ToListAsync(ct);
 
-        foreach (var definition in keys.Select(k => definitions[k]).Where(d => !granted.Contains(d.Id)))
+        var missing = keys
+            .Select(k => definitions[k])
+            .Where(d => !granted.Contains(d.Id));
+
+        foreach (var definition in missing)
             dbContext.PermissionGrants.Add(PermissionGrant.Create(
                 definition,
                 PermissionProviderName.Role,

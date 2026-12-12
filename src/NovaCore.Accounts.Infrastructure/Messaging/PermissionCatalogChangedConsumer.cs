@@ -44,11 +44,14 @@ public sealed class PermissionCatalogChangedConsumer(
     /// <param name="received">Received event</param>
     /// <returns>The catalog change</returns>
     public static PermissionCatalogChange ToChange(PermissionCatalogChangedIntegrationEvent received)
-        => new(
-            [.. received.Permissions
-                .Where(x => x.Operation == CatalogOperation.Upsert && !string.IsNullOrWhiteSpace(x.GroupCode))
-                .Select(x => new PermissionCatalogEntry(x.Key, x.GroupCode!, [.. x.AllowedProviders]))],
-            [.. received.Permissions
-                .Where(x => x.Operation == CatalogOperation.Remove)
-                .Select(x => x.Key)]);
+    {
+        var present = received.Permissions
+            .Where(x => x.Operation == CatalogOperation.Upsert && !string.IsNullOrWhiteSpace(x.GroupCode))
+            .Select(x => new PermissionCatalogEntry(x.Key, x.GroupCode!, [.. x.AllowedProviders]));
+        var removed = received.Permissions
+            .Where(x => x.Operation == CatalogOperation.Remove)
+            .Select(x => x.Key);
+
+        return new PermissionCatalogChange([.. present], [.. removed]);
+    }
 }
