@@ -44,7 +44,6 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     /// <param name="passwordHash">Hashed password</param>
     /// <param name="status">Initial state</param>
     /// <param name="createdByClientId">Client the account comes from</param>
-    /// <param name="createdByClientId">Client the account comes from</param>
     /// <returns>The account</returns>
     public static Account Create(
         Guid id,
