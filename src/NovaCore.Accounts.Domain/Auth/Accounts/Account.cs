@@ -26,6 +26,8 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     public DateTime? LastLoginAt { get; private set; }
     /// <summary>Roles granted directly.</summary>
     public ICollection<AccountRole> Roles { get; private set; } = [];
+    /// <summary>Client the account was created from.</summary>
+    public Guid? CreatedByClientId { get; private set; }
     /// <summary>Earlier password hashes.</summary>
     public ICollection<PasswordHistory> PasswordHistories { get; private set; } = [];
 
@@ -41,13 +43,16 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     /// <param name="email">Email</param>
     /// <param name="passwordHash">Hashed password</param>
     /// <param name="status">Initial state</param>
+    /// <param name="createdByClientId">Client the account comes from</param>
+    /// <param name="createdByClientId">Client the account comes from</param>
     /// <returns>The account</returns>
     public static Account Create(
         Guid id,
         string username,
         Email email,
         string passwordHash,
-        AccountStatus status = AccountStatus.Active)
+        AccountStatus status = AccountStatus.Active,
+        Guid? createdByClientId = null)
     {
         Guard.NotEmpty(id, "Account id");
         Guard.NotEmpty(username, "Username");
@@ -59,6 +64,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
             Username = NormalizeUsername(username),
             Email = Email.Create(email.Value.Trim().ToLowerInvariant()),
             PasswordHash = passwordHash,
+            CreatedByClientId = createdByClientId,
             Status = status,
         };
     }

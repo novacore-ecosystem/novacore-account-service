@@ -13,6 +13,10 @@ public sealed class Session : BaseEntity<Guid>
     public IpAddress IpAddress { get; private set; } = null!;
     /// <summary>Client description.</summary>
     public string? UserAgent { get; private set; }
+    /// <summary>App the session was opened for.</summary>
+    public Guid? AppId { get; private set; }
+    /// <summary>Client the session was opened from.</summary>
+    public Guid? ClientId { get; private set; }
     /// <summary>Session state.</summary>
     public SessionStatus Status { get; private set; }
     /// <summary>When it started.</summary>
@@ -38,13 +42,17 @@ public sealed class Session : BaseEntity<Guid>
     /// <param name="expiresAt">End of validity</param>
     /// <param name="deviceId">Device id</param>
     /// <param name="userAgent">Client description</param>
+    /// <param name="appId">App id</param>
+    /// <param name="clientId">Client id</param>
     /// <returns>The session</returns>
     public static Session Start(
         Guid accountId,
         IpAddress ipAddress,
         DateTime expiresAt,
         Guid? deviceId = null,
-        string? userAgent = null)
+        string? userAgent = null,
+        Guid? appId = null,
+        Guid? clientId = null)
     {
         var now = DateTime.UtcNow;
 
@@ -55,6 +63,8 @@ public sealed class Session : BaseEntity<Guid>
             DeviceId = deviceId,
             IpAddress = ipAddress,
             UserAgent = userAgent,
+            AppId = appId,
+            ClientId = clientId,
             Status = SessionStatus.Active,
             StartedAt = now,
             LastActivityAt = now,

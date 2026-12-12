@@ -13,6 +13,10 @@ public sealed class LoginHistory : BaseEntity<Guid>
     public IpAddress IpAddress { get; private set; } = null!;
     /// <summary>Client description.</summary>
     public string? UserAgent { get; private set; }
+    /// <summary>App the session was opened for.</summary>
+    public Guid? AppId { get; private set; }
+    /// <summary>Client the session was opened from.</summary>
+    public Guid? ClientId { get; private set; }
     /// <summary>Outcome.</summary>
     public LoginResult Result { get; private set; }
     /// <summary>When it happened.</summary>
@@ -30,13 +34,17 @@ public sealed class LoginHistory : BaseEntity<Guid>
     /// <param name="result">Outcome</param>
     /// <param name="deviceId">Device id</param>
     /// <param name="userAgent">Client description</param>
+    /// <param name="appId">App id</param>
+    /// <param name="clientId">Client id</param>
     /// <returns>The record</returns>
     public static LoginHistory Record(
         Guid accountId,
         IpAddress ipAddress,
         LoginResult result,
         Guid? deviceId = null,
-        string? userAgent = null)
+        string? userAgent = null,
+        Guid? appId = null,
+        Guid? clientId = null)
         => new()
         {
             Id = Guid.CreateVersion7(),
@@ -44,6 +52,8 @@ public sealed class LoginHistory : BaseEntity<Guid>
             DeviceId = deviceId,
             IpAddress = ipAddress,
             UserAgent = userAgent,
+            AppId = appId,
+            ClientId = clientId,
             Result = result,
             AttemptedAt = DateTime.UtcNow,
         };
