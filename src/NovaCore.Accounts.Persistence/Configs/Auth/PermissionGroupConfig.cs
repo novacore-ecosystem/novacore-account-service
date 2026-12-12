@@ -21,11 +21,6 @@ public sealed class PermissionGroupConfig : IEntityTypeConfiguration<PermissionG
         builder.Property(x => x.SortOrder)
             .IsRequired();
 
-        builder.HasMany(x => x.Translations)
-            .WithOne()
-            .HasForeignKey(x => x.Id)
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasIndex(x => x.Code)
             .IsUnique();
 

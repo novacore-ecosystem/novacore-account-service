@@ -17,8 +17,6 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     public bool IsSystemPermission { get; private set; }
     /// <summary>Lifecycle state.</summary>
     public PermissionDefinitionStatus Status { get; private set; }
-    /// <summary>Texts per language.</summary>
-    public ICollection<PermissionDefinitionTranslation> Translations { get; private set; } = [];
 
     private PermissionDefinition()
     {
@@ -103,33 +101,6 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     /// Stops the permission from being granted.
     /// </summary>
     public void Disable() => Status = PermissionDefinitionStatus.Disabled;
-
-    #endregion
-
-    // ============================================================================
-    // Translations
-    // Texts per language.
-    // ============================================================================
-    #region Translations
-
-    /// <summary>
-    /// Adds or replaces the text of a language.
-    /// </summary>
-    /// <param name="languageCode">Language</param>
-    /// <param name="displayName">Name shown to users</param>
-    /// <param name="description">Longer explanation</param>
-    public void Translate(
-        LanguageCode languageCode,
-        string displayName,
-        string? description = null)
-    {
-        var translation = Translations.FirstOrDefault(x => x.LanguageCode == languageCode);
-
-        if (translation is null)
-            Translations.Add(PermissionDefinitionTranslation.Create(Id, languageCode, displayName, description));
-        else
-            translation.UpdateContent(displayName, description);
-    }
 
     #endregion
 }

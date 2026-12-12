@@ -32,11 +32,6 @@ public sealed class PermissionDefinitionConfig : IEntityTypeConfiguration<Permis
             .HasForeignKey(x => x.PermissionGroupId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(x => x.Translations)
-            .WithOne()
-            .HasForeignKey(x => x.Id)
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasIndex(x => x.Key)
             .IsUnique();
         builder.HasIndex(x => x.PermissionGroupId);

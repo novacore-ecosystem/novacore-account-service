@@ -129,12 +129,8 @@ public static class DependencyInjection
                 .BelongsTo<Role>(x => x.Id);
 
             builder.Entity<PermissionGroup>().IsRoot(x => x.Id);
-            builder.Entity<PermissionGroupTranslation>()
-                .BelongsTo<PermissionGroup>(x => x.Id);
 
             builder.Entity<PermissionDefinition>().IsRoot(x => x.Id);
-            builder.Entity<PermissionDefinitionTranslation>()
-                .BelongsTo<PermissionDefinition>(x => x.Id);
 
             builder.Entity<PermissionGrant>().IsRoot(x => x.Id);
 
