@@ -1,6 +1,9 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Abstractions.Settings;
+using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Users;
@@ -17,12 +20,17 @@ public sealed class RegisterHandlerTests
     private readonly IUserWriteService _userWrites = Substitute.For<IUserWriteService>();
     private readonly IRoleReadService _roles = Substitute.For<IRoleReadService>();
     private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
+    private readonly IClientSettingsReader _settings = Substitute.For<IClientSettingsReader>();
+    private readonly IEmailVerificationService _verification = Substitute.For<IEmailVerificationService>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly RegisterHandler _handler;
 
     public RegisterHandlerTests()
     {
         _passwords.Hash("password1").Returns("hashed");
+        _settings.GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(ClientSettings.Default);
+        _verification.NewCode().Returns("123456");
+        _verification.HashCode("123456").Returns("code-hash");
         _unitOfWork
             .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
             .Returns(async call =>
@@ -37,6 +45,10 @@ public sealed class RegisterHandlerTests
             _userWrites,
             _roles,
             _passwords,
+            _settings,
+            _verification,
+            Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
+            TimeProvider.System,
             _unitOfWork);
     }
 
@@ -51,7 +63,8 @@ public sealed class RegisterHandlerTests
         firstName,
         null,
         lastName,
-        phoneNumber);
+        phoneNumber,
+        null);
 
     [Fact]
     public async Task Handle_TakenName_ThrowsConflict()

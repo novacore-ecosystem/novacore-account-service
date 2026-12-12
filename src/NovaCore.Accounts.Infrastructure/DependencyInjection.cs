@@ -3,10 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Abstractions.Settings;
+using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Infrastructure.Caching;
 using NovaCore.Accounts.Infrastructure.Messaging;
 using NovaCore.Accounts.Infrastructure.Security;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
+using NovaCore.Accounts.Infrastructure.Settings;
+using NovaCore.Accounts.Infrastructure.Verification;
 using NovaCore.BuildingBlock.Caching.Redis.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Extensions;
 using NovaCore.BuildingBlock.Infrastructure.Security;
@@ -59,6 +63,8 @@ public static class DependencyInjection
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
+        services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
+        services.AddScoped<IClientSettingsReader, ClientSettingsReader>();
         services.AddPasswordService();
 
         return services;

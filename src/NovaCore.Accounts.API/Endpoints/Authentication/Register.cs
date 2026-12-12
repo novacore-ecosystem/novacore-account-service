@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
+using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 
@@ -18,6 +19,7 @@ public sealed class RegisterEndpoint : ICarterModule
     {
         app.MapPost("/auth/register", async (
             [FromBody] RegisterRequest request,
+            HttpContext http,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
@@ -29,7 +31,8 @@ public sealed class RegisterEndpoint : ICarterModule
                 request.FirstName,
                 request.MiddleName,
                 request.LastName,
-                request.PhoneNumber);
+                request.PhoneNumber,
+                http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
             var id = await sender.Send(command, ct);
             return ApiResponse<Guid>.Ok(id);
         })

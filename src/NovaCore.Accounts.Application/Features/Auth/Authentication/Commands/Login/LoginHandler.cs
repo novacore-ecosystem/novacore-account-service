@@ -41,6 +41,12 @@ public sealed class LoginHandler(
             throw new UnauthorizedException("Invalid username or password.");
         }
 
+        if (!account.EmailConfirmed)
+            throw new ForbiddenException("Email is not verified. Enter the code sent to your email before signing in.");
+
+        if (account.Status == AccountStatus.PendingApproval)
+            throw new ForbiddenException("Your account is waiting for administrator approval.");
+
         if (!account.CanSignIn())
             throw new ForbiddenException("Account cannot sign in.");
 

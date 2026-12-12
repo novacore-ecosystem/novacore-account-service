@@ -16,11 +16,17 @@ internal static class AuthTestSupport
 
     internal static IOptions<AuthSettings> Options() => Microsoft.Extensions.Options.Options.Create(Settings);
 
-    internal static Account CreateAccount() => Account.Create(
-        Guid.CreateVersion7(),
-        "root",
-        Email.Create("root@novacore.local"),
-        "hash");
+    internal static Account CreateAccount()
+    {
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "root",
+            Email.Create("root@novacore.local"),
+            "hash");
+        account.ConfirmEmail();
+
+        return account;
+    }
 
     internal static IAccessTokenIssuer CreateIssuer()
     {

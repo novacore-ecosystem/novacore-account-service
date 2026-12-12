@@ -1,13 +1,20 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Abstractions.Settings;
+using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.Accounts.Domain.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
+using Microsoft.Extensions.Options;
+
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
+
+using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
 
@@ -17,12 +24,21 @@ public sealed class RegisterHandler(
     IUserWriteService userWriteService,
     IRoleReadService roleReadService,
     IPasswordService passwordService,
+    IClientSettingsReader clientSettingsReader,
+    IEmailVerificationService emailVerificationService,
+    IOptions<AuthSettings> options,
+    TimeProvider timeProvider,
     IUnitOfWork unitOfWork) : ICommandHandler<RegisterCommand, Guid>
 {
+    private readonly AuthSettings _settings = options.Value;
+
     public async Task<Guid> Handle(
         RegisterCommand request,
         CancellationToken ct = default)
     {
+        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        EnsureRequiredFields(request, settings);
+
         var username = Account.NormalizeUsername(request.Username);
 
         if (await accountReadService.ExistsAsync(username, request.Email, ct))
@@ -43,7 +59,14 @@ public sealed class RegisterHandler(
             username,
             Email.Create(request.Email.Trim()),
             passwordService.Hash(request.Password),
-            AccountStatus.Active);
+            settings.RequiresApproval ? AccountStatus.PendingApproval : AccountStatus.Active);
+
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var code = emailVerificationService.NewCode();
+        account.IssueEmailVerification(
+            emailVerificationService.HashCode(code),
+            now.Add(_settings.EmailVerificationLifetime),
+            now);
         foreach (var roleId in roleIds)
             account.AssignRole(roleId);
 
@@ -67,7 +90,22 @@ public sealed class RegisterHandler(
             await unitOfWork.SaveChangesAsync(ct);
         }, ct: ct);
 
+        await emailVerificationService.SendAsync(account.Email.Value, code, ct);
+
         return id;
+    }
+
+    private static void EnsureRequiredFields(
+        RegisterCommand request,
+        ClientSettings settings)
+    {
+        var fields = settings.Registration?.Fields;
+
+        if (ClientSettings.IsRequiredAtRegistration(fields?.DisplayName) && string.IsNullOrWhiteSpace(request.DisplayName))
+            throw new ValidationException(nameof(request.DisplayName), "Display name is required.");
+
+        if (ClientSettings.IsRequiredAtRegistration(fields?.Phone) && string.IsNullOrWhiteSpace(request.PhoneNumber))
+            throw new ValidationException(nameof(request.PhoneNumber), "Phone number is required.");
     }
 
     private static bool HasName(RegisterCommand request)

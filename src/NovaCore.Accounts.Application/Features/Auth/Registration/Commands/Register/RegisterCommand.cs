@@ -8,4 +8,5 @@ public sealed record RegisterCommand(
     string? FirstName,
     string? MiddleName,
     string? LastName,
-    string? PhoneNumber) : ICommand<Guid>;
+    string? PhoneNumber,
+    string? ClientKey) : ICommand<Guid>;
