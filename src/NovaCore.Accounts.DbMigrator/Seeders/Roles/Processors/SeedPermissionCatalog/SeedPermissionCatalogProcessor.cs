@@ -34,11 +34,13 @@ public sealed class SeedPermissionCatalogProcessor(
     {
         var catalog = PermissionCatalogFolder.Fold(
             PermissionHistoryLoader.Load(Path.Combine(AppContext.BaseDirectory, _historyFolder)));
-
         PermissionCatalogVerifier.Verify(catalog, GetDeclaredKeys());
 
         var present = catalog.Present.Values
-            .Select(x => new PermissionCatalogEntry(x.Key, x.Group, x.Providers));
+            .Select(x => new PermissionCatalogEntry(
+                x.Key,
+                x.Group,
+                x.Providers));
         var change = new PermissionCatalogChange([.. present], [.. catalog.Removed]);
         var result = await new PermissionCatalogWriteService(dbContext).ApplyAsync(change, ct);
 
@@ -82,7 +84,6 @@ public sealed class SeedPermissionCatalogProcessor(
     {
         var code = RoleCode.Create(roleCode);
         var role = await dbContext.Roles.FirstOrDefaultAsync(x => x.Code == code, ct);
-
         if (role is null) return;
 
         var definitions = (await dbContext.PermissionDefinitions.ToListAsync(ct)).ToDictionary(x => x.Key.Value);
@@ -95,7 +96,6 @@ public sealed class SeedPermissionCatalogProcessor(
         var missing = keys
             .Select(k => definitions[k])
             .Where(d => !granted.Contains(d.Id));
-
         foreach (var definition in missing)
             dbContext.PermissionGrants.Add(PermissionGrant.Create(
                 definition,

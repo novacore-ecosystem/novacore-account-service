@@ -14,7 +14,6 @@ public sealed class PrivilegeGuard(
 
         var held = currentUser.GetPermissions();
         var missing = permissionKeys.Where(x => !held.Contains(x)).ToArray();
-
         if (missing.Length > 0)
             throw new ForbiddenException($"Cannot grant permissions you do not hold: {string.Join(", ", missing)}.");
     }
@@ -37,7 +36,6 @@ public sealed class PrivilegeGuard(
         CancellationToken ct = default)
     {
         var actorId = currentUser.GetUserId() ?? throw new UnauthorizedException();
-
         if (actorId == targetId)
             throw new ForbiddenException("You cannot apply this change to your own account.");
 

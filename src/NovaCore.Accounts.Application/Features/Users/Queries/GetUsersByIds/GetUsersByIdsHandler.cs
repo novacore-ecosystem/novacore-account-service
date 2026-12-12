@@ -21,7 +21,17 @@ public sealed class GetUsersByIdsHandler(
         {
             if (!users.TryGetValue(id, out var user))
             {
-                items.Add(new UserLookupDto(id, false, string.Empty, string.Empty, null, null, null, string.Empty, string.Empty, []));
+                items.Add(new UserLookupDto(
+                    id,
+                    false,
+                    string.Empty,
+                    string.Empty,
+                    null,
+                    null,
+                    null,
+                    string.Empty,
+                    string.Empty,
+                    []));
                 continue;
             }
 

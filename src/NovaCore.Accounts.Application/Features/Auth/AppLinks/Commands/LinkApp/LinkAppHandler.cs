@@ -31,13 +31,11 @@ public sealed class LinkAppHandler(
         CancellationToken ct = default)
     {
         var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
-
         if (settings.AppId is null)
             throw new ValidationException(nameof(request.ClientKey), "A client key is required to link an app.");
 
         var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct)
             ?? throw new UnauthorizedException("Invalid username or password.");
-
         if (!passwordService.Verify(account.PasswordHash, request.Password))
         {
             await sessionWriteService.RecordFailedLoginAsync(
@@ -53,8 +51,10 @@ public sealed class LinkAppHandler(
             throw new UnauthorizedException("Invalid username or password.");
         }
 
-        var existing = await accountAppReadService.FindAsync(account.Id, settings.AppId.Value, ct);
-
+        var existing = await accountAppReadService.FindAsync(
+            account.Id,
+            settings.AppId.Value,
+            ct);
         if (existing is not null)
             throw new ConflictException("The account is already linked to this app.");
 
@@ -73,6 +73,9 @@ public sealed class LinkAppHandler(
             await accountAppWriteService.AddAsync(link, ct);
             await unitOfWork.SaveChangesAsync(ct);
         }, ct: ct);
-        await emailVerificationService.SendAsync(account.Email.Value, code, ct);
+        await emailVerificationService.SendAsync(
+            account.Email.Value,
+            code,
+            ct);
     }
 }

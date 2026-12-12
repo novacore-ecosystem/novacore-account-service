@@ -53,7 +53,6 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             .AsNoTracking()
             .Include(x => x.Translations)
             .FirstOrDefaultAsync(x => x.Id == id, ct);
-
         if (role is null) return null;
 
         var roleKey = id.ToString();

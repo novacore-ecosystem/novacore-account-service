@@ -28,7 +28,10 @@ public sealed class ResendAppLinkCodeHandler(
         var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct);
         var link = settings.AppId is null || account is null
             ? null
-            : await accountAppReadService.FindAsync(account.Id, settings.AppId.Value, ct);
+            : await accountAppReadService.FindAsync(
+                account.Id,
+                settings.AppId.Value,
+                ct);
 
         // Same outcome whatever the reason so callers cannot probe accounts
         if (account is null || link is null || !link.CanResend(_settings.EmailVerificationResendInterval)) return;
@@ -37,7 +40,14 @@ public sealed class ResendAppLinkCodeHandler(
         var codeHash = emailVerificationService.HashCode(code);
         var expiresAt = timeProvider.GetUtcNow().UtcDateTime.Add(_settings.EmailVerificationLifetime);
 
-        await accountAppWriteService.ResendCodeAsync(link.Id, codeHash, expiresAt, ct);
-        await emailVerificationService.SendAsync(account.Email.Value, code, ct);
+        await accountAppWriteService.ResendCodeAsync(
+            link.Id,
+            codeHash,
+            expiresAt,
+            ct);
+        await emailVerificationService.SendAsync(
+            account.Email.Value,
+            code,
+            ct);
     }
 }

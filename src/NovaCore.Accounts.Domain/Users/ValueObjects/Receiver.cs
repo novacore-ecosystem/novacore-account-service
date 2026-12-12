@@ -37,7 +37,10 @@ public sealed class Receiver : ValueObject
         Guard.NotEmpty(fullName, "Receiver full name");
         Guard.NotEmpty(phoneNumber, "Receiver phone number");
 
-        return new Receiver(fullName.Trim(), phoneNumber.Trim(), company?.Trim());
+        return new Receiver(
+            fullName.Trim(),
+            phoneNumber.Trim(),
+            company?.Trim());
     }
 
     /// <inheritdoc />

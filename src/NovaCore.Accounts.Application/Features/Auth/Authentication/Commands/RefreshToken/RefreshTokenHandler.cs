@@ -21,12 +21,10 @@ public sealed class RefreshTokenHandler(
         CancellationToken ct = default)
     {
         var stored = await refreshTokenReadService.FindByHashAsync(refreshTokenFactory.Hash(request.RefreshToken), ct);
-
         if (stored is null || !stored.IsUsable)
             throw new UnauthorizedException("Invalid refresh token.");
 
         var account = await accountReadService.FindByIdAsync(stored.AccountId, ct);
-
         if (account is null || !account.CanSignIn())
             throw new UnauthorizedException("Invalid refresh token.");
 

@@ -14,7 +14,6 @@ public sealed class GetCurrentUserHandler(
     {
         var id = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
-
         var snapshot = await snapshotCache.GetAsync(id, ct)
             ?? throw new NotFoundException("User", id);
 

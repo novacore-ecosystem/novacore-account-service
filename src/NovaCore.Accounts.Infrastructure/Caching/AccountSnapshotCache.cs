@@ -30,11 +30,9 @@ public sealed class AccountSnapshotCache(
     {
         var key = CacheKey.Build(AccountCacheKeys.Snapshot, accountId);
         var cached = await cacheService.GetAsync<AccountSnapshot>(key, ct);
-
         if (cached is not null) return cached;
 
         var snapshot = await BuildAsync(accountId, ct);
-
         if (snapshot is not null)
             await cacheService.SetAsync(
                 key,
@@ -63,7 +61,6 @@ public sealed class AccountSnapshotCache(
     {
         var user = await userReadService.GetDetailAsync(accountId, ct);
         var account = await accountReadService.FindByIdAsync(accountId, ct);
-
         if (user is null || account is null) return null;
 
         var roles = await accountReadService.GetRolesAsync(accountId, ct);

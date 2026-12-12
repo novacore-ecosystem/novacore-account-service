@@ -54,7 +54,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
     {
         await repository.UpdateAsync(
             id,
-            account => account.IssueEmailVerification(codeHash, expiresAt, now),
+            account => account.IssueEmailVerification(
+                codeHash,
+                expiresAt,
+                now),
             ct);
     }
 
@@ -69,7 +72,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
 
         await repository.UpdateAsync(
             id,
-            account => confirmed = account.TryConfirmEmail(codeHash, maxFailures, now),
+            account => confirmed = account.TryConfirmEmail(
+                codeHash,
+                maxFailures,
+                now),
             ct);
 
         return confirmed;
@@ -85,7 +91,11 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
     {
         await repository.UpdateAsync(
             id,
-            account => account.RequestEmailChange(newEmail, codeHash, expiresAt, now),
+            account => account.RequestEmailChange(
+                newEmail,
+                codeHash,
+                expiresAt,
+                now),
             ct);
     }
 
@@ -100,7 +110,10 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
 
         await repository.UpdateAsync(
             id,
-            account => changed = account.TryConfirmEmailChange(codeHash, maxFailures, now),
+            account => changed = account.TryConfirmEmailChange(
+                codeHash,
+                maxFailures,
+                now),
             ct);
 
         return changed;

@@ -57,7 +57,6 @@ public sealed class ProtectedSubjects(
         CancellationToken ct)
     {
         var cached = await cacheService.GetAsync<Guid[]>(key, ct);
-
         if (cached is not null) return [.. cached];
 
         var ids = await load(ct);

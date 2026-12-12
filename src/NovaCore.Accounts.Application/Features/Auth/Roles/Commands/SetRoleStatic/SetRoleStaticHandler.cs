@@ -15,7 +15,10 @@ public sealed class SetRoleStaticHandler(
     {
         privilegeGuard.EnsureRoot("switch the static flag of a role");
 
-        await roleWriteService.SetStaticAsync(request.Id, request.IsStatic, ct);
+        await roleWriteService.SetStaticAsync(
+            request.Id,
+            request.IsStatic,
+            ct);
         await protectedSubjects.RefreshAsync(ct);
     }
 }

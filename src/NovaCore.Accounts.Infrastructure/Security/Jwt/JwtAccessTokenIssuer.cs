@@ -31,7 +31,10 @@ public sealed class JwtAccessTokenIssuer(IOptions<JwtSettings> options) : IAcces
         var token = new JwtSecurityToken(
             _settings.Issuer,
             _settings.Audience,
-            BuildClaims(account, jwtId, permissions),
+            BuildClaims(
+                account,
+                jwtId,
+                permissions),
             expires: expiresAt,
             signingCredentials: credentials);
 

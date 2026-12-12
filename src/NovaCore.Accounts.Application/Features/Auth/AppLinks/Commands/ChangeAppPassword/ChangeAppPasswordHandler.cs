@@ -24,7 +24,10 @@ public sealed class ChangeAppPasswordHandler(
         var appId = settings.AppId
             ?? throw new ValidationException("ClientKey", "A client key is required.");
 
-        var link = await accountAppReadService.FindAsync(accountId, appId, ct)
+        var link = await accountAppReadService.FindAsync(
+            accountId,
+            appId,
+            ct)
             ?? throw new NotFoundException("AccountApp", appId);
 
         if (request.NewPassword is null)
@@ -35,6 +38,9 @@ public sealed class ChangeAppPasswordHandler(
 
         var passwordHash = passwordService.Hash(request.NewPassword);
 
-        await accountAppWriteService.SetPasswordAsync(link.Id, passwordHash, ct);
+        await accountAppWriteService.SetPasswordAsync(
+            link.Id,
+            passwordHash,
+            ct);
     }
 }

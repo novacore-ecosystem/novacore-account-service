@@ -61,7 +61,6 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
             appId,
             linkedByClientId,
             passwordHash);
-
         link.Status = AccountAppStatus.Active;
         link.ActivatedAt = DateTime.UtcNow;
 
@@ -93,7 +92,6 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
             appId,
             linkedByClientId,
             passwordHash);
-
         link.Status = AccountAppStatus.PendingVerification;
         link.StoreCode(codeHash, codeExpiresAt);
 
@@ -151,7 +149,11 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
         if (VerificationFailedCount >= maxFailures || IsCodeExpired())
             return false;
 
-        if (!string.Equals(VerificationCodeHash, codeHash, StringComparison.Ordinal))
+        var isCodeSame = string.Equals(
+            VerificationCodeHash,
+            codeHash,
+            StringComparison.Ordinal);
+        if (!isCodeSame)
         {
             VerificationFailedCount++;
             return false;

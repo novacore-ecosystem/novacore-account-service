@@ -34,8 +34,10 @@ public sealed class LoginHandler(
 
         var link = settings.AppId is null
             ? null
-            : await accountAppReadService.FindAsync(account.Id, settings.AppId.Value, ct);
-
+            : await accountAppReadService.FindAsync(
+                account.Id,
+                settings.AppId.Value,
+                ct);
         if (!passwordService.Verify(link?.PasswordHash ?? account.PasswordHash, request.Password))
         {
             await sessionWriteService.RecordFailedLoginAsync(

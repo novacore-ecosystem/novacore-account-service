@@ -159,7 +159,11 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     {
         if (EmailConfirmed) return true;
 
-        if (!IsVerificationCodeRight(codeHash, maxFailures, now))
+        var isCodeRight = IsVerificationCodeRight(
+            codeHash,
+            maxFailures,
+            now);
+        if (!isCodeRight)
             return false;
 
         ConfirmEmail();
@@ -181,7 +185,10 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         DateTime now)
     {
         PendingEmail = Email.Create(newEmail.Value.Trim().ToLowerInvariant());
-        IssueEmailVerification(codeHash, expiresAt, now);
+        IssueEmailVerification(
+            codeHash,
+            expiresAt,
+            now);
     }
 
     /// <summary>
@@ -201,7 +208,11 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
 
         var pending = PendingEmail;
 
-        if (!IsVerificationCodeRight(codeHash, maxFailures, now))
+        var isCodeRight = IsVerificationCodeRight(
+            codeHash,
+            maxFailures,
+            now);
+        if (!isCodeRight)
             return false;
 
         ConfirmEmail();
@@ -226,7 +237,11 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         if (EmailVerificationCodeHash is null || EmailVerificationFailedCount >= maxFailures || now >= EmailVerificationExpiresAt)
             return false;
 
-        if (string.Equals(EmailVerificationCodeHash, codeHash, StringComparison.Ordinal))
+        var isCodeSame = string.Equals(
+            EmailVerificationCodeHash,
+            codeHash,
+            StringComparison.Ordinal);
+        if (isCodeSame)
             return true;
 
         EmailVerificationFailedCount++;

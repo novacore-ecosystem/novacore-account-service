@@ -17,7 +17,6 @@ public static class PermissionCatalogVerifier
         var declared = declaredKeys.ToHashSet(StringComparer.Ordinal);
         var undocumented = declared.Except(catalog.Present.Keys).Order().ToArray();
         var stale = catalog.Present.Keys.Except(declared).Order().ToArray();
-
         if (undocumented.Length == 0 && stale.Length == 0) return;
 
         throw new InvalidOperationException(

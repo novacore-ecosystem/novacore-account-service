@@ -22,13 +22,23 @@ public sealed class ChangeUsernameHandler(
 
         var username = Account.NormalizeUsername(request.Username);
 
-        if (await accountReadService.IsUsernameTakenAsync(username, id, ct))
+        var isTaken = await accountReadService.IsUsernameTakenAsync(
+            username,
+            id,
+            ct);
+        if (isTaken)
             throw new ConflictException("Username is already taken.");
 
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
-            await accountWriteService.ChangeUsernameAsync(id, username, ct);
-            await userWriteService.RenameAsync(id, username, ct);
+            await accountWriteService.ChangeUsernameAsync(
+                id,
+                username,
+                ct);
+            await userWriteService.RenameAsync(
+                id,
+                username,
+                ct);
         }, ct: ct);
 
         await snapshotCache.InvalidateAsync(id, ct);

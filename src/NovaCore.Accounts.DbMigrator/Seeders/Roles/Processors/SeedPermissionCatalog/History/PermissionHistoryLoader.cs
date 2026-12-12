@@ -38,7 +38,6 @@ public static partial class PermissionHistoryLoader
     private static PermissionHistoryFile Read(string path)
     {
         var name = Path.GetFileName(path);
-
         if (!NamePattern().IsMatch(name))
             throw new InvalidOperationException($"Permission history file '{name}' must be named yyyyMMddHHmmss_name.json.");
 

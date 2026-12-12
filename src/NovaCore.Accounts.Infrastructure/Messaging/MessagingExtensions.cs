@@ -32,7 +32,6 @@ internal static class MessagingExtensions
         var kafka = configuration.GetSection("Kafka").Get<KafkaOptions>() ?? new();
         var outbox = configuration.GetSection(_outboxSection).Get<OutboxOptions>() ?? new();
         var mongo = configuration.GetSection(MongoSettings.Section).Get<MongoSettings>() ?? new();
-
         if (string.IsNullOrWhiteSpace(mongo.ConnectionString))
             throw new InvalidOperationException($"{MongoSettings.Section}:ConnectionString is not configured.");
 

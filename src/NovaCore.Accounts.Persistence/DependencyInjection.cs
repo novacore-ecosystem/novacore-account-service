@@ -60,7 +60,6 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
-
         services.AddPostgreSqlDbContext<AccountsDbContext>(connectionString);
 
         return services;

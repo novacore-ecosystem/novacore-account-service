@@ -48,7 +48,6 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var pattern = $"%{keyword}%";
-
             query = query.Where(x => EF.Functions.ILike(x.Username, pattern) || EF.Functions.ILike(x.DisplayName, pattern));
         }
 
@@ -59,7 +58,12 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
             .Take(take)
             .ToListAsync(ct);
         var items = page
-            .Select(x => new UserListItemDto(x.Id, x.Username, x.DisplayName, x.Status, null));
+            .Select(x => new UserListItemDto(
+                x.Id,
+                x.Username,
+                x.DisplayName,
+                x.Status,
+                null));
 
         return new UserSearchResult([.. items], total);
     }

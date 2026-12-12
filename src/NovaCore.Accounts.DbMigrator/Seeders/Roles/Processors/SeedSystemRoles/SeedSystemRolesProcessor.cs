@@ -29,7 +29,6 @@ public sealed class SeedSystemRolesProcessor(
         var existing = (await dbContext.Roles.Select(x => x.Code).ToListAsync(ct))
             .Select(x => x.Value)
             .ToHashSet();
-
         foreach (var (code, name, description, isStatic, isDefault) in _roles.Where(x => !existing.Contains(x.Code)))
         {
             dbContext.Roles.Add(Role.Create(

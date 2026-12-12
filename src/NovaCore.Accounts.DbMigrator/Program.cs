@@ -8,7 +8,6 @@ using NovaCore.Accounts.Persistence.Engine;
 
 var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
 var configuration = await ConfigurationEngine.BuildConfigurationAsync(environmentName);
-
 var services = ConfigurationEngine.BuildServices(configuration);
 services.AddMigration(
     new ConfigurationMigrationSettings(configuration),
@@ -18,7 +17,6 @@ services.AddMigration(
 
 await using var provider = services.BuildServiceProvider();
 var logger = provider.GetRequiredService<ILogger<Program>>();
-
 logger.LogInformation("Accounts.DbMigrator starting (environment: {Environment})", environmentName);
 
 if (!await provider.RunMigrationsAsync())

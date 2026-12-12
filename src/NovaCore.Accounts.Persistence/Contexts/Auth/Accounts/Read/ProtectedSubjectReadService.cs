@@ -19,7 +19,6 @@ public sealed class ProtectedSubjectReadService(AccountsDbContext dbContext) : I
                 definition => definition.Id,
                 (grant, _) => new { grant.ProviderName, grant.ProviderKey })
             .ToListAsync(ct);
-
         var directIds = grants
             .Where(x => x.ProviderName == PermissionProviderName.User)
             .Select(x => Guid.TryParse(x.ProviderKey, out var id) ? id : (Guid?)null)

@@ -207,7 +207,12 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         Guid mediaId,
         Guid? thumbnailMediaId = null,
         AvatarDisplayMode displayMode = AvatarDisplayMode.Original)
-        => Avatar = UserAvatar.Create(Id, mediaId, thumbnailMediaId, displayMode, (Avatar?.Version ?? 0) + 1);
+        => Avatar = UserAvatar.Create(
+            Id,
+            mediaId,
+            thumbnailMediaId,
+            displayMode,
+            (Avatar?.Version ?? 0) + 1);
 
     /// <summary>
     /// Removes the picture.
@@ -242,7 +247,12 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         if (isPrimary)
             ClearPrimary(contactType);
 
-        var contact = UserContact.Create(Id, contactType, value, label, isPrimary);
+        var contact = UserContact.Create(
+            Id,
+            contactType,
+            value,
+            label,
+            isPrimary);
         Contacts.Add(contact);
 
         return contact;
@@ -258,9 +268,11 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         string value)
     {
         var current = Contacts.FirstOrDefault(x => x.ContactType == contactType && x.IsPrimary);
-
         if (current is null)
-            AddContact(contactType, value, isPrimary: true);
+            AddContact(
+                contactType,
+                value,
+                isPrimary: true);
         else if (current.Value != value)
             current.ChangeValue(value);
     }
@@ -351,7 +363,12 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         bool isDefaultShipping = false,
         bool isDefaultBilling = false)
     {
-        var userAddress = UserAddress.Create(Id, label, receiver, address, addressType);
+        var userAddress = UserAddress.Create(
+            Id,
+            label,
+            receiver,
+            address,
+            addressType);
         Addresses.Add(userAddress);
 
         if (isDefaultShipping)
@@ -571,7 +588,10 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         if (Verifications.Any(x => x.VerificationType == verificationType && x.VerificationStatus == VerificationStatus.Pending))
             throw ExceptionFactory.InvalidState("A verification of this type is already pending.");
 
-        var verification = UserVerification.Request(Id, verificationType, note);
+        var verification = UserVerification.Request(
+            Id,
+            verificationType,
+            note);
         Verifications.Add(verification);
 
         return verification;

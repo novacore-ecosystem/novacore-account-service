@@ -27,7 +27,10 @@ public sealed class LoggingEmailVerificationService(ILogger<LoggingEmailVerifica
         string code,
         CancellationToken ct = default)
     {
-        logger.LogInformation("Email verification code for {Email}: {Code}", email, code);
+        logger.LogInformation(
+            "Email verification code for {Email}: {Code}",
+            email,
+            code);
 
         return Task.CompletedTask;
     }

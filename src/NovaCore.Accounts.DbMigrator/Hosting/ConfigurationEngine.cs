@@ -22,13 +22,24 @@ public static class ConfigurationEngine
     {
         var builder = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-            .AddJsonFile($"appsettings.{environmentName}.json", optional: true, reloadOnChange: false)
+            .AddJsonFile(
+                "appsettings.json",
+                optional: true,
+                reloadOnChange: false)
+            .AddJsonFile(
+                $"appsettings.{environmentName}.json",
+                optional: true,
+                reloadOnChange: false)
             // Personal settings win over the shared files
-            .AddJsonFile("appsettings.secret.json", optional: true, reloadOnChange: false)
-            .AddJsonFile($"appsettings.{environmentName}.secret.json", optional: true, reloadOnChange: false)
+            .AddJsonFile(
+                "appsettings.secret.json",
+                optional: true,
+                reloadOnChange: false)
+            .AddJsonFile(
+                $"appsettings.{environmentName}.secret.json",
+                optional: true,
+                reloadOnChange: false)
             .AddEnvironmentVariables();
-
         await builder.AddVaultSecretsAsync();
 
         return builder.Build();
@@ -42,7 +53,6 @@ public static class ConfigurationEngine
     public static IServiceCollection BuildServices(IConfiguration configuration)
     {
         var services = new ServiceCollection();
-
         services.AddLogging(logging => logging.AddConsole().SetMinimumLevel(LogLevel.Information));
         services.AddPasswordService();
         services.AddPersistence(configuration);

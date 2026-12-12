@@ -26,15 +26,12 @@ public sealed class RequestEmailChangeHandler(
     {
         var id = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
-
         var account = await accountReadService.FindByIdAsync(id, ct)
             ?? throw new NotFoundException(nameof(Account), id);
-
         if (!passwordService.Verify(account.PasswordHash, request.Password))
             throw new UnauthorizedException("Invalid password.");
 
         var newEmail = Email.Create(request.NewEmail.Trim());
-
         if (await accountReadService.FindIdByEmailAsync(newEmail.Value, ct) is not null)
             throw new ConflictException("Email is already registered.");
 
@@ -43,7 +40,16 @@ public sealed class RequestEmailChangeHandler(
         var codeHash = emailVerificationService.HashCode(code);
         var expiresAt = now.Add(_settings.EmailVerificationLifetime);
 
-        await accountWriteService.RequestEmailChangeAsync(id, newEmail, codeHash, expiresAt, now, ct);
-        await emailVerificationService.SendAsync(newEmail.Value, code, ct);
+        await accountWriteService.RequestEmailChangeAsync(
+            id,
+            newEmail,
+            codeHash,
+            expiresAt,
+            now,
+            ct);
+        await emailVerificationService.SendAsync(
+            newEmail.Value,
+            code,
+            ct);
     }
 }

@@ -39,7 +39,10 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
             created++;
         }
 
-        var (deprecated, deleted) = await DropAsync(change.Removed, existing, ct);
+        var (deprecated, deleted) = await DropAsync(
+            change.Removed,
+            existing,
+            ct);
 
         await dbContext.SaveChangesAsync(ct);
 
@@ -65,7 +68,6 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
         foreach (var code in codes.Distinct().Where(x => !existing.ContainsKey(x)))
         {
             var group = PermissionGroup.Create(PermissionGroupCode.Create(code), order++);
-
             dbContext.PermissionGroups.Add(group);
             existing[code] = group.Id;
         }

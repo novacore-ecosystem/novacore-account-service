@@ -119,9 +119,12 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
         string? description = null)
     {
         var translation = Translations.FirstOrDefault(x => x.LanguageCode == languageCode);
-
         if (translation is null)
-            Translations.Add(RoleTranslation.Create(Id, languageCode, displayName, description));
+            Translations.Add(RoleTranslation.Create(
+                Id,
+                languageCode,
+                displayName,
+                description));
         else
             translation.UpdateContent(displayName, description);
     }

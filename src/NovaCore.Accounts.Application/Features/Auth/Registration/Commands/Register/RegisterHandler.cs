@@ -42,17 +42,23 @@ public sealed class RegisterHandler(
 
         var username = Account.NormalizeUsername(request.Username);
 
-        if (await accountReadService.ExistsAsync(username, request.Email, ct))
+        var exists = await accountReadService.ExistsAsync(
+            username,
+            request.Email,
+            ct);
+        if (exists)
             throw new ConflictException("Username or email is already registered.");
 
         var roleIds = await roleReadService.FindDefaultIdsAsync(ct);
-
         if (roleIds.Length == 0)
             throw new ConflictException("No default role is configured; registration is unavailable.");
 
         var id = Guid.CreateVersion7();
         var name = HasName(request)
-            ? PersonalName.Create(request.FirstName!, request.MiddleName, request.LastName!)
+            ? PersonalName.Create(
+                request.FirstName!,
+                request.MiddleName,
+                request.LastName!)
             : null;
         var status = settings.RequiresApproval
             ? AccountStatus.PendingApproval
@@ -80,7 +86,10 @@ public sealed class RegisterHandler(
         var user = User.Create(
             id,
             username,
-            ResolveDisplayName(request, name, username),
+            ResolveDisplayName(
+                request,
+                name,
+                username),
             UserType.Customer,
             UserStatus.Active);
 
@@ -97,15 +106,20 @@ public sealed class RegisterHandler(
 
             if (settings.AppId is not null)
             {
-                var link = AccountApp.CreateActive(id, settings.AppId.Value, settings.ClientId);
-
+                var link = AccountApp.CreateActive(
+                    id,
+                    settings.AppId.Value,
+                    settings.ClientId);
                 await accountAppWriteService.AddAsync(link, ct);
             }
 
             await unitOfWork.SaveChangesAsync(ct);
         }, ct: ct);
 
-        await emailVerificationService.SendAsync(account.Email.Value, code, ct);
+        await emailVerificationService.SendAsync(
+            account.Email.Value,
+            code,
+            ct);
 
         return id;
     }
@@ -115,7 +129,6 @@ public sealed class RegisterHandler(
         ClientSettings settings)
     {
         var fields = settings.Registration?.Fields;
-
         if (ClientSettings.IsRequiredAtRegistration(fields?.DisplayName) && string.IsNullOrWhiteSpace(request.DisplayName))
             throw new ValidationException(nameof(request.DisplayName), "Display name is required.");
 

@@ -19,7 +19,10 @@ public sealed class PermissionReadService(AccountsDbContext dbContext) : IPermis
             .ToListAsync(ct);
 
         return [.. items
-            .Select(x => new PermissionDto(x.Key.Value, x.GroupCode.Value, x.Status.ToString()))
+            .Select(x => new PermissionDto(
+                x.Key.Value,
+                x.GroupCode.Value,
+                x.Status.ToString()))
             .OrderBy(x => x.Key)];
     }
 }

@@ -28,7 +28,6 @@ public sealed class PermissionCatalogChangedConsumer(
         CancellationToken ct = default)
     {
         var received = JsonSerializer.Deserialize<PermissionCatalogChangedIntegrationEvent>(message);
-
         if (received is null) return;
 
         var change = ToChange(received);
@@ -47,7 +46,10 @@ public sealed class PermissionCatalogChangedConsumer(
     {
         var present = received.Permissions
             .Where(x => x.Operation == CatalogOperation.Upsert && !string.IsNullOrWhiteSpace(x.GroupCode))
-            .Select(x => new PermissionCatalogEntry(x.Key, x.GroupCode!, [.. x.AllowedProviders]));
+            .Select(x => new PermissionCatalogEntry(
+                x.Key,
+                x.GroupCode!,
+                [.. x.AllowedProviders]));
         var removed = received.Permissions
             .Where(x => x.Operation == CatalogOperation.Remove)
             .Select(x => x.Key);

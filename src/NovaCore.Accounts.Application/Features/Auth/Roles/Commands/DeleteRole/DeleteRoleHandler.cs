@@ -15,7 +15,6 @@ public sealed class DeleteRoleHandler(
         await privilegeGuard.EnsureRoleDeletableAsync(request.Id, ct);
 
         var defaultIds = await roleReadService.FindDefaultIdsAsync(ct);
-
         if (defaultIds.Length == 1 && defaultIds[0] == request.Id)
             throw new ConflictException("The last default role cannot be deleted; registration would give accounts no role.");
 

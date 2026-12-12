@@ -21,7 +21,10 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
         string username,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, user => user.Rename(username, user.DisplayName), ct);
+        await UpdateAsync(
+            id,
+            user => user.Rename(username, user.DisplayName),
+            ct);
     }
 
     public async Task UpdateBasicInfoAsync(
@@ -82,7 +85,10 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
         Guid id,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, user => user.MarkDeleted(), ct);
+        await UpdateAsync(
+            id,
+            user => user.MarkDeleted(),
+            ct);
     }
 
     /// <summary>
@@ -100,7 +106,6 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
             .Include(x => x.Contacts)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct)
             ?? throw new NotFoundException(nameof(User), id);
-
         change(user);
 
         await dbContext.SaveChangesAsync(ct);

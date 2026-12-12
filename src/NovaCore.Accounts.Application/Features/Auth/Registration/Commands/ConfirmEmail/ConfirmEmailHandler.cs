@@ -36,7 +36,6 @@ public sealed class ConfirmEmailHandler(
             _settings.MaxEmailVerificationFailures,
             now,
             ct);
-
         if (!confirmed)
             throw new ValidationException(nameof(request.Code), _invalidCode);
     }

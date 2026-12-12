@@ -35,7 +35,6 @@ public sealed class ConfirmEmailChangeHandler(
             _settings.MaxEmailVerificationFailures,
             now,
             ct);
-
         if (!changed)
             throw new ValidationException(nameof(request.Code), "The code is invalid or expired.");
 

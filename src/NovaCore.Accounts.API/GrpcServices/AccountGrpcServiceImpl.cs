@@ -13,11 +13,9 @@ public sealed class AccountGrpcServiceImpl(ISender sender) : AccountGrpcService.
         ServerCallContext context)
     {
         var response = new GetUserRolesResponse();
-
         if (!Guid.TryParse(request.UserId, out var userId)) return response;
 
         var query = new GetUserRolesQuery(userId);
-
         var roles = await sender.Send(query, context.CancellationToken);
         response.Roles.AddRange(roles);
 

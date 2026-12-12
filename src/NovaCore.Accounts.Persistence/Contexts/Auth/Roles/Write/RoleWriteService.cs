@@ -38,7 +38,10 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         bool isDefault,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, role => role.SetDefault(isDefault), ct);
+        await UpdateAsync(
+            id,
+            role => role.SetDefault(isDefault),
+            ct);
     }
 
     public async Task SetStaticAsync(
@@ -46,7 +49,10 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         bool isStatic,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, role => role.SetStatic(isStatic), ct);
+        await UpdateAsync(
+            id,
+            role => role.SetStatic(isStatic),
+            ct);
     }
 
     public async Task TranslateAsync(
@@ -56,7 +62,10 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         string? description,
         CancellationToken ct = default)
     {
-        await UpdateAsync(id, role => role.Translate(language, displayName, description), ct);
+        await UpdateAsync(
+            id,
+            role => role.Translate(language, displayName, description),
+            ct);
     }
 
     public async Task DeleteAsync(
@@ -64,7 +73,6 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         CancellationToken ct = default)
     {
         var role = await FindAsync(id, ct);
-
         if (role.IsStatic)
             throw new ConflictException("Static roles cannot be deleted.");
 
@@ -72,7 +80,6 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
             throw new ConflictException("Role is still assigned to accounts.");
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);
-
         dbContext.PermissionGrants.RemoveRange(grants);
         dbContext.Roles.Remove(role);
 
@@ -90,14 +97,11 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         var definitions = (await dbContext.PermissionDefinitions.ToListAsync(ct))
             .Where(x => keys.Contains(x.Key))
             .ToList();
-
         var unknown = keys.Where(k => definitions.All(d => d.Key != k)).ToArray();
-
         if (unknown.Length > 0)
             throw new NotFoundException("Permission", string.Join(", ", unknown.Select(x => x.Value)));
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);
-
         dbContext.PermissionGrants.RemoveRange(grants);
         await dbContext.PermissionGrants.AddRangeAsync(
             definitions.Select(d => PermissionGrant.Create(
@@ -120,7 +124,6 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         CancellationToken ct)
     {
         var role = await FindAsync(id, ct);
-
         change(role);
 
         await dbContext.SaveChangesAsync(ct);

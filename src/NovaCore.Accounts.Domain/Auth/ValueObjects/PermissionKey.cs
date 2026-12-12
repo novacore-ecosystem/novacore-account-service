@@ -24,7 +24,6 @@ public sealed partial class PermissionKey : StringValueObject
         Guard.NotEmpty(value, "Permission key");
 
         var normalized = value.Trim().ToLowerInvariant();
-
         if (normalized.Length > MaxLength)
             throw ExceptionFactory.ValueTooLarge($"Permission key cannot exceed {MaxLength} characters.");
 

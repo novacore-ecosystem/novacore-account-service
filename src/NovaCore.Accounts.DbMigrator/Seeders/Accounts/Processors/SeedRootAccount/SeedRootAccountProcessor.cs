@@ -33,7 +33,6 @@ public sealed class SeedRootAccountProcessor(
             throw new InvalidOperationException("The root account needs Username, Email and Password.");
 
         var username = Account.NormalizeUsername(Options.Username);
-
         if (await dbContext.Accounts.AnyAsync(x => x.Username == username, ct))
         {
             logger.LogInformation("Root account already exists");
@@ -50,7 +49,6 @@ public sealed class SeedRootAccountProcessor(
             username,
             Email.Create(Options.Email.Trim()),
             passwordService.Hash(Options.Password));
-
         account.ConfirmEmail();
 
         dbContext.Accounts.Add(account);

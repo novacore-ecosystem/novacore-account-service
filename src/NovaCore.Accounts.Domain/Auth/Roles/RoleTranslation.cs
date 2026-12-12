@@ -30,5 +30,9 @@ public sealed class RoleTranslation : TranslationBase
         LanguageCode languageCode,
         string displayName,
         string? description)
-        => new(roleId, languageCode, displayName, description);
+        => new(
+            roleId,
+            languageCode,
+            displayName,
+            description);
 }

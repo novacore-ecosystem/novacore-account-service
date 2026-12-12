@@ -18,11 +18,13 @@ public sealed class SetRoleDefaultHandler(
         if (!request.IsDefault)
         {
             var defaultIds = await roleReadService.FindDefaultIdsAsync(ct);
-
             if (defaultIds.Length == 1 && defaultIds[0] == request.Id)
                 throw new ConflictException("At least one role must stay default.");
         }
 
-        await roleWriteService.SetDefaultAsync(request.Id, request.IsDefault, ct);
+        await roleWriteService.SetDefaultAsync(
+            request.Id,
+            request.IsDefault,
+            ct);
     }
 }

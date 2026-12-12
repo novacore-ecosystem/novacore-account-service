@@ -32,8 +32,10 @@ public sealed class ConfirmAppLinkHandler(
         var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct);
         var link = settings.AppId is null || account is null
             ? null
-            : await accountAppReadService.FindAsync(account.Id, settings.AppId.Value, ct);
-
+            : await accountAppReadService.FindAsync(
+                account.Id,
+                settings.AppId.Value,
+                ct);
         if (link is null || link.Status != AccountAppStatus.PendingVerification)
             throw new ValidationException(nameof(request.Code), _invalidCode);
 
@@ -44,7 +46,6 @@ public sealed class ConfirmAppLinkHandler(
             codeHash,
             _settings.MaxEmailVerificationFailures,
             ct);
-
         if (!confirmed)
             throw new ValidationException(nameof(request.Code), _invalidCode);
     }

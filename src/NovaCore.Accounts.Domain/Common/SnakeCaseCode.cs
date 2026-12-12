@@ -47,7 +47,6 @@ public abstract partial class SnakeCaseCode(string value) : StringValueObject(va
             return ExceptionFactory.RequiredField($"{label} cannot be empty.");
 
         var normalized = value.Trim().ToLowerInvariant();
-
         if (normalized.Length > MaxLength)
             return ExceptionFactory.ValueTooLarge($"{label} cannot exceed {MaxLength} characters.");
 

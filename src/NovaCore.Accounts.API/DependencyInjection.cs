@@ -77,7 +77,6 @@ public static class DependencyInjection
             .Configure<IOptions<JwtSettings>>((bearer, jwt) =>
             {
                 var settings = jwt.Value;
-
                 bearer.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.SecretKey));
                 bearer.TokenValidationParameters.ValidIssuer = settings.Issuer;
                 bearer.TokenValidationParameters.ValidAudience = settings.Audience;
