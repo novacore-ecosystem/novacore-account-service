@@ -1,5 +1,130 @@
+using System.Text;
+using System.Threading.RateLimiting;
+
+using Carter;
+
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+
+using NovaCore.BuildingBlock.Web.Cors;
+using NovaCore.BuildingBlock.Web.CurrentUser;
+using NovaCore.Accounts.Infrastructure.Security.Jwt;
+using NovaCore.BuildingBlock.Web.ExceptionHandling;
+using NovaCore.BuildingBlock.Web.HealthChecks;
+using NovaCore.BuildingBlock.Web.Audit;
+using NovaCore.BuildingBlock.Web.Swagger;
+using NovaCore.BuildingBlock.Web.Swagger.Configuration;
+
 namespace NovaCore.Accounts.API;
 
 public static class DependencyInjection
 {
+    /// <summary>Rate limit policy of sign-in attempts.</summary>
+    internal const string LoginRateLimit = "login";
+
+    /// <summary>CORS policy of browser callers.</summary>
+    internal const string CorsPolicy = "browser";
+
+    internal static readonly SwaggerDocOptions SwaggerOptions = new()
+    {
+        ServiceTitle = "NovaCore Account Service",
+        ServiceDescription = "Accounts, users, roles and permissions API",
+        RoutePrefix = "/api/accounts",
+        ContactUrl = "http://localhost:5100",
+        UiTitle = "Account Service",
+        IncludeJwtBearerAuth = true
+    };
+
+    /// <summary>
+    /// Registers the HTTP surface.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    internal static IServiceCollection AddPresentation(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services
+            .AddExceptionHandling()
+            .AddCurrentUser()
+            .AddJwtAuthentication()
+            .AddBuildingBlockAuthorization()
+            .AddSwaggerDocumentation(SwaggerOptions)
+            .AddHttpAuditMetadataProvider("Accounts")
+            .AddCors(configuration)
+            .AddCarter(new DependencyContextAssemblyCatalog(typeof(DependencyInjection).Assembly))
+            .AddHealthCheckServices()
+            .AddLoginRateLimit();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Validates access tokens with the shared signing settings.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddJwtAuthentication(this IServiceCollection services)
+    {
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<JwtSettings>>((bearer, jwt) =>
+            {
+                var settings = jwt.Value;
+
+                bearer.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.SecretKey));
+                bearer.TokenValidationParameters.ValidIssuer = settings.Issuer;
+                bearer.TokenValidationParameters.ValidAudience = settings.Audience;
+                bearer.TokenValidationParameters.ValidateIssuerSigningKey = true;
+                bearer.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
+            });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Allows the configured browser origins; none means no cross-origin access.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddCors(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var origins = GetAllowedOrigins(configuration);
+
+        return origins.Length == 0
+            ? services.AddCors()
+            : services.AddCorsPolicy(CorsPolicy, origins);
+    }
+
+    /// <summary>
+    /// Reads the browser origins.
+    /// </summary>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>A collection of origins</returns>
+    internal static string[] GetAllowedOrigins(IConfiguration configuration)
+        => configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
+    /// <summary>
+    /// Slows down password guessing per caller address.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddLoginRateLimit(this IServiceCollection services)
+        => services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(LoginRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(1),
+                }));
+        });
 }
