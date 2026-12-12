@@ -111,8 +111,6 @@ public static class DependencyInjection
             builder.Entity<Account>().IsRoot(x => x.Id);
             builder.Entity<AccountRole>()
                 .BelongsTo<Account>(x => x.AccountId);
-            builder.Entity<AccountPosition>()
-                .BelongsTo<Account>(x => x.AccountId);
             builder.Entity<PasswordHistory>()
                 .BelongsTo<Account>(x => x.AccountId);
 
@@ -127,12 +125,6 @@ public static class DependencyInjection
             builder.Entity<Role>().IsRoot(x => x.Id);
             builder.Entity<RoleTranslation>()
                 .BelongsTo<Role>(x => x.Id);
-
-            builder.Entity<Position>().IsRoot(x => x.Id);
-            builder.Entity<PositionRole>()
-                .BelongsTo<Position>(x => x.PositionId);
-            builder.Entity<PositionTranslation>()
-                .BelongsTo<Position>(x => x.Id);
 
             builder.Entity<PermissionGroup>().IsRoot(x => x.Id);
             builder.Entity<PermissionGroupTranslation>()

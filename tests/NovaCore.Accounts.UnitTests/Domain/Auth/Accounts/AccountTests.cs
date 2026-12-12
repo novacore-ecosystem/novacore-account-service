@@ -52,14 +52,4 @@ public sealed class AccountTests
 
         account.Roles.Select(x => x.RoleId).ShouldBe([kept, added], ignoreOrder: true);
     }
-
-    [Fact]
-    public void AssignPosition_HeldTwice_Throws()
-    {
-        var account = CreateAccount();
-        var positionId = Guid.CreateVersion7();
-        account.AssignPosition(positionId);
-
-        Should.Throw<Exception>(() => account.AssignPosition(positionId));
-    }
 }

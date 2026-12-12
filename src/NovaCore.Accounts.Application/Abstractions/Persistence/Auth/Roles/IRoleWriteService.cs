@@ -27,7 +27,7 @@ public interface IRoleWriteService
     /// </summary>
     /// <param name="id">Role id</param>
     /// <remarks>
-    /// Refuses system roles and roles still assigned to accounts or positions.
+    /// Refuses system roles and roles still assigned to accounts.
     /// </remarks>
     Task DeleteAsync(
         Guid id,

@@ -35,7 +35,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Resolves the permissions an account holds through its roles and positions.
+    /// Resolves the permissions an account holds through its roles.
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>Distinct permission keys</returns>
@@ -53,7 +53,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Lists the codes of the roles an account holds through itself and its positions.
+    /// Lists the codes of the roles an account holds through itself.
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>Distinct role codes</returns>
@@ -71,7 +71,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Lists the roles an account holds through itself and its positions.
+    /// Lists the roles an account holds through itself.
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>A collection of role references</returns>

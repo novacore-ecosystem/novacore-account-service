@@ -40,10 +40,3 @@ spec:
                 name: account-service
                 port:
                   name: http
-          - path: /positions
-            pathType: Prefix
-            backend:
-              service:
-                name: account-service
-                port:
-                  name: http

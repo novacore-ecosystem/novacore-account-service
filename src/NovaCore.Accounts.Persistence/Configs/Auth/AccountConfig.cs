@@ -43,11 +43,6 @@ public sealed class AccountConfig : IEntityTypeConfiguration<Account>
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasMany(x => x.Positions)
-            .WithOne()
-            .HasForeignKey(x => x.AccountId)
-            .OnDelete(DeleteBehavior.Cascade);
-
         builder.HasMany(x => x.PasswordHistories)
             .WithOne()
             .HasForeignKey(x => x.AccountId)

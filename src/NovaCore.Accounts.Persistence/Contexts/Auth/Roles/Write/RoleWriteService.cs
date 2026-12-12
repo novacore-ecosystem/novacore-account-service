@@ -39,7 +39,7 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
             throw new ConflictException("Static roles cannot be deleted.");
 
         if (await IsAssignedAsync(id, ct))
-            throw new ConflictException("Role is still assigned to accounts or positions.");
+            throw new ConflictException("Role is still assigned to accounts.");
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);
 
@@ -103,13 +103,12 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
     }
 
     /// <summary>
-    /// Whether any account or position uses the role.
+    /// Whether any account uses the role.
     /// </summary>
     /// <param name="id">Role id</param>
     /// <returns>True when in use</returns>
     private async Task<bool> IsAssignedAsync(
         Guid id,
         CancellationToken ct)
-        => await dbContext.Set<AccountRole>().AnyAsync(x => x.RoleId == id, ct)
-            || await dbContext.Set<PositionRole>().AnyAsync(x => x.RoleId == id, ct);
+        => await dbContext.Set<AccountRole>().AnyAsync(x => x.RoleId == id, ct);
 }

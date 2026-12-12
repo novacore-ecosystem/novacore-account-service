@@ -11,7 +11,6 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
     public DbSet<LoginHistory> LoginHistories { get; set; } = null!;
     public DbSet<Role> Roles { get; set; } = null!;
-    public DbSet<Position> Positions { get; set; } = null!;
     public DbSet<PermissionGroup> PermissionGroups { get; set; } = null!;
     public DbSet<PermissionDefinition> PermissionDefinitions { get; set; } = null!;
     public DbSet<PermissionGrant> PermissionGrants { get; set; } = null!;

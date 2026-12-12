@@ -26,8 +26,6 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     public DateTime? LastLoginAt { get; private set; }
     /// <summary>Roles granted directly.</summary>
     public ICollection<AccountRole> Roles { get; private set; } = [];
-    /// <summary>Positions held now or before.</summary>
-    public ICollection<AccountPosition> Positions { get; private set; } = [];
     /// <summary>Earlier password hashes.</summary>
     public ICollection<PasswordHistory> PasswordHistories { get; private set; } = [];
 
@@ -171,7 +169,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
 
     // ============================================================================
     // Roles
-    // Roles granted straight to the account, beside those of its positions.
+    // Roles granted straight to the account.
     // ============================================================================
     #region Roles
 
@@ -211,38 +209,6 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         foreach (var roleId in roleIds.Where(id => Roles.All(x => x.RoleId != id)))
             Roles.Add(AccountRole.Create(Id, roleId));
     }
-
-    #endregion
-
-    // ============================================================================
-    // Positions
-    // Position grants are never deleted, only ended, so the history stays.
-    // ============================================================================
-    #region Positions
-
-    /// <summary>
-    /// Gives a position.
-    /// </summary>
-    /// <param name="positionId">Position id</param>
-    /// <param name="assignedBy">Account that decided it</param>
-    /// <param name="expiredAt">End of the grant</param>
-    public void AssignPosition(
-        Guid positionId,
-        Guid? assignedBy = null,
-        DateTime? expiredAt = null)
-    {
-        if (Positions.Any(x => x.PositionId == positionId && x.IsEffective))
-            throw ExceptionFactory.Duplicate("Account already holds this position.");
-
-        Positions.Add(AccountPosition.Create(Id, positionId, assignedBy, expiredAt));
-    }
-
-    /// <summary>
-    /// Ends a held position.
-    /// </summary>
-    /// <param name="positionId">Position id</param>
-    public void RevokePosition(Guid positionId)
-        => Positions.FirstOrDefault(x => x.PositionId == positionId && x.IsEffective)?.Revoke();
 
     #endregion
 

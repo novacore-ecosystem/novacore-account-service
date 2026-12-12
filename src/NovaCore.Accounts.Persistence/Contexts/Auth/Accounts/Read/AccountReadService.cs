@@ -117,28 +117,14 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
     }
 
     /// <summary>
-    /// Selects the roles an account holds directly and through its effective positions.
+    /// Selects the roles an account holds.
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>A query of role ids</returns>
     private IQueryable<Guid> GetRoleIds(Guid accountId)
     {
-        var now = DateTime.UtcNow;
-
-        var directRoleIds = dbContext.Set<AccountRole>()
+        return dbContext.Set<AccountRole>()
             .Where(x => x.AccountId == accountId)
             .Select(x => x.RoleId);
-
-        var positionRoleIds = dbContext.Set<AccountPosition>()
-            .Where(x => x.AccountId == accountId
-                && x.Status == AccountPositionStatus.Active
-                && (x.ExpiredAt == null || x.ExpiredAt > now))
-            .Join(
-                dbContext.Set<PositionRole>(),
-                accountPosition => accountPosition.PositionId,
-                positionRole => positionRole.PositionId,
-                (_, positionRole) => positionRole.RoleId);
-
-        return directRoleIds.Union(positionRoleIds);
     }
 }
