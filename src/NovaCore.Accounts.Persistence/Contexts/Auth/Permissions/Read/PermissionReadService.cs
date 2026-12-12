@@ -7,17 +7,19 @@ namespace NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Read;
 
 public sealed class PermissionReadService(AccountsDbContext dbContext) : IPermissionReadService, IPersistenceService
 {
-    public Task<PermissionDto[]> ListAsync(CancellationToken ct = default)
-        => dbContext.PermissionDefinitions
+    public async Task<PermissionDto[]> ListAsync(CancellationToken ct = default)
+    {
+        var items = await dbContext.PermissionDefinitions
             .AsNoTracking()
             .Join(
                 dbContext.PermissionGroups,
                 definition => definition.PermissionGroupId,
                 group => group.Id,
-                (definition, group) => new PermissionDto(
-                    definition.Key.Value,
-                    group.Code.Value,
-                    definition.Status.ToString()))
-            .OrderBy(x => x.Key)
-            .ToArrayAsync(ct);
+                (definition, group) => new { definition.Key, GroupCode = group.Code, definition.Status })
+            .ToListAsync(ct);
+
+        return [.. items
+            .Select(x => new PermissionDto(x.Key.Value, x.GroupCode.Value, x.Status.ToString()))
+            .OrderBy(x => x.Key)];
+    }
 }

@@ -63,15 +63,16 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
 
         var accountKey = accountId.ToString();
 
-        return await dbContext.PermissionGrants
+        var keys = await dbContext.PermissionGrants
             .Where(g => (g.ProviderName == PermissionProviderName.Role && roleKeys.Contains(g.ProviderKey))
                 || (g.ProviderName == PermissionProviderName.User && g.ProviderKey == accountKey))
             .Join(
                 dbContext.PermissionDefinitions.Where(d => d.Status == PermissionDefinitionStatus.Active),
                 grant => grant.PermissionDefinitionId,
                 definition => definition.Id,
-                (_, definition) => definition.Key.Value)
-            .Distinct()
-            .ToArrayAsync(ct);
+                (_, definition) => definition.Key)
+            .ToListAsync(ct);
+
+        return [.. keys.Select(x => x.Value).Distinct()];
     }
 }

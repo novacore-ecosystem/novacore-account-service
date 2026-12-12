@@ -50,9 +50,8 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
                 dbContext.PermissionDefinitions,
                 grant => grant.PermissionDefinitionId,
                 definition => definition.Id,
-                (_, definition) => definition.Key.Value)
-            .OrderBy(x => x)
-            .ToArrayAsync(ct);
+                (_, definition) => definition.Key)
+            .ToListAsync(ct);
 
         return new RoleDetailDto(
             role.Id,
@@ -60,6 +59,6 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             role.Name,
             role.Description,
             role.IsSystemRole,
-            permissions);
+            [.. permissions.Select(x => x.Value).Order()]);
     }
 }
