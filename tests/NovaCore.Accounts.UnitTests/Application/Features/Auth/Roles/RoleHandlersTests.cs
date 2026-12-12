@@ -89,7 +89,7 @@ public sealed class RoleHandlersTests
     [Fact]
     public async Task ListRoles_ReturnsReadResult()
     {
-        RoleDto[] roles = [new(Guid.NewGuid(), "user", "User", null, true)];
+        RoleDto[] roles = [new(Guid.NewGuid(), "user", "User", null, false, true, true)];
         _reads.ListAsync(Arg.Any<CancellationToken>()).Returns(roles);
 
         var result = await new ListRolesHandler(_reads).Handle(new ListRolesQuery());

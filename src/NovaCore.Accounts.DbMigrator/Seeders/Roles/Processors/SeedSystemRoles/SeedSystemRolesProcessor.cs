@@ -16,11 +16,10 @@ public sealed class SeedSystemRolesProcessor(
     AccountsDbContext dbContext,
     ILogger<SeedSystemRolesProcessor> logger) : ProcessorBase<ProcessorOptions>
 {
-    private static readonly (string Code, string Name, string Description)[] _roles =
+    private static readonly (string Code, string Name, string Description, bool IsStatic, bool IsPublic, bool IsDefault)[] _roles =
     [
-        (SystemRoles.Root, "Root", "Unrestricted access to the platform"),
-        (SystemRoles.Admin, "Administrator", "Manages accounts, users and roles"),
-        (SystemRoles.User, "User", "Default role of registered accounts"),
+        (SystemRoles.SystemAdmin, "System administrator", "Supports the root account across the ecosystem", true, false, false),
+        (SystemRoles.User, "User", "Default role of registered accounts", false, true, true),
     ];
 
     public override string Name => RoleSeederKeys.SeedSystemRoles;
@@ -31,13 +30,15 @@ public sealed class SeedSystemRolesProcessor(
             .Select(x => x.Value)
             .ToHashSet();
 
-        foreach (var (code, name, description) in _roles.Where(x => !existing.Contains(x.Code)))
+        foreach (var (code, name, description, isStatic, isPublic, isDefault) in _roles.Where(x => !existing.Contains(x.Code)))
         {
             dbContext.Roles.Add(Role.Create(
                 name,
                 RoleCode.Create(code),
                 description,
-                isSystemRole: true));
+                isStatic,
+                isPublic,
+                isDefault));
             logger.LogInformation("Seeded role {Code}", code);
         }
 

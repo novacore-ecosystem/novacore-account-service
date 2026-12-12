@@ -13,7 +13,7 @@ using NovaCore.BuildingBlock.SharedKernel.Constants;
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog;
 
 /// <summary>
-/// Declares this service's permissions and grants them to the system roles; existing items are left untouched.
+/// Declares this service's permissions and grants them to the system administrator role; existing items are left untouched.
 /// </summary>
 public sealed class SeedPermissionCatalogProcessor(
     AccountsDbContext dbContext,
@@ -32,13 +32,8 @@ public sealed class SeedPermissionCatalogProcessor(
         var definitions = await EnsureDefinitionsAsync(keysByGroup, groups, ct);
 
         await GrantAsync(
-            SystemRoles.Root,
-            [Permissions.Root],
-            definitions,
-            ct);
-        await GrantAsync(
-            SystemRoles.Admin,
-            [.. keysByGroup.Values.SelectMany(x => x)],
+            SystemRoles.SystemAdmin,
+            [.. GetServiceKeys()],
             definitions,
             ct);
     }
@@ -61,6 +56,17 @@ public sealed class SeedPermissionCatalogProcessor(
         result[_systemGroup] = [Permissions.Root];
 
         return result;
+    }
+
+    /// <summary>
+    /// Lists the permission keys of this service, without the root bypass.
+    /// </summary>
+    /// <returns>A collection of keys</returns>
+    private static IEnumerable<string> GetServiceKeys()
+    {
+        return GetKeysByGroup()
+            .Where(x => x.Key != _systemGroup)
+            .SelectMany(x => x.Value);
     }
 
     /// <summary>

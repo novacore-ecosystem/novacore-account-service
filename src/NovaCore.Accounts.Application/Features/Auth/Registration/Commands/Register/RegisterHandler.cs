@@ -1,7 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
-using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.Accounts.Domain.Users;
@@ -29,8 +28,7 @@ public sealed class RegisterHandler(
         if (await accountReadService.ExistsAsync(username, request.Email, ct))
             throw new ConflictException("Username or email is already registered.");
 
-        var roleId = await roleReadService.FindIdByCodeAsync(SystemRoles.User, ct)
-            ?? throw new NotFoundException("Role", SystemRoles.User);
+        var roleIds = await roleReadService.FindDefaultIdsAsync(ct);
 
         var id = Guid.CreateVersion7();
         var name = PersonalName.Create(
@@ -44,7 +42,8 @@ public sealed class RegisterHandler(
             Email.Create(request.Email.Trim()),
             passwordService.Hash(request.Password),
             AccountStatus.Active);
-        account.AssignRole(roleId);
+        foreach (var roleId in roleIds)
+            account.AssignRole(roleId);
 
         var user = User.Create(
             id,

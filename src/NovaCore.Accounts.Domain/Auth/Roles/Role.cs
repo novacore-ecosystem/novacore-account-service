@@ -11,8 +11,12 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     public RoleCode Code { get; private set; } = null!;
     /// <summary>Explanation.</summary>
     public string? Description { get; private set; }
-    /// <summary>Whether the platform owns it; it cannot be renamed or deleted.</summary>
-    public bool IsSystemRole { get; private set; }
+    /// <summary>Whether it is fixed by the platform; it cannot be edited, deleted or have its permissions replaced.</summary>
+    public bool IsStatic { get; private set; }
+    /// <summary>Whether other tenants can see and use it.</summary>
+    public bool IsPublic { get; private set; }
+    /// <summary>Whether new accounts receive it on registration.</summary>
+    public bool IsDefault { get; private set; }
     /// <summary>Texts per language.</summary>
     public ICollection<RoleTranslation> Translations { get; private set; } = [];
 
@@ -26,13 +30,17 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// <param name="name">Name</param>
     /// <param name="code">Stable identifier</param>
     /// <param name="description">Explanation</param>
-    /// <param name="isSystemRole">Is owned by the platform</param>
+    /// <param name="isStatic">Is fixed by the platform</param>
+    /// <param name="isPublic">Is usable by other tenants</param>
+    /// <param name="isDefault">Is given to new accounts</param>
     /// <returns>The role</returns>
     public static Role Create(
         string name,
         RoleCode code,
         string? description = null,
-        bool isSystemRole = false)
+        bool isStatic = false,
+        bool isPublic = false,
+        bool isDefault = false)
     {
         Guard.NotEmpty(name, "Role name");
 
@@ -42,7 +50,9 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
             Name = name,
             Code = code,
             Description = description,
-            IsSystemRole = isSystemRole,
+            IsStatic = isStatic,
+            IsPublic = isPublic,
+            IsDefault = isDefault,
         };
     }
 
@@ -58,8 +68,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// <param name="name">Name</param>
     public void Rename(string name)
     {
-        if (IsSystemRole)
-            throw ExceptionFactory.InvalidState("Cannot rename a system role.");
+        EnsureNotStatic();
 
         Guard.NotEmpty(name, "Role name");
 
@@ -70,7 +79,12 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// Replaces the explanation.
     /// </summary>
     /// <param name="description">Explanation</param>
-    public void UpdateDescription(string? description) => Description = description;
+    public void UpdateDescription(string? description)
+    {
+        EnsureNotStatic();
+
+        Description = description;
+    }
 
     #endregion
 
@@ -100,4 +114,13 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     }
 
     #endregion
+
+    /// <summary>
+    /// Fails when the role is fixed by the platform.
+    /// </summary>
+    private void EnsureNotStatic()
+    {
+        if (IsStatic)
+            throw ExceptionFactory.InvalidState("A static role cannot be changed.");
+    }
 }

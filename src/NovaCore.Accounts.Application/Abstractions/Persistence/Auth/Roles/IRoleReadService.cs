@@ -14,6 +14,12 @@ public interface IRoleReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Lists the ids of the roles given to new accounts.
+    /// </summary>
+    /// <returns>A collection of role ids</returns>
+    Task<Guid[]> FindDefaultIdsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Lists every role.
     /// </summary>
     /// <returns>A collection of roles</returns>

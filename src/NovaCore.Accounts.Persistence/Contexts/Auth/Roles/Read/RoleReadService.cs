@@ -21,6 +21,15 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             .FirstOrDefaultAsync(ct);
     }
 
+    public async Task<Guid[]> FindDefaultIdsAsync(CancellationToken ct = default)
+    {
+        return await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => x.IsDefault)
+            .Select(x => x.Id)
+            .ToArrayAsync(ct);
+    }
+
     public async Task<RoleDto[]> ListAsync(CancellationToken ct = default)
     {
         return await dbContext.Roles
@@ -31,7 +40,9 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
                 x.Code.Value,
                 x.Name,
                 x.Description,
-                x.IsSystemRole))
+                x.IsStatic,
+                x.IsPublic,
+                x.IsDefault))
             .ToArrayAsync(ct);
     }
 
@@ -60,7 +71,9 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             role.Code.Value,
             role.Name,
             role.Description,
-            role.IsSystemRole,
+            role.IsStatic,
+            role.IsPublic,
+            role.IsDefault,
             [.. permissions.Select(x => x.Value).Order()]);
     }
 }

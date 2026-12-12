@@ -1,7 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
-using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Users;
@@ -58,18 +57,10 @@ public sealed class RegisterHandlerTests
     }
 
     [Fact]
-    public async Task Handle_MissingDefaultRole_ThrowsNotFound()
-    {
-        _roles.FindIdByCodeAsync(SystemRoles.User, Arg.Any<CancellationToken>()).Returns((Guid?)null);
-
-        await Should.ThrowAsync<NotFoundException>(() => _handler.Handle(Command()));
-    }
-
-    [Fact]
     public async Task Handle_Valid_AddsAccountAndUserWithSameId()
     {
         var roleId = Guid.CreateVersion7();
-        _roles.FindIdByCodeAsync(SystemRoles.User, Arg.Any<CancellationToken>()).Returns(roleId);
+        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([roleId]);
 
         var id = await _handler.Handle(Command());
 

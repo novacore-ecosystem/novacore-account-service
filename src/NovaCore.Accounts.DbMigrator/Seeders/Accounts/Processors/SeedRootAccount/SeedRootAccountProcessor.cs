@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Domain.Auth.Accounts;
+using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Domain.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
@@ -10,11 +10,13 @@ using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
 using NovaCore.BuildingBlock.Migration.Processors;
+using NovaCore.BuildingBlock.SharedKernel.Authorization;
+using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount;
 
 /// <summary>
-/// Creates the first account with its user and the root role; an existing one is left untouched.
+/// Creates the first account with its user and the root permission; an existing one is left untouched.
 /// </summary>
 public sealed class SeedRootAccountProcessor(
     AccountsDbContext dbContext,
@@ -38,9 +40,9 @@ public sealed class SeedRootAccountProcessor(
             return;
         }
 
-        var rootCode = RoleCode.Create(SystemRoles.Root);
-        var role = await dbContext.Roles.FirstOrDefaultAsync(x => x.Code == rootCode, ct)
-            ?? throw new InvalidOperationException("Root role is missing; seed the roles first.");
+        var rootKey = PermissionKey.Create(Permissions.Root);
+        var rootPermission = await dbContext.PermissionDefinitions.FirstOrDefaultAsync(x => x.Key == rootKey, ct)
+            ?? throw new InvalidOperationException("Root permission is missing; seed the permission catalog first.");
 
         var id = Options.Id == Guid.Empty ? Guid.CreateVersion7() : Options.Id;
         var account = Account.Create(
@@ -50,9 +52,12 @@ public sealed class SeedRootAccountProcessor(
             passwordService.Hash(Options.Password));
 
         account.ConfirmEmail();
-        account.AssignRole(role.Id);
 
         dbContext.Accounts.Add(account);
+        dbContext.PermissionGrants.Add(PermissionGrant.Create(
+            rootPermission,
+            PermissionProviderName.User,
+            id.ToString()));
         dbContext.Users.Add(User.Create(
             id,
             username,
