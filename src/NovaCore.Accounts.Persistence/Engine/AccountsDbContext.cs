@@ -6,6 +6,7 @@ public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> option
     : DbContextBase(options)
 {
     public DbSet<Account> Accounts { get; set; } = null!;
+    public DbSet<AccountApp> AccountApps { get; set; } = null!;
     public DbSet<Device> Devices { get; set; } = null!;
     public DbSet<Session> Sessions { get; set; } = null!;
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;

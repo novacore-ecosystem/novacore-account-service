@@ -111,6 +111,8 @@ public static class DependencyInjection
             builder.Entity<Account>().IsRoot(x => x.Id);
             builder.Entity<AccountRole>()
                 .BelongsTo<Account>(x => x.AccountId);
+            builder.Entity<AccountApp>()
+                .BelongsTo<Account>(x => x.AccountId);
             builder.Entity<PasswordHistory>()
                 .BelongsTo<Account>(x => x.AccountId);
 
