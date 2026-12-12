@@ -1,5 +1,81 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Infrastructure.Messaging;
+using NovaCore.Accounts.Infrastructure.Security;
+using NovaCore.Accounts.Infrastructure.Security.Jwt;
+using NovaCore.BuildingBlock.Caching.Redis.DependencyInjection;
+using NovaCore.BuildingBlock.Infrastructure.Extensions;
+using NovaCore.BuildingBlock.Infrastructure.Security;
+
 namespace NovaCore.Accounts.Infrastructure;
 
 public static class DependencyInjection
 {
+    private const string _serviceName = "account-service";
+
+    /// <summary>
+    /// Registers external concerns of the API.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services
+            .AddAppLogger()
+            .AddRedisCache(configuration["Cache:ConnectionString"]
+                ?? throw new InvalidOperationException("Cache:ConnectionString is not configured."))
+            .AddSecurity(configuration)
+            .AddMessaging(configuration, _serviceName);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers password hashing and token issuing.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddSecurity(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(JwtSettings.Section))
+            .Validate(HasSigningSettings, "Jwt needs SecretKey of at least 32 characters, Issuer and Audience.")
+            .ValidateOnStart();
+        services.AddOptions<AuthSettings>()
+            .Bind(configuration.GetSection(AuthSettings.Section))
+            .Validate(HasValidLimits, "Auth needs a positive RefreshTokenLifetime and MaxFailedLoginAttempts.")
+            .ValidateOnStart();
+
+        services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+        services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
+        services.AddPasswordService();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Whether the signing settings are complete.
+    /// </summary>
+    /// <param name="settings">JWT settings</param>
+    /// <returns>True when complete</returns>
+    private static bool HasSigningSettings(JwtSettings settings)
+        => settings.SecretKey.Length >= 32
+            && !string.IsNullOrWhiteSpace(settings.Issuer)
+            && !string.IsNullOrWhiteSpace(settings.Audience);
+
+    /// <summary>
+    /// Whether the limits are positive.
+    /// </summary>
+    /// <param name="settings">Auth settings</param>
+    /// <returns>True when positive</returns>
+    private static bool HasValidLimits(AuthSettings settings)
+        => settings.RefreshTokenLifetime > TimeSpan.Zero && settings.MaxFailedLoginAttempts > 0;
 }
