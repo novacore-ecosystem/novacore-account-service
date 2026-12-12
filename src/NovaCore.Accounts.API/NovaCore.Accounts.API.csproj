@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NovaCore.Accounts.Application\NovaCore.Accounts.Application.csproj" />
+    <ProjectReference Include="..\NovaCore.Accounts.Infrastructure\NovaCore.Accounts.Infrastructure.csproj" />
+    <ProjectReference Include="..\NovaCore.Accounts.Persistence\NovaCore.Accounts.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

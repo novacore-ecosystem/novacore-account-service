@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NovaCore.Accounts.API/NovaCore.Accounts.API.csproj" />
+    <Project Path="src/NovaCore.Accounts.Application/NovaCore.Accounts.Application.csproj" />
+    <Project Path="src/NovaCore.Accounts.DbMigrator/NovaCore.Accounts.DbMigrator.csproj" />
+    <Project Path="src/NovaCore.Accounts.Domain/NovaCore.Accounts.Domain.csproj" />
+    <Project Path="src/NovaCore.Accounts.Infrastructure/NovaCore.Accounts.Infrastructure.csproj" />
+    <Project Path="src/NovaCore.Accounts.Persistence/NovaCore.Accounts.Persistence.csproj" />
+  </Folder>
+</Solution>

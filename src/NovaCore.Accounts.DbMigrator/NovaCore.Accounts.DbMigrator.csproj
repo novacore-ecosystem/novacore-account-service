@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NovaCore.Accounts.Persistence\NovaCore.Accounts.Persistence.csproj" />
+    <ProjectReference Include="..\NovaCore.Accounts.Infrastructure\NovaCore.Accounts.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NovaCore.Accounts.Application\NovaCore.Accounts.Application.csproj" />
+  </ItemGroup>
+
+</Project>

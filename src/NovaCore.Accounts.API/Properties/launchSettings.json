@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "NovaCore.Accounts.API": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
