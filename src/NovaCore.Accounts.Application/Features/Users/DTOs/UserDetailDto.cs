@@ -19,4 +19,6 @@ public sealed record UserDetailDto(
     string? Website,
     string? Language,
     string? TimeZone,
-    string? CountryCode);
+    string? CountryCode,
+    string? PhoneNumber,
+    bool IsProfileCompleted);

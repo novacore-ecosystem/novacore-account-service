@@ -45,7 +45,9 @@ public sealed class UserHandlersTests
         null,
         null,
         null,
-        null);
+        null,
+        null,
+        false);
 
     [Fact]
     public async Task GetUserById_Missing_ThrowsNotFound()
@@ -74,6 +76,7 @@ public sealed class UserHandlersTests
             id,
             "jane",
             "jane@mail.com",
+            true,
             false,
             Detail(id),
             roles,

@@ -73,6 +73,7 @@ public sealed class AccountSnapshotCache(
             accountId,
             account.Username,
             account.Email.Value,
+            account.EmailConfirmed,
             permissions.Contains(PlatformPermissions.Root),
             user,
             roles,

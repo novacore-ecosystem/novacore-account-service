@@ -12,6 +12,7 @@ public sealed record AccountSnapshot(
     Guid Id,
     string Username,
     string Email,
+    bool EmailConfirmed,
     bool IsRoot,
     UserDetailDto User,
     RoleRefDto[] Roles,

@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
+using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Persistence;
 
@@ -14,6 +15,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         var user = await dbContext.Users
             .AsNoTracking()
             .Include(x => x.Profile)
+            .Include(x => x.Contacts)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
 
         return user is null ? null : ToDetail(user);
@@ -26,11 +28,22 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         var users = await dbContext.Users
             .AsNoTracking()
             .Include(x => x.Profile)
+            .Include(x => x.Contacts)
             .Where(x => ids.Contains(x.Id) && !x.IsDeleted)
             .ToListAsync(ct);
 
         return [.. users.Select(ToDetail)];
     }
+
+    /// <summary>
+    /// Picks the main phone, or the first one.
+    /// </summary>
+    /// <param name="user">User with contacts loaded</param>
+    /// <returns>The number, or null when none</returns>
+    private static string? PrimaryPhone(User user) => user.Contacts
+        .Where(x => x.ContactType == ContactType.Phone)
+        .OrderByDescending(x => x.IsPrimary)
+        .FirstOrDefault()?.Value;
 
     /// <summary>
     /// Maps a user with its profile to a detail.
@@ -58,6 +71,8 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
             profile?.Website,
             profile?.Language?.Value,
             profile?.TimeZone,
-            profile?.CountryCode);
+            profile?.CountryCode,
+            PrimaryPhone(user),
+            user.IsProfileCompleted);
     }
 }

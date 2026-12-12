@@ -34,7 +34,9 @@ public sealed class GetUsersByIdsHandlerTests
                 null,
                 null,
                 null,
-                null),
+                null,
+                null,
+                false),
         ]);
         accounts.GetEmailsAsync(Arg.Any<Guid[]>(), Arg.Any<CancellationToken>())
             .Returns(new Dictionary<Guid, string> { [found] = "jane@mail.com" });

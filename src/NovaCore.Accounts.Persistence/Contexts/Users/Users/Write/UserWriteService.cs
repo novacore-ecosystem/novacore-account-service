@@ -21,6 +21,7 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
     {
         var user = await dbContext.Users
             .Include(x => x.Profile)
+            .Include(x => x.Contacts)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct)
             ?? throw new NotFoundException(nameof(User), id);
 

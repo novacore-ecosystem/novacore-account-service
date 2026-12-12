@@ -28,6 +28,7 @@ public sealed class GetCurrentUserHandler(
     private static CurrentUserDto ToResponse(AccountSnapshot snapshot) => new(
         snapshot.User,
         snapshot.Email,
+        snapshot.EmailConfirmed,
         snapshot.IsRoot,
         snapshot.Roles,
         snapshot.Permissions);
