@@ -16,8 +16,29 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
             .Include(x => x.Profile)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
 
-        if (user is null) return null;
+        return user is null ? null : ToDetail(user);
+    }
 
+    public async Task<UserDetailDto[]> GetDetailsAsync(
+        Guid[] ids,
+        CancellationToken ct = default)
+    {
+        var users = await dbContext.Users
+            .AsNoTracking()
+            .Include(x => x.Profile)
+            .Where(x => ids.Contains(x.Id) && !x.IsDeleted)
+            .ToListAsync(ct);
+
+        return [.. users.Select(ToDetail)];
+    }
+
+    /// <summary>
+    /// Maps a user with its profile to a detail.
+    /// </summary>
+    /// <param name="user">User with profile loaded</param>
+    /// <returns>The detail</returns>
+    private static UserDetailDto ToDetail(User user)
+    {
         var profile = user.Profile;
 
         return new UserDetailDto(

@@ -40,24 +40,7 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
         Guid accountId,
         CancellationToken ct = default)
     {
-        var now = DateTime.UtcNow;
-
-        var directRoleIds = dbContext.Set<AccountRole>()
-            .Where(x => x.AccountId == accountId)
-            .Select(x => x.RoleId);
-
-        var positionRoleIds = dbContext.Set<AccountPosition>()
-            .Where(x => x.AccountId == accountId
-                && x.Status == AccountPositionStatus.Active
-                && (x.ExpiredAt == null || x.ExpiredAt > now))
-            .Join(
-                dbContext.Set<PositionRole>(),
-                accountPosition => accountPosition.PositionId,
-                positionRole => positionRole.PositionId,
-                (_, positionRole) => positionRole.RoleId);
-
-        var roleKeys = await directRoleIds
-            .Union(positionRoleIds)
+        var roleKeys = await GetRoleIds(accountId)
             .Select(x => x.ToString())
             .ToListAsync(ct);
 
@@ -74,5 +57,72 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
             .ToListAsync(ct);
 
         return [.. keys.Select(x => x.Value).Distinct()];
+    }
+
+    public Task<Guid?> FindIdByEmailAsync(
+        string email,
+        CancellationToken ct = default)
+    {
+        if (!Email.IsValid(email.Trim())) return Task.FromResult<Guid?>(null);
+
+        var normalized = Email.Create(email.Trim().ToLowerInvariant());
+
+        return dbContext.Accounts
+            .AsNoTracking()
+            .Where(x => x.Email == normalized)
+            .Select(x => (Guid?)x.Id)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<string[]> GetRoleCodesAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+    {
+        var codes = await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => GetRoleIds(accountId).Contains(x.Id))
+            .Select(x => x.Code)
+            .ToListAsync(ct);
+
+        return [.. codes.Select(x => x.Value).Order()];
+    }
+
+    public async Task<Dictionary<Guid, string>> GetEmailsAsync(
+        Guid[] ids,
+        CancellationToken ct = default)
+    {
+        var items = await dbContext.Accounts
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .Select(x => new { x.Id, x.Email })
+            .ToListAsync(ct);
+
+        return items.ToDictionary(x => x.Id, x => x.Email.Value);
+    }
+
+    /// <summary>
+    /// Selects the roles an account holds directly and through its effective positions.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>A query of role ids</returns>
+    private IQueryable<Guid> GetRoleIds(Guid accountId)
+    {
+        var now = DateTime.UtcNow;
+
+        var directRoleIds = dbContext.Set<AccountRole>()
+            .Where(x => x.AccountId == accountId)
+            .Select(x => x.RoleId);
+
+        var positionRoleIds = dbContext.Set<AccountPosition>()
+            .Where(x => x.AccountId == accountId
+                && x.Status == AccountPositionStatus.Active
+                && (x.ExpiredAt == null || x.ExpiredAt > now))
+            .Join(
+                dbContext.Set<PositionRole>(),
+                accountPosition => accountPosition.PositionId,
+                positionRole => positionRole.PositionId,
+                (_, positionRole) => positionRole.RoleId);
+
+        return directRoleIds.Union(positionRoleIds);
     }
 }

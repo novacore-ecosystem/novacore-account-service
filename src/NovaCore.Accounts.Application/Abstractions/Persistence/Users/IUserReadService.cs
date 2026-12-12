@@ -12,4 +12,13 @@ public interface IUserReadService
     Task<UserDetailDto?> GetDetailAsync(
         Guid id,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads several users with personal details.
+    /// </summary>
+    /// <param name="ids">User ids</param>
+    /// <returns>Details of the users found; missing and deleted users are absent</returns>
+    Task<UserDetailDto[]> GetDetailsAsync(
+        Guid[] ids,
+        CancellationToken ct = default);
 }

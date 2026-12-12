@@ -41,4 +41,31 @@ public interface IAccountReadService
     Task<string[]> GetEffectivePermissionsAsync(
         Guid accountId,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Finds the id of the account that owns an email.
+    /// </summary>
+    /// <param name="email">Email</param>
+    /// <returns>The id, or null</returns>
+    Task<Guid?> FindIdByEmailAsync(
+        string email,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists the codes of the roles an account holds through itself and its positions.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>Distinct role codes</returns>
+    Task<string[]> GetRoleCodesAsync(
+        Guid accountId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads the emails of several accounts.
+    /// </summary>
+    /// <param name="ids">Account ids</param>
+    /// <returns>Emails by account id; missing accounts are absent</returns>
+    Task<Dictionary<Guid, string>> GetEmailsAsync(
+        Guid[] ids,
+        CancellationToken ct = default);
 }
