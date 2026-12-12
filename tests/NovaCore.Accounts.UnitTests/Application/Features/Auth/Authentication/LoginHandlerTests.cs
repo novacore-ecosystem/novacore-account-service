@@ -4,6 +4,7 @@ using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Application.Exceptions;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
 
@@ -60,6 +61,31 @@ public sealed class LoginHandlerTests
         _passwords.Verify("hash", "secret").Returns(true);
 
         await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
+    }
+
+    [Fact]
+    public async Task Handle_EmailNotConfirmed_ThrowsForbiddenWithClearMessage()
+    {
+        var account = Account.Create(Guid.CreateVersion7(), "root", Email.Create("root@novacore.local"), "hash");
+        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        _passwords.Verify("hash", "secret").Returns(true);
+
+        var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
+
+        error.Message.ShouldContain("not verified");
+    }
+
+    [Fact]
+    public async Task Handle_WaitingForApproval_ThrowsForbiddenWithClearMessage()
+    {
+        var account = Account.Create(Guid.CreateVersion7(), "root", Email.Create("root@novacore.local"), "hash", AccountStatus.PendingApproval);
+        account.ConfirmEmail();
+        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        _passwords.Verify("hash", "secret").Returns(true);
+
+        var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
+
+        error.Message.ShouldContain("approval");
     }
 
     [Fact]
