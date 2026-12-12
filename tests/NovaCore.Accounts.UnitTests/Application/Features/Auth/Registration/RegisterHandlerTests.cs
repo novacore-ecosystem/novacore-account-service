@@ -45,6 +45,7 @@ public sealed class RegisterHandlerTests
             _userWrites,
             _roles,
             _passwords,
+            Substitute.For<IAccountAppWriteService>(),
             _settings,
             _verification,
             Microsoft.Extensions.Options.Options.Create(new AuthSettings()),

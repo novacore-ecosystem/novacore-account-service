@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Login;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
+using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 
@@ -21,7 +22,8 @@ public sealed class LoginEndpoint : ICarterModule
                 request.Identifier,
                 request.Password,
                 http.Connection.RemoteIpAddress?.ToString() ?? "0.0.0.0",
-                http.Request.Headers.UserAgent.ToString());
+                http.Request.Headers.UserAgent.ToString(),
+                http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
             var result = await sender.Send(command, ct);
             return ApiResponse<AuthTokensResult>.Ok(result);
         })

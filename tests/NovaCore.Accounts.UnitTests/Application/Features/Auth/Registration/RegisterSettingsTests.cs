@@ -44,6 +44,7 @@ public sealed class RegisterSettingsTests
             Substitute.For<IUserWriteService>(),
             roles,
             passwords,
+            Substitute.For<IAccountAppWriteService>(),
             _settings,
             _verification,
             Microsoft.Extensions.Options.Options.Create(new AuthSettings()),

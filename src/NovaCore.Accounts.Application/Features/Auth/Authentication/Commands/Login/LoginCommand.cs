@@ -6,4 +6,5 @@ public sealed record LoginCommand(
     string Identifier,
     string Password,
     string IpAddress,
-    string? UserAgent) : ICommand<AuthTokensResult>;
+    string? UserAgent,
+    string? ClientKey = null) : ICommand<AuthTokensResult>;

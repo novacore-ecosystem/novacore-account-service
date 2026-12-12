@@ -24,6 +24,7 @@ public sealed class RegisterHandler(
     IUserWriteService userWriteService,
     IRoleReadService roleReadService,
     IPasswordService passwordService,
+    IAccountAppWriteService accountAppWriteService,
     IClientSettingsReader clientSettingsReader,
     IEmailVerificationService emailVerificationService,
     IOptions<AuthSettings> options,
@@ -59,7 +60,8 @@ public sealed class RegisterHandler(
             username,
             Email.Create(request.Email.Trim()),
             passwordService.Hash(request.Password),
-            settings.RequiresApproval ? AccountStatus.PendingApproval : AccountStatus.Active);
+            settings.RequiresApproval ? AccountStatus.PendingApproval : AccountStatus.Active,
+            settings.ClientId);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var code = emailVerificationService.NewCode();
@@ -86,6 +88,11 @@ public sealed class RegisterHandler(
         await unitOfWork.ExecuteTransactionAsync(async () =>
         {
             await accountWriteService.AddAsync(account, ct);
+            if (settings.AppId is not null)
+                await accountAppWriteService.AddAsync(
+                    AccountApp.CreateActive(id, settings.AppId.Value, settings.ClientId),
+                    ct);
+
             await userWriteService.AddAsync(user, ct);
             await unitOfWork.SaveChangesAsync(ct);
         }, ct: ct);
