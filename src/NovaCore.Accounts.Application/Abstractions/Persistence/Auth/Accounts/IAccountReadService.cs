@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 
 namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
@@ -67,5 +68,14 @@ public interface IAccountReadService
     /// <returns>Emails by account id; missing accounts are absent</returns>
     Task<Dictionary<Guid, string>> GetEmailsAsync(
         Guid[] ids,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists the roles an account holds through itself and its positions.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>A collection of role references</returns>
+    Task<RoleRefDto[]> GetRolesAsync(
+        Guid accountId,
         CancellationToken ct = default);
 }

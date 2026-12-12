@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Persistence;
@@ -87,6 +88,19 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
             .ToListAsync(ct);
 
         return [.. codes.Select(x => x.Value).Order()];
+    }
+
+    public async Task<RoleRefDto[]> GetRolesAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+    {
+        var roles = await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => GetRoleIds(accountId).Contains(x.Id))
+            .Select(x => new { x.Id, x.Code, x.Name })
+            .ToListAsync(ct);
+
+        return [.. roles.Select(x => new RoleRefDto(x.Id, x.Code.Value, x.Name)).OrderBy(x => x.Code)];
     }
 
     public async Task<Dictionary<Guid, string>> GetEmailsAsync(
