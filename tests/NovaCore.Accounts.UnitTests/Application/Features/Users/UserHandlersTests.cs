@@ -3,6 +3,7 @@ using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
+using NovaCore.Accounts.Application.Features.Users.Commands.ChangeUsername;
 using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateBasicInfo;
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
@@ -120,6 +121,39 @@ public sealed class UserHandlersTests
         user.DisplayName.ShouldBe("Jane Doe");
         user.Contacts.ShouldHaveSingleItem().Value.ShouldBe("+84901234567");
         await _snapshots.Received(1).InvalidateAsync(user.Id, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeUsername_Taken_ThrowsConflict()
+    {
+        var id = Guid.CreateVersion7();
+        _currentUser.GetUserId().Returns(id);
+        _accountReads.IsUsernameTakenAsync("john", id, Arg.Any<CancellationToken>()).Returns(true);
+        var handler = new ChangeUsernameHandler(_currentUser, _accountReads, _accountWrites, _userWrites, _snapshots, Substitute.For<IUnitOfWork>());
+
+        await Should.ThrowAsync<ConflictException>(() => handler.Handle(new ChangeUsernameCommand(" John ")));
+    }
+
+    [Fact]
+    public async Task ChangeUsername_Free_UpdatesAccountAndUser()
+    {
+        var id = Guid.CreateVersion7();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        unitOfWork
+            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                await call.ArgAt<Func<Task>>(0)();
+                return true;
+            });
+        _currentUser.GetUserId().Returns(id);
+        var handler = new ChangeUsernameHandler(_currentUser, _accountReads, _accountWrites, _userWrites, _snapshots, unitOfWork);
+
+        await handler.Handle(new ChangeUsernameCommand(" John "));
+
+        await _accountWrites.Received(1).UpdateAsync(id, Arg.Any<Action<Account>>(), Arg.Any<CancellationToken>());
+        await _userWrites.Received(1).UpdateAsync(id, Arg.Any<Action<User>>(), Arg.Any<CancellationToken>());
+        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
