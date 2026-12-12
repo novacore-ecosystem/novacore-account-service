@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Repositories;
+using NovaCore.BuildingBlock.Domain.ValueObjects;
 using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
@@ -57,6 +58,31 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         await UpdateAsync(id, account => confirmed = account.TryConfirmEmail(codeHash, maxFailures, now), ct);
 
         return confirmed;
+    }
+
+    public async Task RequestEmailChangeAsync(
+        Guid id,
+        Email newEmail,
+        string codeHash,
+        DateTime expiresAt,
+        DateTime now,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(id, account => account.RequestEmailChange(newEmail, codeHash, expiresAt, now), ct);
+    }
+
+    public async Task<bool> ConfirmEmailChangeAsync(
+        Guid id,
+        string codeHash,
+        int maxFailures,
+        DateTime now,
+        CancellationToken ct = default)
+    {
+        var changed = false;
+
+        await UpdateAsync(id, account => changed = account.TryConfirmEmailChange(codeHash, maxFailures, now), ct);
+
+        return changed;
     }
 
     /// <summary>

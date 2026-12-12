@@ -25,6 +25,12 @@ public sealed class AccountConfig : IEntityTypeConfiguration<Account>
         builder.Property(x => x.EmailConfirmed)
             .IsRequired();
 
+        builder.Property(x => x.PendingEmail)
+            .HasConversion(
+                x => x == null ? null : x.Value,
+                x => x == null ? null : Email.Create(x))
+            .HasMaxLength(100);
+
         builder.Property(x => x.EmailVerificationCodeHash)
             .HasMaxLength(500);
 

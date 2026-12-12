@@ -13,6 +13,8 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     public Email Email { get; private set; } = null!;
     /// <summary>Whether the address was confirmed.</summary>
     public bool EmailConfirmed { get; private set; }
+    /// <summary>New address waiting for its code; null when no change is pending.</summary>
+    public Email? PendingEmail { get; private set; }
     /// <summary>Hash of the code sent to confirm the address.</summary>
     [AuditIgnore]
     public string? EmailVerificationCodeHash { get; private set; }
@@ -157,18 +159,79 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     {
         if (EmailConfirmed) return true;
 
-        if (EmailVerificationCodeHash is null || EmailVerificationFailedCount >= maxFailures || now >= EmailVerificationExpiresAt)
+        if (!IsVerificationCodeRight(codeHash, maxFailures, now))
             return false;
-
-        if (!string.Equals(EmailVerificationCodeHash, codeHash, StringComparison.Ordinal))
-        {
-            EmailVerificationFailedCount++;
-            return false;
-        }
 
         ConfirmEmail();
 
         return true;
+    }
+
+    /// <summary>
+    /// Starts a change of the address; it applies once the code sent to the new address is confirmed.
+    /// </summary>
+    /// <param name="newEmail">New address</param>
+    /// <param name="codeHash">Hash of the code</param>
+    /// <param name="expiresAt">End of validity of the code</param>
+    /// <param name="now">Current moment</param>
+    public void RequestEmailChange(
+        Email newEmail,
+        string codeHash,
+        DateTime expiresAt,
+        DateTime now)
+    {
+        PendingEmail = Email.Create(newEmail.Value.Trim().ToLowerInvariant());
+        IssueEmailVerification(codeHash, expiresAt, now);
+    }
+
+    /// <summary>
+    /// Checks a code and applies the pending address when it matches.
+    /// </summary>
+    /// <param name="codeHash">Hash of the code entered</param>
+    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when the address changed</returns>
+    public bool TryConfirmEmailChange(
+        string codeHash,
+        int maxFailures,
+        DateTime now)
+    {
+        if (PendingEmail is null || EmailVerificationCodeHash is null)
+            return false;
+
+        var pending = PendingEmail;
+
+        if (!IsVerificationCodeRight(codeHash, maxFailures, now))
+            return false;
+
+        ConfirmEmail();
+        Email = pending;
+        PendingEmail = null;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Checks the stored confirmation code and counts a wrong attempt.
+    /// </summary>
+    /// <param name="codeHash">Hash of the code entered</param>
+    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when the code matches and is still valid</returns>
+    private bool IsVerificationCodeRight(
+        string codeHash,
+        int maxFailures,
+        DateTime now)
+    {
+        if (EmailVerificationCodeHash is null || EmailVerificationFailedCount >= maxFailures || now >= EmailVerificationExpiresAt)
+            return false;
+
+        if (string.Equals(EmailVerificationCodeHash, codeHash, StringComparison.Ordinal))
+            return true;
+
+        EmailVerificationFailedCount++;
+
+        return false;
     }
 
     /// <summary>
