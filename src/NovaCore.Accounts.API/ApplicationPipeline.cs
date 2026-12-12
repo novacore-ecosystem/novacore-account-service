@@ -1,3 +1,4 @@
+using NovaCore.Accounts.API.GrpcServices;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.ExceptionHandling;
 using NovaCore.BuildingBlock.Web.Swagger;
@@ -27,12 +28,14 @@ public static class ApplicationPipeline
     }
 
     /// <summary>
-    /// Maps REST and health endpoints.
+    /// Maps REST, gRPC and health endpoints.
     /// </summary>
     /// <param name="app">Web application</param>
     private static void MapEndpoints(this WebApplication app)
     {
         app.MapCarter();
+        app.MapGrpcService<AccountGrpcServiceImpl>();
+        app.MapGrpcService<UserGrpcServiceImpl>();
         app.MapHealthChecks("/health");
     }
 }

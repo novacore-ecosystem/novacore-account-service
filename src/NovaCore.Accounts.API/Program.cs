@@ -32,10 +32,14 @@ builder.Host.UseSerilog((context, config) => config
     .ConfigureAppLogging("accounts-api", context.Configuration.GetSection("Logging:App").Get<AppLoggingOptions>())
     .WriteToSeq(context.Configuration.GetSection("Logging:Seq").Get<SeqLoggingOptions>() ?? new() { Enabled = false }));
 
+// REST and gRPC listen on separate ports because plaintext HTTP/2 cannot share one with HTTP/1.1
 builder.WebHost.ConfigureKestrel(options =>
 {
     var httpPort = int.Parse(builder.Configuration["ASPNETCORE_HTTP_PORT"] ?? "8080");
     options.ListenAnyIP(httpPort, listen => listen.Protocols = HttpProtocols.Http1);
+
+    var grpcPort = int.Parse(builder.Configuration["ASPNETCORE_GRPC_PORT"] ?? "5002");
+    options.ListenAnyIP(grpcPort, listen => listen.Protocols = HttpProtocols.Http2);
 });
 
 builder.Services

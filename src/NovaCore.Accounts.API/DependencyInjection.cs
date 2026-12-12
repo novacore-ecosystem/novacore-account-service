@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
+using NovaCore.BuildingBlock.Grpc.Interceptors;
+using NovaCore.BuildingBlock.Grpc.Server;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.CurrentUser;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
@@ -38,7 +40,7 @@ public static class DependencyInjection
     };
 
     /// <summary>
-    /// Registers the HTTP surface.
+    /// Registers the HTTP and gRPC surface.
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -57,7 +59,8 @@ public static class DependencyInjection
             .AddCors(configuration)
             .AddCarter(new DependencyContextAssemblyCatalog(typeof(DependencyInjection).Assembly))
             .AddHealthCheckServices()
-            .AddLoginRateLimit();
+            .AddLoginRateLimit()
+            .AddServiceGrpc(configuration);
 
         return services;
     }
@@ -127,4 +130,16 @@ public static class DependencyInjection
                     Window = TimeSpan.FromMinutes(1),
                 }));
         });
+
+    /// <summary>
+    /// Registers gRPC with the caller check.
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddServiceGrpc(
+        this IServiceCollection services,
+        IConfiguration configuration)
+        => services.AddGrpcServer(options => options.Interceptors.Add<ServiceKeyInterceptor>(
+            configuration["ServiceAccess:ApiKey"] ?? string.Empty));
 }
