@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 using MongoDB.Driver;
 
+using NovaCore.BuildingBlock.Messaging.Abstractions;
 using NovaCore.BuildingBlock.Messaging.Kafka;
 using NovaCore.BuildingBlock.Messaging.Kafka.Configuration;
 using NovaCore.BuildingBlock.Messaging.Mongo;
@@ -37,6 +38,9 @@ internal static class MessagingExtensions
 
         outbox.TopicPrefix = serviceName;
 
+        services.AddOptions<PermissionCatalogConsumerSettings>()
+            .Bind(configuration.GetSection(PermissionCatalogConsumerSettings.Section));
+        services.AddSingleton<IIntegrationEventConsumer, PermissionCatalogChangedConsumer>();
         services.AddKafkaMessaging(serviceName, kafka);
         services.AddMongoOutbox(new MongoOutboxOptions
         {
