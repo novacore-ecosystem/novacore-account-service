@@ -12,7 +12,8 @@ public sealed record ClientSettings(
     string Version,
     RegistrationSettings? Registration,
     Guid? AppId = null,
-    Guid? ClientId = null)
+    Guid? ClientId = null,
+    Guid? TenantId = null)
 {
     /// <summary>Settings of a caller that presents no client: no rule applies.</summary>
     public static ClientSettings Default { get; } = new(string.Empty, null);

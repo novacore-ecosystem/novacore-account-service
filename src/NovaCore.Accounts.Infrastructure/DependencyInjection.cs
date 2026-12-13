@@ -82,9 +82,15 @@ public static class DependencyInjection
     {
         var settings = configuration.GetSection(NotificationSettings.Section).Get<NotificationSettings>() ?? new();
         if (settings.Enabled)
-            services.AddScoped<IEmailVerificationService, NotificationEmailVerificationService>();
+        {
+            services
+                .AddHttpContextAccessor()
+                .AddScoped<IEmailVerificationService, NotificationEmailVerificationService>();
+        }
         else
+        {
             services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
+        }
 
         return services;
     }
