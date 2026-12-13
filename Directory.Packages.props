@@ -30,14 +30,14 @@
     <PackageVersion Include="NovaCore.BuildingBlock.Grpc" Version="0.3.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Infrastructure" Version="0.4.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Kafka" Version="0.5.0" />
-    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Inbox" Version="0.1.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Inbox" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Migration" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Observability.Logging" Version="0.1.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Observability.Tracing" Version="0.1.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Observability.Logging.Seq" Version="0.1.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Persistence.Ef.PostgreSql" Version="0.1.0" />
-    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Outbox" Version="0.1.0" />
-    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Mongo" Version="0.1.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Outbox" Version="0.2.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Mongo" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Web.Swagger" Version="0.1.0" />
     <PackageVersion Include="Carter" Version="9.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
