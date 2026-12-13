@@ -1,6 +1,7 @@
 using NovaCore.Accounts.API.GrpcServices;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.ExceptionHandling;
+using NovaCore.BuildingBlock.Web.Middleware;
 using NovaCore.BuildingBlock.Web.Swagger;
 
 namespace NovaCore.Accounts.API;
@@ -21,6 +22,7 @@ public static class ApplicationPipeline
 
         app.UseRateLimiter();
         app.UseAuthentication();
+        app.UseMiddleware<RequestContextMiddleware>();
         app.UseAuthorization();
         app.MapEndpoints();
 
