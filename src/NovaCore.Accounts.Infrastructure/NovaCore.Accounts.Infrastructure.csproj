@@ -10,6 +10,7 @@
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Inbox" />
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Kafka" />
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Outbox" />
+    <PackageReference Include="NovaCore.BuildingBlock.Persistence.Ef.AuditOutbox" />
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Mongo" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />

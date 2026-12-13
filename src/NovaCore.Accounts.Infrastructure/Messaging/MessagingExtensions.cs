@@ -12,6 +12,7 @@ using NovaCore.BuildingBlock.Messaging.Mongo;
 using NovaCore.BuildingBlock.Messaging.Mongo.Configuration;
 using NovaCore.BuildingBlock.Messaging.Outbox;
 using NovaCore.BuildingBlock.Messaging.Outbox.Configuration;
+using NovaCore.BuildingBlock.Persistence.Ef.AuditOutbox;
 
 namespace NovaCore.Accounts.Infrastructure.Messaging;
 
@@ -46,6 +47,7 @@ internal static class MessagingExtensions
         services.AddKafkaMessaging(serviceName, kafka);
         services.AddMongoOutbox(new MongoOutboxOptions { Database = database });
         services.AddOutbox(outbox);
+        services.AddAuditOutbox();
         services.AddMongoInbox(new MongoInboxOptions { Database = database });
         services.AddInbox(ToInboxOptions(configuration));
 
