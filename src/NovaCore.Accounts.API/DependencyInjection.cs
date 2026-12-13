@@ -55,7 +55,7 @@ public static class DependencyInjection
             .AddJwtAuthentication()
             .AddBuildingBlockAuthorization()
             .AddSwaggerDocumentation(SwaggerOptions)
-            .AddHttpAuditMetadataProvider("Accounts")
+            .AddHttpAuditMetadataProvider("account-service")
             .AddCors(configuration)
             .AddCarter(new DependencyContextAssemblyCatalog(typeof(DependencyInjection).Assembly))
             .AddHealthCheckServices()
