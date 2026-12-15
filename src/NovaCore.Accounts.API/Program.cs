@@ -32,6 +32,19 @@ builder.Configuration
     .AddEnvironmentVariables()
     .AddCommandLine(args);
 
+// Local runs may keep the Vault address, token and paths in the personal secret file
+(string Variable, string Setting)[] vaultSettings =
+[
+    ("VAULT_ADDR", "Vault:Address"),
+    ("VAULT_TOKEN", "Vault:Token"),
+    ("VAULT_PATHS", "Vault:Paths")
+];
+foreach (var (variable, setting) in vaultSettings)
+{
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable)))
+        Environment.SetEnvironmentVariable(variable, builder.Configuration[setting]);
+}
+
 await builder.Configuration.AddVaultSecretsAsync();
 
 builder.Host.UseSerilog((context, config) => config
