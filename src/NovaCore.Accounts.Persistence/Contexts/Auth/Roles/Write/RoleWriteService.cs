@@ -76,7 +76,8 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         if (role.IsStatic)
             throw new ConflictException("Static roles cannot be deleted.");
 
-        if (await IsAssignedAsync(id, ct))
+        var isAssigned = await IsAssignedAsync(id, ct);
+        if (isAssigned)
             throw new ConflictException("Role is still assigned to accounts.");
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);

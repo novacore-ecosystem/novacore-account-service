@@ -39,7 +39,9 @@ public sealed class PrivilegeGuard(
         if (actorId == targetId)
             throw new ForbiddenException("You cannot apply this change to your own account.");
 
-        if (await protectedSubjects.IsRootAsync(targetId, ct))
+        var isRoot = await protectedSubjects.IsRootAsync(targetId, ct);
+
+        if (isRoot)
             throw new ForbiddenException("Root accounts cannot be changed.");
     }
 
@@ -47,7 +49,8 @@ public sealed class PrivilegeGuard(
         Guid roleId,
         CancellationToken ct = default)
     {
-        if (await protectedSubjects.IsStaticRoleAsync(roleId, ct))
+        var isStaticRole = await protectedSubjects.IsStaticRoleAsync(roleId, ct);
+        if (isStaticRole)
             EnsureRoot("delete a static role");
     }
 
