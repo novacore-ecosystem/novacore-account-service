@@ -11,3 +11,4 @@ tests/
 **/.env
 **/.env.*
 **/[Aa]pp[Ss]ettings*.[Ss][Ee][Cc][Rr][Ee][Tt]*.json
+**/*.secret.seed.json
