@@ -3,8 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 using NovaCore.BuildingBlock.Infrastructure.Security;
-using NovaCore.BuildingBlock.Vault;
-using NovaCore.BuildingBlock.Vault.Configuration;
 using NovaCore.Accounts.Persistence;
 
 namespace NovaCore.Accounts.DbMigrator.Hosting;
@@ -15,11 +13,11 @@ namespace NovaCore.Accounts.DbMigrator.Hosting;
 public static class ConfigurationEngine
 {
     /// <summary>
-    /// Loads settings files, environment variables and Vault.
+    /// Loads settings files and environment variables; the migrator never reads Vault.
     /// </summary>
     /// <param name="environmentName">Environment name</param>
     /// <returns>The configuration</returns>
-    public static async Task<IConfiguration> BuildConfigurationAsync(string environmentName)
+    public static IConfiguration BuildConfiguration(string environmentName)
     {
         var builder = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
@@ -41,9 +39,6 @@ public static class ConfigurationEngine
                 $"appsettings.{environmentName}.secret.json",
                 optional: true,
                 reloadOnChange: false);
-        var vault = builder.Build().GetSection("Vault").Get<VaultOptions>() ?? new();
-        await builder.AddVaultSecretsAsync(vault);
-
         return builder.Build();
     }
 
