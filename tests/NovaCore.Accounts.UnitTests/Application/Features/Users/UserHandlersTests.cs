@@ -50,7 +50,8 @@ public sealed class UserHandlersTests
         null,
         null,
         null,
-        false);
+        false,
+        null);
 
     [Fact]
     public async Task GetUserById_Missing_ThrowsNotFound()
@@ -90,8 +91,9 @@ public sealed class UserHandlersTests
 
         result.Email.ShouldBe("jane@mail.com");
         result.Permissions.ShouldBe(["user:view"]);
-        result.Roles.ShouldBe(roles);
-        result.User.Username.ShouldBe("jane");
+        result.Roles.ShouldBe(["user"]);
+        result.Username.ShouldBe("jane");
+        result.DisplayName.ShouldBe("Jane Doe");
     }
 
     [Fact]
