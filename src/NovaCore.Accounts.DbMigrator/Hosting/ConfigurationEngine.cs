@@ -31,7 +31,8 @@ public static class ConfigurationEngine
                 $"appsettings.{environmentName}.json",
                 optional: true,
                 reloadOnChange: false)
-            // Personal settings win over the shared files
+            .AddEnvironmentVariables()
+            // Personal secret files come after environment variables, so they always win
             .AddJsonFile(
                 "appsettings.secret.json",
                 optional: true,
@@ -39,8 +40,7 @@ public static class ConfigurationEngine
             .AddJsonFile(
                 $"appsettings.{environmentName}.secret.json",
                 optional: true,
-                reloadOnChange: false)
-            .AddEnvironmentVariables();
+                reloadOnChange: false);
         var vault = builder.Build().GetSection("Vault").Get<VaultOptions>() ?? new();
         await builder.AddVaultSecretsAsync(vault);
 
