@@ -16,7 +16,7 @@ overlays/<env>/   vault (where secrets are), api, migrator
 
 ## Vault secrets
 
-Path `secret/novacore/<env>/account-service` (KV v2). Keys use `__` for nesting. A Vault value overrides an environment variable of the same name.
+Paths `nova-core/<env>/backend/common` then `nova-core/<env>/backend/account-service` (KV v2 mount `nova-core`, set as `Vault__Paths__0` and `Vault__Paths__1`); the later path wins. Keys use `__` for nesting. A Vault value overrides an environment variable of the same name.
 
 The reference is `appsettings.json` of the API and the migrator: every `{{name}}` value must be supplied, otherwise startup stops and lists the missing keys.
 

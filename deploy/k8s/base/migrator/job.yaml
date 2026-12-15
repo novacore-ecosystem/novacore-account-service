@@ -29,7 +29,7 @@ spec:
             - configMapRef:
                 name: account-service-vault
           env:
-            - name: VAULT_TOKEN
+            - name: Vault__Token
               valueFrom:
                 secretKeyRef:
                   name: account-service-vault-token
