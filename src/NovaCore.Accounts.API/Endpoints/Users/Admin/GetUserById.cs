@@ -2,13 +2,13 @@ using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetUserById;
 
-namespace NovaCore.Accounts.API.Endpoints.Users;
+namespace NovaCore.Accounts.API.Endpoints.Users.Admin;
 
 public sealed class GetUserByIdEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/users/{id:guid}", async (
+        app.MapGet("/admin/users/{id:guid}", async (
             [FromRoute] Guid id,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -17,7 +17,7 @@ public sealed class GetUserByIdEndpoint : ICarterModule
             var result = await sender.Send(query, ct);
             return ApiResponse<UserDetailDto>.Ok(result);
         })
-        .WithTags("Users")
+        .WithTags("Users (Admin)")
         .RequirePermissions(AccountsPermissions.User.View)
         .WithSummary("Accounts_GetUserById")
         .WithDisplayName("Get User API")

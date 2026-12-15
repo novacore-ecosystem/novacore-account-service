@@ -1,13 +1,13 @@
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetCurrentUser;
 
-namespace NovaCore.Accounts.API.Endpoints.Users;
+namespace NovaCore.Accounts.API.Endpoints.Me;
 
-public sealed class GetCurrentUserEndpoint : ICarterModule
+public sealed class GetMeEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/users/me", async (
+        app.MapGet("/me", async (
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
@@ -15,10 +15,10 @@ public sealed class GetCurrentUserEndpoint : ICarterModule
             var result = await sender.Send(query, ct);
             return ApiResponse<CurrentUserDto>.Ok(result);
         })
-        .WithTags("Users")
+        .WithTags("Me")
         .RequireAuthorization()
-        .WithSummary("Accounts_GetCurrentUser")
-        .WithDisplayName("Get Current User API")
+        .WithSummary("Accounts_GetMe")
+        .WithDisplayName("Get Me API")
         .Produces<ApiResponse<CurrentUserDto>>();
     }
 }

@@ -1,14 +1,14 @@
 using NovaCore.Accounts.Application.Features.Users.Commands.ChangeUsername;
 
-namespace NovaCore.Accounts.API.Endpoints.Users;
+namespace NovaCore.Accounts.API.Endpoints.Me;
 
 public sealed record ChangeUsernameRequest(string Username);
 
-public sealed class ChangeUsernameEndpoint : ICarterModule
+public sealed class ChangeMyUsernameEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/users/me/username", async (
+        app.MapPut("/me/username", async (
             [FromBody] ChangeUsernameRequest request,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -17,7 +17,7 @@ public sealed class ChangeUsernameEndpoint : ICarterModule
             await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
-        .WithTags("Users")
+        .WithTags("Me")
         .RequireAuthorization()
         .WithSummary("Accounts_ChangeUsername")
         .WithDisplayName("Change Username API")

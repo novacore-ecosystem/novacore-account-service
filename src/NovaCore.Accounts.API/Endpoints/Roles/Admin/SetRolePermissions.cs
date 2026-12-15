@@ -1,7 +1,7 @@
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRolePermissions;
 
-namespace NovaCore.Accounts.API.Endpoints.Roles;
+namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;
 
 public sealed record SetRolePermissionsRequest(string[] Permissions);
 
@@ -9,7 +9,7 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/roles/{id:guid}/permissions", async (
+        app.MapPut("/admin/roles/{id:guid}/permissions", async (
             [FromRoute] Guid id,
             [FromBody] SetRolePermissionsRequest request,
             [FromServices] ISender sender,
@@ -19,7 +19,7 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
             await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
-        .WithTags("Roles")
+        .WithTags("Roles (Admin)")
         .RequirePermissions(AccountsPermissions.Role.Manage)
         .WithSummary("Accounts_SetRolePermissions")
         .WithDisplayName("Set Role Permissions API")

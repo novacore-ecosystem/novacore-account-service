@@ -1,16 +1,16 @@
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateBasicInfo;
 
-namespace NovaCore.Accounts.API.Endpoints.Users;
+namespace NovaCore.Accounts.API.Endpoints.Me;
 
 public sealed record UpdateBasicInfoRequest(
     string? DisplayName,
     string? PhoneNumber);
 
-public sealed class UpdateBasicInfoEndpoint : ICarterModule
+public sealed class UpdateMyBasicInfoEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/users/me/basic-info", async (
+        app.MapPut("/me/basic-info", async (
             [FromBody] UpdateBasicInfoRequest request,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -21,7 +21,7 @@ public sealed class UpdateBasicInfoEndpoint : ICarterModule
             await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
-        .WithTags("Users")
+        .WithTags("Me")
         .RequireAuthorization()
         .WithSummary("Accounts_UpdateBasicInfo")
         .WithDisplayName("Update Basic Info API")

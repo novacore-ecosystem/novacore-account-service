@@ -1,7 +1,7 @@
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.CreateRole;
 
-namespace NovaCore.Accounts.API.Endpoints.Roles;
+namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;
 
 public sealed record CreateRoleRequest(
     string Code,
@@ -14,7 +14,7 @@ public sealed class CreateRoleEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/roles", async (
+        app.MapPost("/admin/roles", async (
             [FromBody] CreateRoleRequest request,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -28,7 +28,7 @@ public sealed class CreateRoleEndpoint : ICarterModule
             var id = await sender.Send(command, ct);
             return ApiResponse<Guid>.Ok(id);
         })
-        .WithTags("Roles")
+        .WithTags("Roles (Admin)")
         .RequirePermissions(AccountsPermissions.Role.Manage)
         .WithSummary("Accounts_CreateRole")
         .WithDisplayName("Create Role API")

@@ -1,13 +1,13 @@
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Commands.ApproveAccount;
 
-namespace NovaCore.Accounts.API.Endpoints.Accounts;
+namespace NovaCore.Accounts.API.Endpoints.Accounts.Admin;
 
 public sealed class ApproveAccountEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/accounts/{id:guid}/approve", async (
+        app.MapPut("/admin/accounts/{id:guid}/approve", async (
             [FromRoute] Guid id,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -16,7 +16,7 @@ public sealed class ApproveAccountEndpoint : ICarterModule
             await sender.Send(command, ct);
             return ApiResponse<Guid>.Ok(id);
         })
-        .WithTags("Accounts")
+        .WithTags("Accounts (Admin)")
         .RequirePermissions(AccountsPermissions.Account.Manage)
         .WithSummary("Accounts_ApproveAccount")
         .WithDisplayName("Approve Account API")

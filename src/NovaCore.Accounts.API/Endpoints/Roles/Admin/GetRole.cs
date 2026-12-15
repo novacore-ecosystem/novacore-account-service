@@ -2,13 +2,13 @@ using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Queries.GetRole;
 
-namespace NovaCore.Accounts.API.Endpoints.Roles;
+namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;
 
 public sealed class GetRoleEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/roles/{id:guid}", async (
+        app.MapGet("/admin/roles/{id:guid}", async (
             [FromRoute] Guid id,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -17,7 +17,7 @@ public sealed class GetRoleEndpoint : ICarterModule
             var result = await sender.Send(query, ct);
             return ApiResponse<RoleDetailDto>.Ok(result);
         })
-        .WithTags("Roles")
+        .WithTags("Roles (Admin)")
         .RequirePermissions(AccountsPermissions.Role.View)
         .WithSummary("Accounts_GetRole")
         .WithDisplayName("Get Role API")

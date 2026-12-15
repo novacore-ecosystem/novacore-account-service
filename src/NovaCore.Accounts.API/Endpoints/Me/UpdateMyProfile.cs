@@ -1,7 +1,7 @@
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
 using NovaCore.Accounts.Domain.Users.Enums;
 
-namespace NovaCore.Accounts.API.Endpoints.Users;
+namespace NovaCore.Accounts.API.Endpoints.Me;
 
 public sealed record UpdateProfileRequest(
     string FirstName,
@@ -17,11 +17,11 @@ public sealed record UpdateProfileRequest(
     string? TimeZone,
     string? CountryCode);
 
-public sealed class UpdateProfileEndpoint : ICarterModule
+public sealed class UpdateMyProfileEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/users/me/profile", async (
+        app.MapPut("/me/profile", async (
             [FromBody] UpdateProfileRequest request,
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
@@ -42,7 +42,7 @@ public sealed class UpdateProfileEndpoint : ICarterModule
             await sender.Send(command, ct);
             return ApiResponse<object>.Ok();
         })
-        .WithTags("Users")
+        .WithTags("Me")
         .RequireAuthorization()
         .WithSummary("Accounts_UpdateProfile")
         .WithDisplayName("Update Profile API")
