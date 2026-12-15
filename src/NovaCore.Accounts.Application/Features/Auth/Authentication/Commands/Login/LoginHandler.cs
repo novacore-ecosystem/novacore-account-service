@@ -16,6 +16,7 @@ public sealed class LoginHandler(
     IClientSettingsReader clientSettingsReader,
     ISessionWriteService sessionWriteService,
     IPasswordService passwordService,
+    IAuthAttemptGuard attemptGuard,
     IAccessTokenIssuer accessTokenIssuer,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<LoginCommand, AuthTokensResult>
@@ -28,9 +29,17 @@ public sealed class LoginHandler(
     {
         var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
 
+        var username = Account.NormalizeUsername(request.Identifier);
+        await attemptGuard.EnsureLoginAllowedAsync(username, ct);
+
         // One message for every failure so callers cannot probe which accounts exist
-        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct)
-            ?? throw new UnauthorizedException("Invalid username or password.");
+        var account = await accountReadService.FindByLoginAsync(username, ct);
+        if (account is null)
+        {
+            await attemptGuard.RegisterLoginFailureAsync(username, ct);
+
+            throw new UnauthorizedException("Invalid username or password.");
+        }
 
         var link = settings.AppId is null
             ? null
@@ -38,20 +47,24 @@ public sealed class LoginHandler(
                 account.Id,
                 settings.AppId.Value,
                 ct);
-        if (!passwordService.Verify(link?.PasswordHash ?? account.PasswordHash, request.Password))
+        var passwordHash = link?.PasswordHash ?? account.PasswordHash;
+        var isPasswordValid = passwordService.Verify(passwordHash, request.Password);
+        if (!isPasswordValid)
         {
+            await attemptGuard.RegisterLoginFailureAsync(username, ct);
             await sessionWriteService.RecordFailedLoginAsync(
                 account.Id,
                 request.IpAddress,
                 request.UserAgent,
                 LoginResult.InvalidCredentials,
-                _settings.MaxFailedLoginAttempts,
                 settings.AppId,
                 settings.ClientId,
                 ct);
 
             throw new UnauthorizedException("Invalid username or password.");
         }
+
+        await attemptGuard.ResetLoginAsync(username, ct);
 
         if (!account.EmailConfirmed)
             throw new ForbiddenException("Email is not verified. Enter the code sent to your email before signing in.");

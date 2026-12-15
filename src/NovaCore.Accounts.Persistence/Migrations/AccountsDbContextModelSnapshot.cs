@@ -57,18 +57,6 @@ namespace NovaCore.Accounts.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("email_verification_expires_at");
 
-                    b.Property<int>("EmailVerificationFailedCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("email_verification_failed_count");
-
-                    b.Property<DateTime?>("EmailVerificationSentAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("email_verification_sent_at");
-
-                    b.Property<int>("FailedLoginCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("failed_login_count");
-
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_login_at");
@@ -183,14 +171,6 @@ namespace NovaCore.Accounts.Persistence.Migrations
                     b.Property<DateTime?>("VerificationExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("verification_expires_at");
-
-                    b.Property<int>("VerificationFailedCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("verification_failed_count");
-
-                    b.Property<DateTime?>("VerificationSentAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("verification_sent_at");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()

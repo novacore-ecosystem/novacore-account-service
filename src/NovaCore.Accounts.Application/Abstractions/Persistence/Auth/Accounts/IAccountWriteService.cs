@@ -45,12 +45,10 @@ public interface IAccountWriteService
     /// <param name="id">Account id</param>
     /// <param name="codeHash">Hash of the code</param>
     /// <param name="expiresAt">End of validity of the code</param>
-    /// <param name="now">Current moment</param>
     Task IssueEmailVerificationAsync(
         Guid id,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default);
 
     /// <summary>
@@ -60,13 +58,11 @@ public interface IAccountWriteService
     /// <param name="newEmail">New address</param>
     /// <param name="codeHash">Hash of the code</param>
     /// <param name="expiresAt">End of validity of the code</param>
-    /// <param name="now">Current moment</param>
     Task RequestEmailChangeAsync(
         Guid id,
         Email newEmail,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default);
 
     /// <summary>
@@ -74,13 +70,11 @@ public interface IAccountWriteService
     /// </summary>
     /// <param name="id">Account id</param>
     /// <param name="codeHash">Hash of the code entered</param>
-    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
     /// <param name="now">Current moment</param>
     /// <returns>True when the address changed</returns>
     Task<bool> ConfirmEmailChangeAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default);
 
@@ -89,13 +83,11 @@ public interface IAccountWriteService
     /// </summary>
     /// <param name="id">Account id</param>
     /// <param name="codeHash">Hash of the code entered</param>
-    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
     /// <param name="now">Current moment</param>
     /// <returns>True when the email became confirmed</returns>
     Task<bool> ConfirmEmailAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default);
 }

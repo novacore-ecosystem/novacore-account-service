@@ -5,13 +5,12 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 public interface ISessionWriteService
 {
     /// <summary>
-    /// Records a refused sign in and locks the account at the limit.
+    /// Records a refused sign in.
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="ipAddress">Address of the caller</param>
     /// <param name="userAgent">Client description</param>
     /// <param name="result">Why it was refused</param>
-    /// <param name="maxAttempts">Failures allowed before the lock</param>
     /// <param name="appId">App the attempt was made for</param>
     /// <param name="clientId">Client the attempt came from</param>
     Task RecordFailedLoginAsync(
@@ -19,7 +18,6 @@ public interface ISessionWriteService
         string ipAddress,
         string? userAgent,
         LoginResult result,
-        int maxAttempts,
         Guid? appId = null,
         Guid? clientId = null,
         CancellationToken ct = default);

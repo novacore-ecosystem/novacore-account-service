@@ -58,13 +58,14 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddOptions<AuthSettings>()
             .Bind(configuration.GetSection(AuthSettings.Section))
-            .Validate(HasValidLimits, "Auth needs a positive RefreshTokenLifetime and MaxFailedLoginAttempts.")
+            .Validate(HasValidLimits, "Auth needs positive lifetimes, intervals and failure limits.")
             .ValidateOnStart();
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
         services.AddScoped<IClientSettingsReader, ClientSettingsReader>();
         services.AddPasswordService();
+        services.AddSingleton<IAuthAttemptGuard, AuthAttemptGuard>();
 
         return services;
     }
@@ -90,6 +91,8 @@ public static class DependencyInjection
         {
             services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
         }
+
+        services.AddSingleton<IPasswordResetCodes, PasswordResetCodes>();
 
         return services;
     }
@@ -127,5 +130,11 @@ public static class DependencyInjection
     /// <param name="settings">Auth settings</param>
     /// <returns>True when positive</returns>
     private static bool HasValidLimits(AuthSettings settings)
-        => settings.RefreshTokenLifetime > TimeSpan.Zero && settings.MaxFailedLoginAttempts > 0;
+        => settings.RefreshTokenLifetime > TimeSpan.Zero
+            && settings.LoginMaxFailures > 0
+            && settings.LoginLockDuration > TimeSpan.Zero
+            && settings.CodeMaxFailures > 0
+            && settings.CodeLockDuration > TimeSpan.Zero
+            && settings.CodeResendInterval > TimeSpan.Zero
+            && settings.EmailVerificationLifetime > TimeSpan.Zero;
 }

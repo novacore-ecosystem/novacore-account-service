@@ -49,22 +49,19 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         Guid id,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default)
     {
         await repository.UpdateAsync(
             id,
             account => account.IssueEmailVerification(
                 codeHash,
-                expiresAt,
-                now),
+                expiresAt),
             ct);
     }
 
     public async Task<bool> ConfirmEmailAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default)
     {
@@ -74,7 +71,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             id,
             account => confirmed = account.TryConfirmEmail(
                 codeHash,
-                maxFailures,
                 now),
             ct);
 
@@ -86,7 +82,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         Email newEmail,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default)
     {
         await repository.UpdateAsync(
@@ -94,15 +89,13 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             account => account.RequestEmailChange(
                 newEmail,
                 codeHash,
-                expiresAt,
-                now),
+                expiresAt),
             ct);
     }
 
     public async Task<bool> ConfirmEmailChangeAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default)
     {
@@ -112,7 +105,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             id,
             account => changed = account.TryConfirmEmailChange(
                 codeHash,
-                maxFailures,
                 now),
             ct);
 

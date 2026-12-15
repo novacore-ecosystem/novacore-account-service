@@ -11,6 +11,7 @@ public sealed class ResendEmailVerificationHandler(
     IAccountReadService accountReadService,
     IAccountWriteService accountWriteService,
     IEmailVerificationService emailVerificationService,
+    IAuthAttemptGuard attemptGuard,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider) : ICommandHandler<ResendEmailVerificationCommand>
 {
@@ -20,12 +21,18 @@ public sealed class ResendEmailVerificationHandler(
         ResendEmailVerificationCommand request,
         CancellationToken ct = default)
     {
-        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct);
+        var username = Account.NormalizeUsername(request.Identifier);
+
+        // Waits for known and unknown names alike so callers cannot probe accounts
+        await attemptGuard.StartResendAsync(
+            AuthCodePurpose.EmailConfirmation,
+            username,
+            ct);
+
+        var account = await accountReadService.FindByLoginAsync(username, ct);
+        if (account is null || account.EmailConfirmed) return;
+
         var now = timeProvider.GetUtcNow().UtcDateTime;
-
-        // Same outcome for unknown and verified accounts so callers cannot probe them
-        if (account is null || !account.CanSendEmailVerification(_settings.EmailVerificationResendInterval, now)) return;
-
         var code = emailVerificationService.NewCode();
         var codeHash = emailVerificationService.HashCode(code);
         var expiresAt = now.Add(_settings.EmailVerificationLifetime);
@@ -34,7 +41,6 @@ public sealed class ResendEmailVerificationHandler(
             account.Id,
             codeHash,
             expiresAt,
-            now,
             ct);
         await emailVerificationService.SendAsync(
             account.Email.Value,

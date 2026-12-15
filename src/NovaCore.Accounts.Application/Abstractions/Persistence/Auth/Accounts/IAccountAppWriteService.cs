@@ -17,12 +17,10 @@ public interface IAccountAppWriteService
     /// </summary>
     /// <param name="id">Link id</param>
     /// <param name="codeHash">Hash of the code entered</param>
-    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
     /// <returns>True when the link became active</returns>
     Task<bool> ConfirmAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         CancellationToken ct = default);
 
     /// <summary>

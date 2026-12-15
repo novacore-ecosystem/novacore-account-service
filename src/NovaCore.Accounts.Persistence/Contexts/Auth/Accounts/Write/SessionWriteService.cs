@@ -12,13 +12,10 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         string ipAddress,
         string? userAgent,
         LoginResult result,
-        int maxAttempts,
         Guid? appId = null,
         Guid? clientId = null,
         CancellationToken ct = default)
     {
-        var account = await dbContext.Accounts.FirstOrDefaultAsync(x => x.Id == accountId, ct);
-        account?.RegisterFailedLogin(maxAttempts);
         dbContext.LoginHistories.Add(LoginHistory.Record(
             accountId,
             IpAddress.Create(ipAddress),

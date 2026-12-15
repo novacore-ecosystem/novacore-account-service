@@ -36,11 +36,6 @@ public sealed class AccountConfig : IEntityTypeConfiguration<Account>
 
         builder.Property(x => x.EmailVerificationExpiresAt);
 
-        builder.Property(x => x.EmailVerificationSentAt);
-
-        builder.Property(x => x.EmailVerificationFailedCount)
-            .IsRequired();
-
         builder.Property(x => x.PasswordHash)
             .HasMaxLength(500)
             .IsRequired();
@@ -49,9 +44,6 @@ public sealed class AccountConfig : IEntityTypeConfiguration<Account>
             .IsRequired();
 
         builder.Property(x => x.Level)
-            .IsRequired();
-
-        builder.Property(x => x.FailedLoginCount)
             .IsRequired();
 
         builder.HasMany(x => x.Roles)

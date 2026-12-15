@@ -80,8 +80,7 @@ public sealed class RegisterHandler(
 
         account.IssueEmailVerification(
             emailVerificationService.HashCode(code),
-            now.Add(_settings.EmailVerificationLifetime),
-            now);
+            now.Add(_settings.EmailVerificationLifetime));
 
         var user = User.Create(
             id,

@@ -23,10 +23,6 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     public string? VerificationCodeHash { get; private set; }
     /// <summary>End of validity of the code.</summary>
     public DateTime? VerificationExpiresAt { get; private set; }
-    /// <summary>When the code was last sent.</summary>
-    public DateTime? VerificationSentAt { get; private set; }
-    /// <summary>Wrong codes entered since the last send.</summary>
-    public int VerificationFailedCount { get; private set; }
     /// <summary>When the link became usable.</summary>
     public DateTime? ActivatedAt { get; private set; }
     /// <summary>Data bag for values that depend on the app.</summary>
@@ -107,13 +103,10 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     #region Verification
 
     /// <summary>
-    /// Whether a new code may be sent now.
+    /// Whether a new code may be sent.
     /// </summary>
-    /// <param name="minInterval">Least time between two sends</param>
-    /// <returns>True when allowed</returns>
-    public bool CanResend(TimeSpan minInterval)
-        => Status == AccountAppStatus.PendingVerification
-            && (VerificationSentAt is null || DateTime.UtcNow - VerificationSentAt >= minInterval);
+    /// <returns>True when the link waits for confirmation</returns>
+    public bool CanResend() => Status == AccountAppStatus.PendingVerification;
 
     /// <summary>
     /// Replaces the pending code and the password chosen for the app.
@@ -138,15 +131,12 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     /// Checks a code and activates the link when it matches.
     /// </summary>
     /// <param name="codeHash">Hash of the code entered</param>
-    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
     /// <returns>True when the link became active</returns>
-    public bool TryConfirm(
-        string codeHash,
-        int maxFailures)
+    public bool TryConfirm(string codeHash)
     {
         EnsurePending();
 
-        if (VerificationFailedCount >= maxFailures || IsCodeExpired())
+        if (IsCodeExpired())
             return false;
 
         var isCodeSame = string.Equals(
@@ -154,16 +144,12 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
             codeHash,
             StringComparison.Ordinal);
         if (!isCodeSame)
-        {
-            VerificationFailedCount++;
             return false;
-        }
 
         Status = AccountAppStatus.Active;
         ActivatedAt = DateTime.UtcNow;
         VerificationCodeHash = null;
         VerificationExpiresAt = null;
-        VerificationFailedCount = 0;
 
         return true;
     }
@@ -253,7 +239,7 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Stores a freshly sent code and clears the failure count.
+    /// Stores a freshly sent code.
     /// </summary>
     /// <param name="codeHash">Hash of the code</param>
     /// <param name="codeExpiresAt">End of validity of the code</param>
@@ -265,8 +251,6 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
 
         VerificationCodeHash = codeHash;
         VerificationExpiresAt = codeExpiresAt;
-        VerificationSentAt = DateTime.UtcNow;
-        VerificationFailedCount = 0;
     }
 
     /// <summary>

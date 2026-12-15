@@ -14,6 +14,7 @@ public sealed class RequestEmailChangeHandler(
     IAccountReadService accountReadService,
     IAccountWriteService accountWriteService,
     IPasswordService passwordService,
+    IAuthAttemptGuard attemptGuard,
     IEmailVerificationService emailVerificationService,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider) : ICommandHandler<RequestEmailChangeCommand>
@@ -28,12 +29,28 @@ public sealed class RequestEmailChangeHandler(
             ?? throw new UnauthorizedException();
         var account = await accountReadService.FindByIdAsync(id, ct)
             ?? throw new NotFoundException(nameof(Account), id);
-        if (!passwordService.Verify(account.PasswordHash, request.Password))
+        var subject = id.ToString();
+        await attemptGuard.EnsureLoginAllowedAsync(subject, ct);
+
+        var isPasswordValid = passwordService.Verify(account.PasswordHash, request.Password);
+        if (!isPasswordValid)
+        {
+            await attemptGuard.RegisterLoginFailureAsync(subject, ct);
+
             throw new UnauthorizedException("Invalid password.");
+        }
+
+        await attemptGuard.ResetLoginAsync(subject, ct);
 
         var newEmail = Email.Create(request.NewEmail.Trim());
-        if (await accountReadService.FindIdByEmailAsync(newEmail.Value, ct) is not null)
+        var takenBy = await accountReadService.FindIdByEmailAsync(newEmail.Value, ct);
+        if (takenBy is not null)
             throw new ConflictException("Email is already registered.");
+
+        await attemptGuard.StartResendAsync(
+            AuthCodePurpose.EmailChange,
+            subject,
+            ct);
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var code = emailVerificationService.NewCode();
@@ -45,7 +62,6 @@ public sealed class RequestEmailChangeHandler(
             newEmail,
             codeHash,
             expiresAt,
-            now,
             ct);
         await emailVerificationService.SendAsync(
             newEmail.Value,
