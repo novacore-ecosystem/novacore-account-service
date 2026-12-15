@@ -68,6 +68,26 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Replaces the picture.
+    /// </summary>
+    /// <param name="id">User id</param>
+    /// <param name="mediaId">Media of the picture</param>
+    /// <param name="thumbnailMediaId">Media of the small version</param>
+    Task SetAvatarAsync(
+        Guid id,
+        Guid mediaId,
+        Guid? thumbnailMediaId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Removes the picture.
+    /// </summary>
+    /// <param name="id">User id</param>
+    Task RemoveAvatarAsync(
+        Guid id,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Marks the user as removed.
     /// </summary>
     /// <param name="id">User id</param>

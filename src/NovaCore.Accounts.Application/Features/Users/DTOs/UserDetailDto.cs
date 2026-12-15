@@ -21,4 +21,5 @@ public sealed record UserDetailDto(
     string? TimeZone,
     string? CountryCode,
     string? PhoneNumber,
-    bool IsProfileCompleted);
+    bool IsProfileCompleted,
+    Guid? AvatarMediaId);

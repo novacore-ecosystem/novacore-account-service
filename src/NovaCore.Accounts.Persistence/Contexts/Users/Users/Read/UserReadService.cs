@@ -15,6 +15,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         var user = await dbContext.Users
             .AsNoTracking()
             .Include(x => x.Profile)
+            .Include(x => x.Avatar)
             .Include(x => x.Contacts)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct);
 
@@ -28,6 +29,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         var users = await dbContext.Users
             .AsNoTracking()
             .Include(x => x.Profile)
+            .Include(x => x.Avatar)
             .Include(x => x.Contacts)
             .Where(x => ids.Contains(x.Id) && !x.IsDeleted)
             .ToListAsync(ct);
@@ -68,6 +70,76 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         return new UserSearchResult([.. items], total);
     }
 
+    public async Task<UserSuggestionDto[]> SuggestAsync(
+        string keyword,
+        string[] roleCodes,
+        int limit,
+        CancellationToken ct = default)
+    {
+        var pattern = $"{EscapeLike(keyword)}%";
+        var query = dbContext.Users
+            .AsNoTracking()
+            .Where(x => !x.IsDeleted && x.Status == UserStatus.Active)
+            .Where(x => EF.Functions.ILike(x.Username, pattern) || EF.Functions.ILike(x.DisplayName, pattern));
+
+        if (roleCodes.Length > 0)
+        {
+            var userIds = await FindUserIdsWithRolesAsync(roleCodes, ct);
+            query = query.Where(x => userIds.Contains(x.Id));
+        }
+
+        var users = await query
+            .OrderBy(x => x.DisplayName)
+            .Take(limit)
+            .Include(x => x.Avatar)
+            .ToListAsync(ct);
+        var items = users
+            .Select(x => new UserSuggestionDto(
+                x.Id,
+                x.Username,
+                x.DisplayName,
+                x.Avatar?.MediaId));
+
+        return [.. items];
+    }
+
+    /// <summary>
+    /// Finds ids of accounts holding at least one of the roles.
+    /// </summary>
+    /// <param name="roleCodes">Role codes</param>
+    /// <returns>The account ids</returns>
+    private async Task<Guid[]> FindUserIdsWithRolesAsync(
+        string[] roleCodes,
+        CancellationToken ct)
+    {
+        var wanted = roleCodes
+            .Select(x => x.Trim().ToLowerInvariant())
+            .ToArray();
+        var roles = await dbContext.Roles
+            .AsNoTracking()
+            .Select(x => new { x.Id, x.Code })
+            .ToListAsync(ct);
+        var roleIds = roles
+            .Where(x => wanted.Contains(x.Code.Value))
+            .Select(x => x.Id)
+            .ToArray();
+
+        return await dbContext.Set<AccountRole>()
+            .AsNoTracking()
+            .Where(x => roleIds.Contains(x.RoleId))
+            .Select(x => x.AccountId)
+            .Distinct()
+            .ToArrayAsync(ct);
+    }
+
+    /// <summary>
+    /// Escapes the characters that act as wildcards in a LIKE pattern.
+    /// </summary>
+    /// <param name="text">Text to match literally</param>
+    /// <returns>The escaped text</returns>
+    private static string EscapeLike(string text)
+        => text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
     /// <summary>
     /// Picks the main phone, or the first one.
     /// </summary>
@@ -106,6 +178,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
             profile?.TimeZone,
             profile?.CountryCode,
             PrimaryPhone(user),
-            user.IsProfileCompleted);
+            user.IsProfileCompleted,
+            user.Avatar?.MediaId);
     }
 }

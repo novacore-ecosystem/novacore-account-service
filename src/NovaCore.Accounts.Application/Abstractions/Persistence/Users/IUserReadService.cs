@@ -34,4 +34,17 @@ public interface IUserReadService
         int skip,
         int take,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Suggests users for an input box, by prefix of the sign-in or shown name.
+    /// </summary>
+    /// <param name="keyword">Start of the name</param>
+    /// <param name="roleCodes">Roles the user must hold one of; empty means any</param>
+    /// <param name="limit">Users to return</param>
+    /// <returns>Few light items, active users only</returns>
+    Task<UserSuggestionDto[]> SuggestAsync(
+        string keyword,
+        string[] roleCodes,
+        int limit,
+        CancellationToken ct = default);
 }
