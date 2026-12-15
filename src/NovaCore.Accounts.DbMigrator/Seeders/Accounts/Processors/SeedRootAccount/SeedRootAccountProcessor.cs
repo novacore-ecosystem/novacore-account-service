@@ -9,9 +9,11 @@ using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
+using NovaCore.BuildingBlock.Migration;
 using NovaCore.BuildingBlock.Migration.Processors;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
+using NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount.Models;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount;
 
@@ -21,18 +23,22 @@ namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccou
 public sealed class SeedRootAccountProcessor(
     AccountsDbContext dbContext,
     IPasswordService passwordService,
-    ILogger<SeedRootAccountProcessor> logger) : ProcessorBase<SeedRootAccountOptions>
+    ILogger<SeedRootAccountProcessor> logger) : ProcessorBase<ProcessorOptions>
 {
+    private const string _seedKey = "root-account";
+
     public override string Name => AccountSeederKeys.SeedRootAccount;
 
     protected override async Task ProcessAsync(CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(Options.Username)
-            || string.IsNullOrWhiteSpace(Options.Email)
-            || string.IsNullOrWhiteSpace(Options.Password))
-            throw new InvalidOperationException("The root account needs Username, Email and Password.");
+        var seed = await ReadSeedAsync(ct);
 
-        var username = Account.NormalizeUsername(Options.Username);
+        if (string.IsNullOrWhiteSpace(seed.Username)
+            || string.IsNullOrWhiteSpace(seed.Email)
+            || string.IsNullOrWhiteSpace(seed.Password))
+            throw new InvalidOperationException("The root account needs Username, Email and Password in root-account.secret.seed.json.");
+
+        var username = Account.NormalizeUsername(seed.Username);
         if (await dbContext.Accounts.AnyAsync(x => x.Username == username, ct))
         {
             logger.LogInformation("Root account already exists");
@@ -43,12 +49,12 @@ public sealed class SeedRootAccountProcessor(
         var rootPermission = await dbContext.PermissionDefinitions.FirstOrDefaultAsync(x => x.Key == rootKey, ct)
             ?? throw new InvalidOperationException("Root permission is missing; seed the permission catalog first.");
 
-        var id = Options.Id == Guid.Empty ? Guid.CreateVersion7() : Options.Id;
+        var id = Guid.TryParse(seed.Id, out var fixedId) && fixedId != Guid.Empty ? fixedId : Guid.CreateVersion7();
         var account = Account.Create(
             id,
             username,
-            Email.Create(Options.Email.Trim()),
-            passwordService.Hash(Options.Password));
+            Email.Create(seed.Email.Trim()),
+            passwordService.Hash(seed.Password));
         account.ConfirmEmail();
 
         dbContext.Accounts.Add(account);
@@ -64,5 +70,14 @@ public sealed class SeedRootAccountProcessor(
             UserStatus.Active));
 
         await dbContext.SaveChangesAsync(ct);
+    }
+
+    private static async Task<RootAccountSeed> ReadSeedAsync(CancellationToken ct)
+    {
+        var files = SeedFiles.Resolve(Path.Combine(SeedFiles.DirectoryOf(typeof(SeedRootAccountProcessor)), "Seeds"));
+        var file = files.FirstOrDefault(x => x.Key == _seedKey)
+            ?? throw new InvalidOperationException($"Seed file {_seedKey}{SeedFiles.Suffix} is missing next to the processor.");
+
+        return await SeedFiles.ReadAsync<RootAccountSeed>(file, ct);
     }
 }

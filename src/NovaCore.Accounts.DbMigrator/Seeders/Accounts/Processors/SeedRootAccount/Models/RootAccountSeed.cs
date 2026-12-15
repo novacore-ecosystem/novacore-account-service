@@ -1,11 +1,9 @@
-using NovaCore.BuildingBlock.Migration.Processors;
+namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount.Models;
 
-namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount;
-
-public sealed class SeedRootAccountOptions : ProcessorOptions
+public sealed class RootAccountSeed
 {
-    /// <summary>Fixed id of the root account.</summary>
-    public Guid Id { get; set; }
+    /// <summary>Fixed id of the root account; generated when empty.</summary>
+    public string? Id { get; set; }
     /// <summary>Sign-in name.</summary>
     public string Username { get; set; } = string.Empty;
     /// <summary>Contact address.</summary>
