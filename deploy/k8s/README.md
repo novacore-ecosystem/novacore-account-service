@@ -23,8 +23,8 @@ The reference is `appsettings.json` of the API and the migrator: every `{{name}}
 | Key | Value |
 |---|---|
 | `ConnectionStrings__DefaultConnection` | PostgreSQL of this service |
-| `Cache__ConnectionString` | Redis (refresh tokens, cache) |
-| `Mongo__ConnectionString` | Mongo shared by services, holds the outbox and inbox |
+| `Redis__ConnectionString` | Redis (refresh tokens, cache) |
+| `ConnectionStrings__MongoDB` | Mongo shared by services, holds the outbox and inbox |
 | `Kafka__BootstrapServers` | Brokers |
 | `Notifications__Enabled` | `true` publishes verification codes as events for delivery; `false` writes a fixed code to the log, never use it in production |
 | `Jwt__SecretKey`, `Jwt__Issuer`, `Jwt__Audience` | Access tokens (key of 32+ characters) |
