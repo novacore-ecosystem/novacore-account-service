@@ -35,11 +35,11 @@ internal static class MessagingExtensions
         var kafka = configuration.GetSection("Kafka").Get<KafkaOptions>() ?? new();
         var outbox = configuration.GetSection(_outboxSection).Get<OutboxOptions>() ?? new();
         var mongo = configuration.GetSection(MongoSettings.Section).Get<MongoSettings>() ?? new();
-        if (string.IsNullOrWhiteSpace(mongo.ConnectionString))
-            throw new InvalidOperationException($"{MongoSettings.Section}:ConnectionString is not configured.");
+        var mongoConnectionString = configuration.GetConnectionString("MongoDB")
+            ?? throw new InvalidOperationException("ConnectionStrings:MongoDB is not configured.");
 
         outbox.TopicPrefix = serviceName;
-        var database = new MongoClient(mongo.ConnectionString).GetDatabase(mongo.Database);
+        var database = new MongoClient(mongoConnectionString).GetDatabase(mongo.Database);
 
         services.AddOptions<PermissionCatalogConsumerSettings>()
             .Bind(configuration.GetSection(PermissionCatalogConsumerSettings.Section));
