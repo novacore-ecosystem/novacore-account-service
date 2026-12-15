@@ -1,13 +1,17 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using NovaCore.BuildingBlock.Migration;
+using NovaCore.BuildingBlock.Migration.Seeds;
+using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.Models;
+
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
 
 /// <summary>
 /// Reads the history files of a folder.
 /// </summary>
 /// <remarks>
-/// A file is named yyyyMMddHHmmss_name.json; any other name in the folder is an error.
+/// A seed file is named yyyyMMddHHmmss_name.seed.json; any other seed file name is an error.
 /// </remarks>
 public static partial class PermissionHistoryLoader
 {
@@ -18,12 +22,14 @@ public static partial class PermissionHistoryLoader
     /// </summary>
     /// <param name="directory">Folder with the files</param>
     /// <returns>Files in name order</returns>
+    public static string SeedsFolder => Path.GetFullPath(Path.Combine(SeedFiles.DirectoryOf(typeof(PermissionHistoryLoader)), "..", "Seeds"));
+
     public static PermissionHistoryFile[] Load(string directory)
     {
         if (!Directory.Exists(directory))
             throw new InvalidOperationException($"Permission history folder '{directory}' does not exist.");
 
-        var files = Directory.EnumerateFiles(directory, "*.json")
+        var files = SeedFiles.Resolve(directory)
             .Select(Read)
             .OrderBy(x => x.Name, StringComparer.Ordinal);
 
@@ -33,15 +39,15 @@ public static partial class PermissionHistoryLoader
     /// <summary>
     /// Reads one file.
     /// </summary>
-    /// <param name="path">Path of the file</param>
+    /// <param name="file">Seed file</param>
     /// <returns>The file</returns>
-    private static PermissionHistoryFile Read(string path)
+    private static PermissionHistoryFile Read(SeedFile file)
     {
-        var name = Path.GetFileName(path);
+        var name = file.Key;
         if (!NamePattern().IsMatch(name))
-            throw new InvalidOperationException($"Permission history file '{name}' must be named yyyyMMddHHmmss_name.json.");
+            throw new InvalidOperationException($"Permission history file '{name}' must be named yyyyMMddHHmmss_name.seed.json.");
 
-        var content = JsonSerializer.Deserialize<FileContent>(File.ReadAllText(path), _options)
+        var content = JsonSerializer.Deserialize<FileContent>(File.ReadAllText(file.Path), _options)
             ?? throw new InvalidOperationException($"Permission history file '{name}' is empty.");
 
         return new PermissionHistoryFile(
@@ -50,7 +56,7 @@ public static partial class PermissionHistoryLoader
             content.Removed ?? []);
     }
 
-    [GeneratedRegex(@"^\d{14}_[a-z0-9\-]+\.json$")]
+    [GeneratedRegex(@"^\d{14}_[a-z0-9\-]+$")]
     private static partial Regex NamePattern();
 
     private sealed record FileContent(

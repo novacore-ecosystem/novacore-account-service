@@ -1,5 +1,7 @@
+using NovaCore.BuildingBlock.Migration;
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
+using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.Models;
 
 namespace NovaCore.Accounts.UnitTests.DbMigrator;
 
@@ -60,7 +62,7 @@ public sealed class PermissionHistoryTests
     public void Loader_RejectsBadFileName()
     {
         var directory = Directory.CreateTempSubdirectory().FullName;
-        System.IO.File.WriteAllText(Path.Combine(directory, "oops.json"), "{}");
+        System.IO.File.WriteAllText(Path.Combine(directory, "oops.seed.json"), "{}");
 
         Should.Throw<InvalidOperationException>(() => PermissionHistoryLoader.Load(directory));
     }
@@ -68,7 +70,7 @@ public sealed class PermissionHistoryTests
     [Fact]
     public void ShippedHistory_MatchesDeclaredPermissions()
     {
-        var folder = Path.Combine(AppContext.BaseDirectory, "PermissionHistory");
+        var folder = PermissionHistoryLoader.SeedsFolder;
         var catalog = PermissionCatalogFolder.Fold(PermissionHistoryLoader.Load(folder));
         var declared = typeof(AccountsPermissions).GetNestedTypes()
             .SelectMany(x => x.GetFields())

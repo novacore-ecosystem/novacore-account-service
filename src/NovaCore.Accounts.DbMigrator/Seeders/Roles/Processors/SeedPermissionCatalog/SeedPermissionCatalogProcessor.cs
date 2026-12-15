@@ -9,6 +9,7 @@ using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;
 using NovaCore.Accounts.Persistence.Engine;
+using NovaCore.BuildingBlock.Migration;
 using NovaCore.BuildingBlock.Migration.Processors;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
@@ -25,7 +26,6 @@ public sealed class SeedPermissionCatalogProcessor(
     AccountsDbContext dbContext,
     ILogger<SeedPermissionCatalogProcessor> logger) : ProcessorBase<ProcessorOptions>
 {
-    private const string _historyFolder = "PermissionHistory";
     private const string _systemGroup = "system";
 
     public override string Name => RoleSeederKeys.SeedPermissionCatalog;
@@ -33,7 +33,7 @@ public sealed class SeedPermissionCatalogProcessor(
     protected override async Task ProcessAsync(CancellationToken ct)
     {
         var catalog = PermissionCatalogFolder.Fold(
-            PermissionHistoryLoader.Load(Path.Combine(AppContext.BaseDirectory, _historyFolder)));
+            PermissionHistoryLoader.Load(PermissionHistoryLoader.SeedsFolder));
         PermissionCatalogVerifier.Verify(catalog, GetDeclaredKeys());
 
         var present = catalog.Present.Values
