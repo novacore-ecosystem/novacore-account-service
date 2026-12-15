@@ -21,6 +21,7 @@ public sealed class EmailChangeHandlersTests
     private readonly IAccountWriteService _writes = Substitute.For<IAccountWriteService>();
     private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
     private readonly IEmailVerificationService _verification = Substitute.For<IEmailVerificationService>();
+    private readonly IAuthAttemptGuard _guard = Substitute.For<IAuthAttemptGuard>();
     private readonly Account _account = Account.Create(Guid.CreateVersion7(), "jane", Email.Create("jane@mail.com"), "hash");
 
     public EmailChangeHandlersTests()
@@ -37,6 +38,7 @@ public sealed class EmailChangeHandlersTests
         _reads,
         _writes,
         _passwords,
+        _guard,
         _verification,
         Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
         TimeProvider.System);
@@ -67,7 +69,6 @@ public sealed class EmailChangeHandlersTests
             Arg.Is<Email>(x => x!.Value == "new@mail.com"),
             "hash-123456",
             Arg.Any<DateTime>(),
-            Arg.Any<DateTime>(),
             Arg.Any<CancellationToken>());
         await _verification.Received(1).SendAsync("new@mail.com", "123456", Arg.Any<CancellationToken>());
     }
@@ -80,7 +81,7 @@ public sealed class EmailChangeHandlersTests
             _writes,
             _verification,
             Substitute.For<IAccountSnapshotCache>(),
-            Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
+            _guard,
             TimeProvider.System);
 
         await Should.ThrowAsync<ValidationException>(() => handler.Handle(new ConfirmEmailChangeCommand("000000")));

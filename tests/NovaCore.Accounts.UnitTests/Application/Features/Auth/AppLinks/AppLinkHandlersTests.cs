@@ -55,6 +55,7 @@ public sealed class AppLinkHandlersTests
             Substitute.For<ISessionWriteService>(),
             _settings,
             _passwords,
+            Substitute.For<IAuthAttemptGuard>(),
             _verification,
             Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
             TimeProvider.System,
@@ -101,7 +102,7 @@ public sealed class AppLinkHandlersTests
         var link = AccountApp.CreatePending(_account.Id, _appId, null, "app-hash", "hash-123456", DateTime.UtcNow.AddMinutes(5));
         _apps.FindAsync(_account.Id, _appId, Arg.Any<CancellationToken>()).Returns(link);
         _appWrites
-            .ConfirmAsync(link.Id, "hash-123456", Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .ConfirmAsync(link.Id, "hash-123456", Arg.Any<CancellationToken>())
             .Returns(true);
         var handler = new ConfirmAppLinkHandler(
             _accounts,
@@ -109,11 +110,11 @@ public sealed class AppLinkHandlersTests
             _appWrites,
             _settings,
             _verification,
-            Microsoft.Extensions.Options.Options.Create(new AuthSettings()));
+            Substitute.For<IAuthAttemptGuard>());
 
         await handler.Handle(new ConfirmAppLinkCommand("jane", "123456", "key"));
 
-        await _appWrites.Received(1).ConfirmAsync(link.Id, "hash-123456", Arg.Any<int>(), Arg.Any<CancellationToken>());
+        await _appWrites.Received(1).ConfirmAsync(link.Id, "hash-123456", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -125,7 +126,7 @@ public sealed class AppLinkHandlersTests
             _appWrites,
             _settings,
             _verification,
-            Microsoft.Extensions.Options.Options.Create(new AuthSettings()));
+            Substitute.For<IAuthAttemptGuard>());
 
         await Should.ThrowAsync<ValidationException>(() => handler.Handle(new ConfirmAppLinkCommand("jane", "123456", "key")));
     }

@@ -11,7 +11,7 @@ internal static class AuthTestSupport
     internal static readonly AuthSettings Settings = new()
     {
         RefreshTokenLifetime = TimeSpan.FromDays(1),
-        MaxFailedLoginAttempts = 3,
+        LoginMaxFailures = 3,
     };
 
     internal static IOptions<AuthSettings> Options() => Microsoft.Extensions.Options.Options.Create(Settings);

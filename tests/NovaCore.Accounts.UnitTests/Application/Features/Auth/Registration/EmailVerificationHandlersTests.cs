@@ -1,3 +1,5 @@
+using NSubstitute.ExceptionExtensions;
+
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Verification;
@@ -6,6 +8,7 @@ using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.ConfirmE
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.ResendEmailVerification;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
+using NovaCore.BuildingBlock.Application.Exceptions;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
@@ -17,6 +20,7 @@ public sealed class EmailVerificationHandlersTests
     private readonly IAccountReadService _reads = Substitute.For<IAccountReadService>();
     private readonly IAccountWriteService _writes = Substitute.For<IAccountWriteService>();
     private readonly IEmailVerificationService _verification = Substitute.For<IEmailVerificationService>();
+    private readonly IAuthAttemptGuard _guard = Substitute.For<IAuthAttemptGuard>();
     private readonly Account _account = Account.Create(
         Guid.CreateVersion7(),
         "jane",
@@ -35,13 +39,14 @@ public sealed class EmailVerificationHandlersTests
         _reads,
         _writes,
         _verification,
-        Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
+        _guard,
         TimeProvider.System);
 
     private ResendEmailVerificationHandler ResendHandler() => new(
         _reads,
         _writes,
         _verification,
+        _guard,
         Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
         TimeProvider.System);
 
@@ -49,7 +54,7 @@ public sealed class EmailVerificationHandlersTests
     public async Task Confirm_RightCode_AsksTheServiceToConfirm()
     {
         _writes
-            .ConfirmEmailAsync(_account.Id, "hash-123456", Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .ConfirmEmailAsync(_account.Id, "hash-123456", Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
             .Returns(true);
 
         await Should.NotThrowAsync(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456")));
@@ -59,6 +64,30 @@ public sealed class EmailVerificationHandlersTests
     public async Task Confirm_WrongCode_ThrowsValidation()
     {
         await Should.ThrowAsync<ValidationException>(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "000000")));
+
+        await _guard.Received(1).RegisterCodeFailureAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Confirm_CodeEntryPaused_ThrowsTooManyRequests()
+    {
+        _guard.EnsureCodeAllowedAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>())
+            .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromMinutes(1)));
+
+        await Should.ThrowAsync<TooManyRequestsException>(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456")));
+
+        await _writes.DidNotReceiveWithAnyArgs().ConfirmEmailAsync(default, default!, default, default);
+    }
+
+    [Fact]
+    public async Task Resend_TooSoon_ThrowsTooManyRequestsWithoutSending()
+    {
+        _guard.StartResendAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>())
+            .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromSeconds(30)));
+
+        await Should.ThrowAsync<TooManyRequestsException>(() => ResendHandler().Handle(new ResendEmailVerificationCommand("jane")));
+
+        await _verification.DidNotReceiveWithAnyArgs().SendAsync(default!, default!, default);
     }
 
     [Fact]
@@ -79,7 +108,6 @@ public sealed class EmailVerificationHandlersTests
         await _writes.Received(1).IssueEmailVerificationAsync(
             _account.Id,
             "hash-123456",
-            Arg.Any<DateTime>(),
             Arg.Any<DateTime>(),
             Arg.Any<CancellationToken>());
         await _verification.Received(1).SendAsync("jane@mail.com", "123456", Arg.Any<CancellationToken>());

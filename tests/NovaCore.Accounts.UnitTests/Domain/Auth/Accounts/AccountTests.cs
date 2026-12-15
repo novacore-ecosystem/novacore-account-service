@@ -17,18 +17,6 @@ public sealed class AccountTests
         => CreateAccount().Username.ShouldBe("root");
 
     [Fact]
-    public void RegisterFailedLogin_AtLimit_LocksAccount()
-    {
-        var account = CreateAccount();
-
-        account.RegisterFailedLogin(2);
-        account.CanSignIn().ShouldBeTrue();
-        account.RegisterFailedLogin(2);
-
-        account.Status.ShouldBe(AccountStatus.Locked);
-    }
-
-    [Fact]
     public void ChangePassword_KeepsOldHashInHistory()
     {
         var account = CreateAccount();

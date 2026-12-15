@@ -38,32 +38,21 @@ public sealed class AccountAppTests
     {
         var link = CreatePending();
 
-        link.TryConfirm("code", 5).ShouldBeTrue();
+        link.TryConfirm("code").ShouldBeTrue();
 
         link.CanSignIn().ShouldBeTrue();
         link.VerificationCodeHash.ShouldBeNull();
     }
 
     [Fact]
-    public void TryConfirm_WrongCode_CountsFailure()
+    public void TryConfirm_WrongCode_KeepsTheLinkPending()
     {
         var link = CreatePending();
 
-        link.TryConfirm("other", 5).ShouldBeFalse();
+        link.TryConfirm("other").ShouldBeFalse();
 
-        link.VerificationFailedCount.ShouldBe(1);
         link.CanSignIn().ShouldBeFalse();
-    }
-
-    [Fact]
-    public void TryConfirm_AfterMaxFailures_RejectsRightCode()
-    {
-        var link = CreatePending();
-
-        link.TryConfirm("x", 2);
-        link.TryConfirm("x", 2);
-
-        link.TryConfirm("code", 2).ShouldBeFalse();
+        link.TryConfirm("code").ShouldBeTrue();
     }
 
     [Fact]
@@ -71,24 +60,23 @@ public sealed class AccountAppTests
     {
         var link = CreatePending(DateTime.UtcNow.AddMinutes(-1));
 
-        link.TryConfirm("code", 5).ShouldBeFalse();
+        link.TryConfirm("code").ShouldBeFalse();
     }
 
     [Fact]
-    public void Resend_ResetsFailuresAndCode()
+    public void Resend_ReplacesTheCode()
     {
         var link = CreatePending();
-        link.TryConfirm("x", 5);
+        link.TryConfirm("x");
 
         link.Resend("new", DateTime.UtcNow.AddMinutes(10));
 
-        link.VerificationFailedCount.ShouldBe(0);
         link.VerificationCodeHash.ShouldBe("new");
     }
 
     [Fact]
-    public void CanResend_WithinInterval_IsFalse()
-        => CreatePending().CanResend(TimeSpan.FromMinutes(1)).ShouldBeFalse();
+    public void CanResend_PendingLink_IsTrue()
+        => CreatePending().CanResend().ShouldBeTrue();
 
     [Fact]
     public void Resend_OnActiveLink_Throws()

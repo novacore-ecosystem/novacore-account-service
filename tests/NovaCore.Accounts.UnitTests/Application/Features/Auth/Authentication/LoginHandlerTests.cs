@@ -1,4 +1,7 @@
+using NSubstitute.ExceptionExtensions;
+
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Login;
 using NovaCore.Accounts.Domain.Auth.Accounts;
@@ -16,6 +19,7 @@ public sealed class LoginHandlerTests
     private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
     private readonly IAccountAppReadService _apps = Substitute.For<IAccountAppReadService>();
     private readonly IClientSettingsReader _settings = Substitute.For<IClientSettingsReader>();
+    private readonly IAuthAttemptGuard _guard = Substitute.For<IAuthAttemptGuard>();
     private readonly LoginHandler _handler;
 
     public LoginHandlerTests()
@@ -27,6 +31,7 @@ public sealed class LoginHandlerTests
         _settings,
         _sessions,
         _passwords,
+        _guard,
         AuthTestSupport.CreateIssuer(),
         AuthTestSupport.CreateFactory(),
         AuthTestSupport.Options());
@@ -56,11 +61,32 @@ public sealed class LoginHandlerTests
             "127.0.0.1",
             "agent",
             LoginResult.InvalidCredentials,
-            AuthTestSupport.Settings.MaxFailedLoginAttempts,
             null,
             null,
             Arg.Any<CancellationToken>());
+        await _guard.Received(1).RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
         await _sessions.DidNotReceiveWithAnyArgs().OpenAsync(default, default!, default, default, default!, default, default, default, default);
+    }
+
+    [Fact]
+    public async Task Handle_SignInPaused_ThrowsTooManyRequestsBeforeReadingTheAccount()
+    {
+        _guard.EnsureLoginAllowedAsync("root", Arg.Any<CancellationToken>())
+            .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromMinutes(5)));
+
+        await Should.ThrowAsync<TooManyRequestsException>(() => _handler.Handle(Command()));
+
+        await _accounts.DidNotReceiveWithAnyArgs().FindByLoginAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task Handle_UnknownAccount_CountsTheFailure()
+    {
+        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns((Account?)null);
+
+        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(Command()));
+
+        await _guard.Received(1).RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -158,6 +184,7 @@ public sealed class LoginHandlerTests
 
         result.AccessToken.ShouldBe("access");
         result.RefreshToken.ShouldBe("refresh");
+        await _guard.Received(1).ResetLoginAsync("root", Arg.Any<CancellationToken>());
         await _sessions.Received(1).OpenAsync(
             account.Id,
             "127.0.0.1",
