@@ -10,6 +10,7 @@ using NovaCore.BuildingBlock.Observability.Logging.Seq.Configuration;
 using NovaCore.BuildingBlock.Observability.Tracing;
 using NovaCore.BuildingBlock.Observability.Tracing.Configuration;
 using NovaCore.BuildingBlock.Vault;
+using NovaCore.BuildingBlock.Vault.Configuration;
 using NovaCore.Accounts.API;
 using NovaCore.Accounts.Application;
 using NovaCore.Accounts.Infrastructure;
@@ -32,20 +33,8 @@ builder.Configuration
     .AddEnvironmentVariables()
     .AddCommandLine(args);
 
-// Local runs may keep the Vault address, token and paths in the personal secret file
-(string Variable, string Setting)[] vaultSettings =
-[
-    ("VAULT_ADDR", "Vault:Address"),
-    ("VAULT_TOKEN", "Vault:Token"),
-    ("VAULT_PATHS", "Vault:Paths")
-];
-foreach (var (variable, setting) in vaultSettings)
-{
-    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(variable)))
-        Environment.SetEnvironmentVariable(variable, builder.Configuration[setting]);
-}
-
-await builder.Configuration.AddVaultSecretsAsync();
+var vault = builder.Configuration.GetSection("Vault").Get<VaultOptions>() ?? new();
+await builder.Configuration.AddVaultSecretsAsync(vault);
 
 builder.Host.UseSerilog((context, config) => config
     .ConfigureAppLogging("accounts-api", context.Configuration.GetSection("Logging:App").Get<AppLoggingOptions>())

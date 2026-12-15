@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 
 using NovaCore.BuildingBlock.Infrastructure.Security;
 using NovaCore.BuildingBlock.Vault;
+using NovaCore.BuildingBlock.Vault.Configuration;
 using NovaCore.Accounts.Persistence;
 
 namespace NovaCore.Accounts.DbMigrator.Hosting;
@@ -40,7 +41,8 @@ public static class ConfigurationEngine
                 optional: true,
                 reloadOnChange: false)
             .AddEnvironmentVariables();
-        await builder.AddVaultSecretsAsync();
+        var vault = builder.Build().GetSection("Vault").Get<VaultOptions>() ?? new();
+        await builder.AddVaultSecretsAsync(vault);
 
         return builder.Build();
     }
