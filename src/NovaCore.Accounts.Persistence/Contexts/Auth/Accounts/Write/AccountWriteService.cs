@@ -25,6 +25,18 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             ct);
     }
 
+    public async Task ChangePasswordAsync(
+        Guid id,
+        string passwordHash,
+        CancellationToken ct = default)
+    {
+        await repository.UpdateAsync(
+            id,
+            query => query.Include(x => x.PasswordHistories),
+            account => account.ChangePassword(passwordHash),
+            ct);
+    }
+
     public async Task ApproveAsync(
         Guid id,
         CancellationToken ct = default)

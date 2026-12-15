@@ -67,4 +67,14 @@ public interface ISessionWriteService
         string refreshTokenHash,
         RevocationReason reason,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Revokes every refresh token of an account and ends its sessions.
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="reason">Why they are revoked</param>
+    Task RevokeAllAsync(
+        Guid accountId,
+        RevocationReason reason,
+        CancellationToken ct = default);
 }

@@ -110,4 +110,25 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
 
         await dbContext.SaveChangesAsync(ct);
     }
+
+    public async Task RevokeAllAsync(
+        Guid accountId,
+        RevocationReason reason,
+        CancellationToken ct = default)
+    {
+        var tokens = await dbContext.RefreshTokens
+            .Where(x => x.AccountId == accountId && !x.IsRevoked)
+            .ToListAsync(ct);
+        var sessions = await dbContext.Sessions
+            .Where(x => x.AccountId == accountId && x.Status == SessionStatus.Active)
+            .ToListAsync(ct);
+
+        foreach (var token in tokens)
+            token.Revoke(reason);
+
+        foreach (var session in sessions)
+            session.Revoke(reason);
+
+        await dbContext.SaveChangesAsync(ct);
+    }
 }

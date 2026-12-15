@@ -24,6 +24,16 @@ public interface IAccountWriteService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Replaces the password and keeps the old hash in the history.
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="passwordHash">Hashed new password</param>
+    Task ChangePasswordAsync(
+        Guid id,
+        string passwordHash,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Lets an account that waited for approval sign in.
     /// </summary>
     /// <param name="id">Account id</param>
