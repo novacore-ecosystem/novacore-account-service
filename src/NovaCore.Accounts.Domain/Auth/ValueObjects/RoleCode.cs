@@ -1,7 +1,7 @@
 namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 
 /// <summary>
-/// Unique code of a role.
+/// Unique code of a role
 /// </summary>
 public sealed class RoleCode : SnakeCaseCode
 {
@@ -10,9 +10,10 @@ public sealed class RoleCode : SnakeCaseCode
     }
 
     /// <summary>
-    /// Creates a normalized value.
+    /// Creates a normalized value
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <returns>The value object</returns>
-    public static RoleCode Create(string value) => new(Validate(value, "Role code"));
+    public static RoleCode Create(
+        string value) => new(Validate(value, "Role code"));
 }

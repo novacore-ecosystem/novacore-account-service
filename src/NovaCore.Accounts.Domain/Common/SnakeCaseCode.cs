@@ -3,22 +3,24 @@ using System.Text.RegularExpressions;
 namespace NovaCore.Accounts.Domain.Common;
 
 /// <summary>
-/// Base of lowercase snake_case identifiers.
+/// Base of lowercase snake_case identifiers
 /// </summary>
-public abstract partial class SnakeCaseCode(string value) : StringValueObject(value)
+public abstract partial class SnakeCaseCode(
+    string value) : StringValueObject(value)
 {
-    /// <summary>Longest accepted value.</summary>
+    /// <summary>Longest accepted value</summary>
     public const int MaxLength = 100;
 
     /// <summary>
-    /// Whether the value is acceptable.
+    /// Whether the value is acceptable
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <returns>True when valid</returns>
-    public static bool IsValid(string? value) => FindError(value, "Code") is null;
+    public static bool IsValid(
+        string? value) => FindError(value, "Code") is null;
 
     /// <summary>
-    /// Validates and normalizes a raw value.
+    /// Validates and normalizes a raw value
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <param name="label">Name used in errors</param>
@@ -34,7 +36,7 @@ public abstract partial class SnakeCaseCode(string value) : StringValueObject(va
     }
 
     /// <summary>
-    /// Finds why a value is not acceptable.
+    /// Finds why a value is not acceptable
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <param name="label">Name used in errors</param>

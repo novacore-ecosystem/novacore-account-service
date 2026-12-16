@@ -1,21 +1,21 @@
 namespace NovaCore.Accounts.Domain.Users.ValueObjects;
 
 /// <summary>
-/// Postal address.
+/// Postal address
 /// </summary>
 public sealed class Address : ValueObject
 {
-    /// <summary>Country.</summary>
+    /// <summary>Country</summary>
     public string Country { get; }
-    /// <summary>Province or state.</summary>
+    /// <summary>Province or state</summary>
     public string? Province { get; }
-    /// <summary>District.</summary>
+    /// <summary>District</summary>
     public string? District { get; }
-    /// <summary>Ward.</summary>
+    /// <summary>Ward</summary>
     public string? Ward { get; }
-    /// <summary>Street and number.</summary>
+    /// <summary>Street and number</summary>
     public string Street { get; }
-    /// <summary>Postal code.</summary>
+    /// <summary>Postal code</summary>
     public string? PostalCode { get; }
 
     private Address(
@@ -35,7 +35,7 @@ public sealed class Address : ValueObject
     }
 
     /// <summary>
-    /// Creates an address.
+    /// Creates an address
     /// </summary>
     /// <param name="country">Country</param>
     /// <param name="street">Street and number</param>
@@ -77,5 +77,14 @@ public sealed class Address : ValueObject
 
     /// <inheritdoc />
     public override string ToString()
-        => string.Join(", ", new[] { Street, Ward, District, Province, Country, PostalCode }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        => string.Join(
+            ", ",
+            new[] {
+                Street,
+                Ward,
+                District,
+                Province,
+                Country,
+                PostalCode,
+            }.Where(x => !string.IsNullOrWhiteSpace(x)));
 }

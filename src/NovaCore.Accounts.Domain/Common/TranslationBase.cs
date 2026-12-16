@@ -1,26 +1,26 @@
 namespace NovaCore.Accounts.Domain.Common;
 
 /// <summary>
-/// Display text of an owner in one language; shares the owner's id.
+/// Display text of an owner in one language; shares the owner's id
 /// </summary>
 public abstract class TranslationBase : BaseEntity<Guid>, IAuditable
 {
-    /// <summary>Language of the text.</summary>
+    /// <summary>Language of the text</summary>
     public LanguageCode LanguageCode { get; private set; } = null!;
-    /// <summary>Name shown to users.</summary>
+    /// <summary>Name shown to users</summary>
     public string DisplayName { get; private set; } = string.Empty;
-    /// <summary>Longer explanation.</summary>
+    /// <summary>Longer explanation</summary>
     public string? Description { get; private set; }
 
     /// <summary>
-    /// Restores a translation.
+    /// Restores a translation
     /// </summary>
     protected TranslationBase()
     {
     }
 
     /// <summary>
-    /// Creates a translation.
+    /// Creates a translation
     /// </summary>
     /// <param name="ownerId">Id of the translated owner</param>
     /// <param name="languageCode">Language</param>
@@ -41,7 +41,7 @@ public abstract class TranslationBase : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Replaces the text.
+    /// Replaces the text
     /// </summary>
     /// <param name="displayName">Name shown to users</param>
     /// <param name="description">Longer explanation</param>

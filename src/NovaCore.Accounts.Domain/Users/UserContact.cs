@@ -1,23 +1,23 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Way to reach a user.
+/// Way to reach a user
 /// </summary>
 public sealed class UserContact : BaseEntity<Guid>, IAuditable
 {
-    /// <summary>User the contact belongs to.</summary>
+    /// <summary>User the contact belongs to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Channel.</summary>
+    /// <summary>Channel</summary>
     public ContactType ContactType { get; private set; }
-    /// <summary>Address or number on the channel.</summary>
+    /// <summary>Address or number on the channel</summary>
     public string Value { get; private set; } = string.Empty;
-    /// <summary>Free label.</summary>
+    /// <summary>Free label</summary>
     public string? Label { get; private set; }
-    /// <summary>Whether it is the main contact of its channel.</summary>
+    /// <summary>Whether it is the main contact of its channel</summary>
     public bool IsPrimary { get; private set; }
-    /// <summary>Whether the owner proved it.</summary>
+    /// <summary>Whether the owner proved it</summary>
     public bool IsVerified { get; private set; }
-    /// <summary>When it was verified.</summary>
+    /// <summary>When it was verified</summary>
     public DateTime? VerifiedAt { get; private set; }
 
     private UserContact()
@@ -25,7 +25,7 @@ public sealed class UserContact : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates an unverified contact.
+    /// Creates an unverified contact
     /// </summary>
     /// <param name="userId">User id</param>
     /// <param name="contactType">Channel</param>
@@ -60,13 +60,13 @@ public sealed class UserContact : BaseEntity<Guid>, IAuditable
     #region State
 
     /// <summary>
-    /// Sets or clears the primary flag.
+    /// Sets or clears the primary flag
     /// </summary>
     /// <param name="isPrimary">Is the main contact</param>
     internal void SetPrimary(bool isPrimary) => IsPrimary = isPrimary;
 
     /// <summary>
-    /// Marks the contact as proven.
+    /// Marks the contact as proven
     /// </summary>
     internal void Verify()
     {
@@ -75,7 +75,7 @@ public sealed class UserContact : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Replaces the value and drops the proof.
+    /// Replaces the value and drops the proof
     /// </summary>
     /// <param name="value">Address or number</param>
     internal void ChangeValue(string value)

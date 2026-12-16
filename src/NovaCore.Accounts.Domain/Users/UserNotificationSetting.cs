@@ -1,27 +1,27 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Which notifications a user wants, by channel and topic.
+/// Which notifications a user wants, by channel and topic
 /// </summary>
 public sealed class UserNotificationSetting : BaseEntity, IAuditable
 {
-    /// <summary>User the settings belong to.</summary>
+    /// <summary>User the settings belong to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Email channel.</summary>
+    /// <summary>Email channel</summary>
     public bool EmailEnabled { get; private set; } = true;
-    /// <summary>SMS channel.</summary>
+    /// <summary>SMS channel</summary>
     public bool SmsEnabled { get; private set; }
-    /// <summary>Push channel.</summary>
+    /// <summary>Push channel</summary>
     public bool PushEnabled { get; private set; } = true;
-    /// <summary>In-app realtime channel.</summary>
+    /// <summary>In-app realtime channel</summary>
     public bool RealtimeEnabled { get; private set; } = true;
-    /// <summary>Marketing topic.</summary>
+    /// <summary>Marketing topic</summary>
     public bool MarketingEnabled { get; private set; }
-    /// <summary>Order topic.</summary>
+    /// <summary>Order topic</summary>
     public bool OrderEnabled { get; private set; } = true;
-    /// <summary>Promotion topic.</summary>
+    /// <summary>Promotion topic</summary>
     public bool PromotionEnabled { get; private set; }
-    /// <summary>Security topic.</summary>
+    /// <summary>Security topic</summary>
     public bool SecurityEnabled { get; private set; } = true;
 
     private UserNotificationSetting()
@@ -29,14 +29,18 @@ public sealed class UserNotificationSetting : BaseEntity, IAuditable
     }
 
     /// <summary>
-    /// Creates settings with defaults.
+    /// Creates settings with defaults
     /// </summary>
     /// <param name="userId">User id</param>
     /// <returns>The settings</returns>
-    internal static UserNotificationSetting Create(Guid userId) => new() { UserId = userId };
+    internal static UserNotificationSetting Create(
+        Guid userId) => new()
+        {
+            UserId = userId,
+        };
 
     /// <summary>
-    /// Replaces every choice.
+    /// Replaces every choice
     /// </summary>
     /// <param name="emailEnabled">Email channel</param>
     /// <param name="smsEnabled">SMS channel</param>

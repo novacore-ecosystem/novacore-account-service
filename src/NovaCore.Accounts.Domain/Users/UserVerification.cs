@@ -1,21 +1,21 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Request to prove something about a user.
+/// Request to prove something about a user
 /// </summary>
 public sealed class UserVerification : BaseEntity<Guid>, IAuditable
 {
-    /// <summary>User being verified.</summary>
+    /// <summary>User being verified</summary>
     public Guid UserId { get; private set; }
-    /// <summary>What is verified.</summary>
+    /// <summary>What is verified</summary>
     public VerificationType VerificationType { get; private set; }
-    /// <summary>Outcome so far.</summary>
+    /// <summary>Outcome so far</summary>
     public VerificationStatus VerificationStatus { get; private set; }
-    /// <summary>When it was confirmed.</summary>
+    /// <summary>When it was confirmed</summary>
     public DateTime? VerifiedAt { get; private set; }
-    /// <summary>When it timed out.</summary>
+    /// <summary>When it timed out</summary>
     public DateTime? ExpiredAt { get; private set; }
-    /// <summary>Reviewer note.</summary>
+    /// <summary>Reviewer note</summary>
     public string? Note { get; private set; }
 
     private UserVerification()
@@ -23,7 +23,7 @@ public sealed class UserVerification : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Opens a pending request.
+    /// Opens a pending request
     /// </summary>
     /// <param name="userId">User id</param>
     /// <param name="verificationType">What is verified</param>
@@ -49,7 +49,7 @@ public sealed class UserVerification : BaseEntity<Guid>, IAuditable
     #region Decision
 
     /// <summary>
-    /// Confirms the request.
+    /// Confirms the request
     /// </summary>
     internal void Verify()
     {
@@ -60,7 +60,7 @@ public sealed class UserVerification : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Refuses the request.
+    /// Refuses the request
     /// </summary>
     /// <param name="note">Reason</param>
     internal void Reject(string? note)
@@ -72,7 +72,7 @@ public sealed class UserVerification : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Marks the request as timed out.
+    /// Marks the request as timed out
     /// </summary>
     internal void Expire()
     {
@@ -83,7 +83,7 @@ public sealed class UserVerification : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Throws unless the request is pending.
+    /// Throws unless the request is pending
     /// </summary>
     private void EnsurePending()
     {

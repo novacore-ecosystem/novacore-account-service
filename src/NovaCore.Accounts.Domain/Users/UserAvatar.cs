@@ -1,19 +1,19 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Picture of a user, stored as media elsewhere.
+/// Picture of a user, stored as media elsewhere
 /// </summary>
 public sealed class UserAvatar : BaseEntity, IAuditable
 {
-    /// <summary>User the avatar belongs to.</summary>
+    /// <summary>User the avatar belongs to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Media of the picture.</summary>
+    /// <summary>Media of the picture</summary>
     public Guid MediaId { get; private set; }
-    /// <summary>Media of the small version.</summary>
+    /// <summary>Media of the small version</summary>
     public Guid? ThumbnailMediaId { get; private set; }
-    /// <summary>How the picture is fitted.</summary>
+    /// <summary>How the picture is fitted</summary>
     public AvatarDisplayMode DisplayMode { get; private set; }
-    /// <summary>Counts replacements, to bust caches.</summary>
+    /// <summary>Counts replacements, to bust caches</summary>
     public int Version { get; private set; }
 
     private UserAvatar()
@@ -21,7 +21,7 @@ public sealed class UserAvatar : BaseEntity, IAuditable
     }
 
     /// <summary>
-    /// Creates an avatar.
+    /// Creates an avatar
     /// </summary>
     /// <param name="userId">User id</param>
     /// <param name="mediaId">Media of the picture</param>

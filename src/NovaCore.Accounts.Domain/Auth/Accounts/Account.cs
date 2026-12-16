@@ -3,37 +3,37 @@ using NovaCore.BuildingBlock.Domain.Attributes;
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Sign-in identity of a person or service.
+/// Sign-in identity of a person or service
 /// </summary>
 public sealed class Account : AggregateRoot<Guid>, IAuditable
 {
-    /// <summary>Sign-in name, lowercase.</summary>
+    /// <summary>Sign-in name, lowercase</summary>
     public string Username { get; private set; } = string.Empty;
-    /// <summary>Contact address.</summary>
+    /// <summary>Contact address</summary>
     public Email Email { get; private set; } = null!;
-    /// <summary>Whether the address was confirmed.</summary>
+    /// <summary>Whether the address was confirmed</summary>
     public bool EmailConfirmed { get; private set; }
-    /// <summary>New address waiting for its code; null when no change is pending.</summary>
+    /// <summary>New address waiting for its code; null when no change is pending</summary>
     public Email? PendingEmail { get; private set; }
-    /// <summary>Hash of the code sent to confirm the address.</summary>
+    /// <summary>Hash of the code sent to confirm the address</summary>
     [AuditIgnore]
     public string? EmailVerificationCodeHash { get; private set; }
-    /// <summary>End of validity of the code.</summary>
+    /// <summary>End of validity of the code</summary>
     public DateTime? EmailVerificationExpiresAt { get; private set; }
-    /// <summary>Hashed password.</summary>
+    /// <summary>Hashed password</summary>
     [AuditIgnore]
     public string PasswordHash { get; private set; } = string.Empty;
-    /// <summary>Lifecycle state.</summary>
+    /// <summary>Lifecycle state</summary>
     public AccountStatus Status { get; private set; }
-    /// <summary>Administrative rank; a higher level outranks a lower one.</summary>
+    /// <summary>Administrative rank; a higher level outranks a lower one</summary>
     public int Level { get; private set; }
-    /// <summary>Last successful sign in.</summary>
+    /// <summary>Last successful sign in</summary>
     public DateTime? LastLoginAt { get; private set; }
-    /// <summary>Roles granted directly.</summary>
+    /// <summary>Roles granted directly</summary>
     public ICollection<AccountRole> Roles { get; private set; } = [];
-    /// <summary>Client the account was created from.</summary>
+    /// <summary>Client the account was created from</summary>
     public Guid? CreatedByClientId { get; private set; }
-    /// <summary>Earlier password hashes.</summary>
+    /// <summary>Earlier password hashes</summary>
     public ICollection<PasswordHistory> PasswordHistories { get; private set; } = [];
 
     private Account()
@@ -41,7 +41,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates an account.
+    /// Creates an account
     /// </summary>
     /// <param name="id">Account id</param>
     /// <param name="username">Sign-in name</param>
@@ -74,7 +74,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Normalizes a sign-in name for storage and lookup.
+    /// Normalizes a sign-in name for storage and lookup
     /// </summary>
     /// <param name="username">Sign-in name</param>
     /// <returns>Trimmed lowercase name</returns>
@@ -88,7 +88,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     #region Lifecycle
 
     /// <summary>
-    /// Changes the sign-in name.
+    /// Changes the sign-in name
     /// </summary>
     /// <param name="username">New sign-in name</param>
     public void ChangeUsername(string username)
@@ -99,7 +99,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Marks the email as confirmed.
+    /// Marks the email as confirmed
     /// </summary>
     public void ConfirmEmail()
     {
@@ -109,7 +109,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Stores a new confirmation code.
+    /// Stores a new confirmation code
     /// </summary>
     /// <param name="codeHash">Hash of the code</param>
     /// <param name="expiresAt">End of validity of the code</param>
@@ -124,7 +124,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Checks a code and confirms the email when it matches.
+    /// Checks a code and confirms the email when it matches
     /// </summary>
     /// <param name="codeHash">Hash of the code entered</param>
     /// <param name="now">Current moment</param>
@@ -138,8 +138,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         var isCodeRight = IsVerificationCodeRight(
             codeHash,
             now);
-        if (!isCodeRight)
-            return false;
+        if (!isCodeRight) return false;
 
         ConfirmEmail();
 
@@ -147,7 +146,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Starts a change of the address; it applies once the code sent to the new address is confirmed.
+    /// Starts a change of the address; it applies once the code sent to the new address is confirmed
     /// </summary>
     /// <param name="newEmail">New address</param>
     /// <param name="codeHash">Hash of the code</param>
@@ -164,7 +163,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Checks a code and applies the pending address when it matches.
+    /// Checks a code and applies the pending address when it matches
     /// </summary>
     /// <param name="codeHash">Hash of the code entered</param>
     /// <param name="now">Current moment</param>
@@ -181,8 +180,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         var isCodeRight = IsVerificationCodeRight(
             codeHash,
             now);
-        if (!isCodeRight)
-            return false;
+        if (!isCodeRight) return false;
 
         ConfirmEmail();
         Email = pending;
@@ -192,7 +190,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Checks the stored confirmation code.
+    /// Checks the stored confirmation code
     /// </summary>
     /// <param name="codeHash">Hash of the code entered</param>
     /// <param name="now">Current moment</param>
@@ -212,7 +210,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Lets an account that waited for approval sign in.
+    /// Lets an account that waited for approval sign in
     /// </summary>
     public void Approve()
     {
@@ -221,22 +219,22 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Allows sign in.
+    /// Allows sign in
     /// </summary>
     public void Activate() => Status = AccountStatus.Active;
 
     /// <summary>
-    /// Turns the account off.
+    /// Turns the account off
     /// </summary>
     public void Deactivate() => Status = AccountStatus.Inactive;
 
     /// <summary>
-    /// Blocks sign in after failed attempts.
+    /// Blocks sign in after failed attempts
     /// </summary>
     public void Lock() => Status = AccountStatus.Locked;
 
     /// <summary>
-    /// Lifts a lock.
+    /// Lifts a lock
     /// </summary>
     public void Unlock()
     {
@@ -245,17 +243,17 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Blocks sign in by administrator decision.
+    /// Blocks sign in by administrator decision
     /// </summary>
     public void Suspend() => Status = AccountStatus.Suspended;
 
     /// <summary>
-    /// Marks the account as removed.
+    /// Marks the account as removed
     /// </summary>
     public void MarkDeleted() => Status = AccountStatus.Deleted;
 
     /// <summary>
-    /// Whether the account can sign in.
+    /// Whether the account can sign in
     /// </summary>
     /// <returns>True when active</returns>
     public bool CanSignIn() => Status == AccountStatus.Active;
@@ -269,7 +267,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     #region Authentication
 
     /// <summary>
-    /// Replaces the password and keeps the old hash in the history.
+    /// Replaces the password and keeps the old hash in the history
     /// </summary>
     /// <param name="passwordHash">Hashed password</param>
     public void ChangePassword(string passwordHash)
@@ -281,7 +279,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Records a successful sign in.
+    /// Records a successful sign in
     /// </summary>
     public void RecordLogin()
     {
@@ -297,7 +295,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     #region Roles
 
     /// <summary>
-    /// Grants a role.
+    /// Grants a role
     /// </summary>
     /// <param name="roleId">Role id</param>
     public void AssignRole(Guid roleId)
@@ -309,7 +307,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Withdraws a role.
+    /// Withdraws a role
     /// </summary>
     /// <param name="roleId">Role id</param>
     public void RemoveRole(Guid roleId)
@@ -321,7 +319,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Replaces the directly granted roles.
+    /// Replaces the directly granted roles
     /// </summary>
     /// <param name="roleIds">Wanted role ids</param>
     public void ReplaceRoles(IReadOnlyCollection<Guid> roleIds)
@@ -342,7 +340,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     #region Level
 
     /// <summary>
-    /// Sets the administrative rank.
+    /// Sets the administrative rank
     /// </summary>
     /// <param name="level">Rank, zero or more</param>
     public void SetLevel(int level)

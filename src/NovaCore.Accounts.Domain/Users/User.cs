@@ -1,44 +1,44 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Person-facing profile and preferences of one identity.
+/// Person-facing profile and preferences of one identity
 /// </summary>
 /// <remarks>
 /// Holds no navigation or foreign key to other aggregates, so it can move to its own service.
 /// </remarks>
 public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
 {
-    /// <summary>Sign-in name.</summary>
+    /// <summary>Sign-in name</summary>
     public string Username { get; private set; } = string.Empty;
-    /// <summary>Name shown in the interface.</summary>
+    /// <summary>Name shown in the interface</summary>
     public string DisplayName { get; private set; } = string.Empty;
-    /// <summary>Lifecycle state.</summary>
+    /// <summary>Lifecycle state</summary>
     public UserStatus Status { get; private set; }
-    /// <summary>Kind of user.</summary>
+    /// <summary>Kind of user</summary>
     public UserType UserType { get; private set; }
-    /// <summary>Whether the personal name was filled in.</summary>
+    /// <summary>Whether the personal name was filled in</summary>
     public bool IsProfileCompleted { get; private set; }
-    /// <summary>Last time the user was active.</summary>
+    /// <summary>Last time the user was active</summary>
     public DateTime? LastSeenAt { get; private set; }
-    /// <summary>Whether the user is removed from normal queries.</summary>
+    /// <summary>Whether the user is removed from normal queries</summary>
     public bool IsDeleted { get; private set; }
-    /// <summary>When the user was removed.</summary>
+    /// <summary>When the user was removed</summary>
     public DateTime? DeletedAt { get; private set; }
-    /// <summary>Personal details.</summary>
+    /// <summary>Personal details</summary>
     public UserProfile? Profile { get; private set; }
-    /// <summary>Picture.</summary>
+    /// <summary>Picture</summary>
     public UserAvatar? Avatar { get; private set; }
-    /// <summary>Ways to reach the user.</summary>
+    /// <summary>Ways to reach the user</summary>
     public ICollection<UserContact> Contacts { get; private set; } = [];
-    /// <summary>Saved postal addresses.</summary>
+    /// <summary>Saved postal addresses</summary>
     public ICollection<UserAddress> Addresses { get; private set; } = [];
-    /// <summary>Interface and locale preferences.</summary>
+    /// <summary>Interface and locale preferences</summary>
     public UserSetting? Setting { get; private set; }
-    /// <summary>Notification choices.</summary>
+    /// <summary>Notification choices</summary>
     public UserNotificationSetting? NotificationSetting { get; private set; }
-    /// <summary>Privacy choices.</summary>
+    /// <summary>Privacy choices</summary>
     public UserPrivacySetting? PrivacySetting { get; private set; }
-    /// <summary>Requests to prove something about the user.</summary>
+    /// <summary>Requests to prove something about the user</summary>
     public ICollection<UserVerification> Verifications { get; private set; } = [];
 
     private User()
@@ -46,7 +46,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Creates a user.
+    /// Creates a user
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="username">Sign-in name</param>
@@ -81,7 +81,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Lifecycle
 
     /// <summary>
-    /// Changes the sign-in name and the shown name.
+    /// Changes the sign-in name and the shown name
     /// </summary>
     /// <param name="username">Sign-in name</param>
     /// <param name="displayName">Name shown in the interface</param>
@@ -96,7 +96,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Changes the shown name.
+    /// Changes the shown name
     /// </summary>
     /// <param name="displayName">Name shown in the interface</param>
     public void ChangeDisplayName(string displayName)
@@ -107,38 +107,38 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Changes the kind of user.
+    /// Changes the kind of user
     /// </summary>
     /// <param name="userType">Kind of user</param>
     public void ChangeUserType(UserType userType) => UserType = userType;
 
     /// <summary>
-    /// Records activity.
+    /// Records activity
     /// </summary>
     public void RecordLastSeen() => LastSeenAt = DateTime.UtcNow;
 
     /// <summary>
-    /// Puts the user in good standing.
+    /// Puts the user in good standing
     /// </summary>
     public void Activate() => Status = UserStatus.Active;
 
     /// <summary>
-    /// Turns the user off.
+    /// Turns the user off
     /// </summary>
     public void Deactivate() => Status = UserStatus.Inactive;
 
     /// <summary>
-    /// Blocks the user by administrator decision.
+    /// Blocks the user by administrator decision
     /// </summary>
     public void Suspend() => Status = UserStatus.Suspended;
 
     /// <summary>
-    /// Blocks the user after failed sign-ins.
+    /// Blocks the user after failed sign-ins
     /// </summary>
     public void Lock() => Status = UserStatus.Locked;
 
     /// <summary>
-    /// Removes the user from normal queries.
+    /// Removes the user from normal queries
     /// </summary>
     public void MarkDeleted()
     {
@@ -158,7 +158,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Profile and avatar
 
     /// <summary>
-    /// Creates or replaces the personal details.
+    /// Creates or replaces the personal details
     /// </summary>
     /// <param name="personalName">Name of the person</param>
     /// <param name="birthday">Date of birth</param>
@@ -198,7 +198,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Replaces the picture.
+    /// Replaces the picture
     /// </summary>
     /// <param name="mediaId">Media of the picture</param>
     /// <param name="thumbnailMediaId">Media of the small version</param>
@@ -215,7 +215,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
             (Avatar?.Version ?? 0) + 1);
 
     /// <summary>
-    /// Removes the picture.
+    /// Removes the picture
     /// </summary>
     public void RemoveAvatar() => Avatar = null;
 
@@ -228,7 +228,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Contacts
 
     /// <summary>
-    /// Adds a contact.
+    /// Adds a contact
     /// </summary>
     /// <param name="contactType">Channel</param>
     /// <param name="value">Address or number</param>
@@ -259,7 +259,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Sets the main contact of a channel, replacing the value of the current one.
+    /// Sets the main contact of a channel, replacing the value of the current one
     /// </summary>
     /// <param name="contactType">Channel</param>
     /// <param name="value">Address or number</param>
@@ -278,7 +278,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Removes a contact.
+    /// Removes a contact
     /// </summary>
     /// <param name="contactId">Contact id</param>
     public void RemoveContact(Guid contactId)
@@ -290,7 +290,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Makes a contact the main one of its channel.
+    /// Makes a contact the main one of its channel
     /// </summary>
     /// <param name="contactId">Contact id</param>
     public void SetPrimaryContact(Guid contactId)
@@ -303,13 +303,14 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Marks a contact as proven.
+    /// Marks a contact as proven
     /// </summary>
     /// <param name="contactId">Contact id</param>
-    public void VerifyContact(Guid contactId) => FindContact(contactId).Verify();
+    public void VerifyContact(
+        Guid contactId) => FindContact(contactId).Verify();
 
     /// <summary>
-    /// Replaces the value of a contact and drops its proof.
+    /// Replaces the value of a contact and drops its proof
     /// </summary>
     /// <param name="contactId">Contact id</param>
     /// <param name="value">Address or number</param>
@@ -319,7 +320,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         => FindContact(contactId).ChangeValue(value);
 
     /// <summary>
-    /// Finds a contact or throws.
+    /// Finds a contact or throws
     /// </summary>
     /// <param name="contactId">Contact id</param>
     /// <returns>The contact</returns>
@@ -328,7 +329,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
             ?? throw ExceptionFactory.EntityNotFound<UserContact>(contactId);
 
     /// <summary>
-    /// Clears the primary flag of a channel.
+    /// Clears the primary flag of a channel
     /// </summary>
     /// <param name="contactType">Channel</param>
     private void ClearPrimary(ContactType contactType)
@@ -346,7 +347,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Addresses
 
     /// <summary>
-    /// Adds an address.
+    /// Adds an address
     /// </summary>
     /// <param name="label">Name given by the user</param>
     /// <param name="receiver">Person who receives deliveries</param>
@@ -381,7 +382,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Replaces the content of an address.
+    /// Replaces the content of an address
     /// </summary>
     /// <param name="addressId">Address id</param>
     /// <param name="label">Name given by the user</param>
@@ -416,7 +417,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
             geoLocation);
 
     /// <summary>
-    /// Removes an address.
+    /// Removes an address
     /// </summary>
     /// <param name="addressId">Address id</param>
     public void RemoveAddress(Guid addressId)
@@ -428,7 +429,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Makes an address the default for deliveries.
+    /// Makes an address the default for deliveries
     /// </summary>
     /// <param name="addressId">Address id</param>
     public void SetDefaultShippingAddress(Guid addressId)
@@ -440,7 +441,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Makes an address the default for invoices.
+    /// Makes an address the default for invoices
     /// </summary>
     /// <param name="addressId">Address id</param>
     public void SetDefaultBillingAddress(Guid addressId)
@@ -452,7 +453,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Finds an address or throws.
+    /// Finds an address or throws
     /// </summary>
     /// <param name="addressId">Address id</param>
     /// <returns>The address</returns>
@@ -469,7 +470,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Settings
 
     /// <summary>
-    /// Replaces the interface and locale preferences.
+    /// Replaces the interface and locale preferences
     /// </summary>
     /// <param name="theme">Colour theme</param>
     /// <param name="language">Interface language</param>
@@ -508,7 +509,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Replaces the notification choices.
+    /// Replaces the notification choices
     /// </summary>
     /// <param name="emailEnabled">Email channel</param>
     /// <param name="smsEnabled">SMS channel</param>
@@ -541,7 +542,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Replaces the privacy choices.
+    /// Replaces the privacy choices
     /// </summary>
     /// <param name="showBirthday">Show the birthday</param>
     /// <param name="showEmail">Show the email</param>
@@ -576,7 +577,7 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     #region Verifications
 
     /// <summary>
-    /// Opens a verification request.
+    /// Opens a verification request
     /// </summary>
     /// <param name="verificationType">What is verified</param>
     /// <param name="note">Note</param>
@@ -598,13 +599,14 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     }
 
     /// <summary>
-    /// Confirms a request.
+    /// Confirms a request
     /// </summary>
     /// <param name="verificationId">Verification id</param>
-    public void CompleteVerification(Guid verificationId) => FindVerification(verificationId).Verify();
+    public void CompleteVerification(
+        Guid verificationId) => FindVerification(verificationId).Verify();
 
     /// <summary>
-    /// Refuses a request.
+    /// Refuses a request
     /// </summary>
     /// <param name="verificationId">Verification id</param>
     /// <param name="note">Reason</param>
@@ -614,13 +616,14 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
         => FindVerification(verificationId).Reject(note);
 
     /// <summary>
-    /// Marks a request as timed out.
+    /// Marks a request as timed out
     /// </summary>
     /// <param name="verificationId">Verification id</param>
-    public void ExpireVerification(Guid verificationId) => FindVerification(verificationId).Expire();
+    public void ExpireVerification(
+        Guid verificationId) => FindVerification(verificationId).Expire();
 
     /// <summary>
-    /// Finds a request or throws.
+    /// Finds a request or throws
     /// </summary>
     /// <param name="verificationId">Verification id</param>
     /// <returns>The request</returns>

@@ -1,23 +1,23 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// What a user shares and allows to be tracked.
+/// What a user shares and allows to be tracked
 /// </summary>
 public sealed class UserPrivacySetting : BaseEntity, IAuditable
 {
-    /// <summary>User the settings belong to.</summary>
+    /// <summary>User the settings belong to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Show the birthday to others.</summary>
+    /// <summary>Show the birthday to others</summary>
     public bool ShowBirthday { get; private set; }
-    /// <summary>Show the email to others.</summary>
+    /// <summary>Show the email to others</summary>
     public bool ShowEmail { get; private set; }
-    /// <summary>Show the phone number to others.</summary>
+    /// <summary>Show the phone number to others</summary>
     public bool ShowPhoneNumber { get; private set; }
-    /// <summary>Allow activity tracking.</summary>
+    /// <summary>Allow activity tracking</summary>
     public bool AllowTracking { get; private set; }
-    /// <summary>Allow recommendations.</summary>
+    /// <summary>Allow recommendations</summary>
     public bool AllowRecommendation { get; private set; }
-    /// <summary>Allow personalized ads.</summary>
+    /// <summary>Allow personalized ads</summary>
     public bool AllowPersonalizedAds { get; private set; }
 
     private UserPrivacySetting()
@@ -25,14 +25,18 @@ public sealed class UserPrivacySetting : BaseEntity, IAuditable
     }
 
     /// <summary>
-    /// Creates settings with everything private.
+    /// Creates settings with everything private
     /// </summary>
     /// <param name="userId">User id</param>
     /// <returns>The settings</returns>
-    internal static UserPrivacySetting Create(Guid userId) => new() { UserId = userId };
+    internal static UserPrivacySetting Create(
+        Guid userId) => new()
+        {
+            UserId = userId,
+        };
 
     /// <summary>
-    /// Replaces every choice.
+    /// Replaces every choice
     /// </summary>
     /// <param name="showBirthday">Show the birthday</param>
     /// <param name="showEmail">Show the email</param>

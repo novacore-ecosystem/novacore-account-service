@@ -3,19 +3,19 @@ using NovaCore.BuildingBlock.SharedKernel.Authorization;
 namespace NovaCore.Accounts.Domain.Auth.Permissions;
 
 /// <summary>
-/// Permission that services declare and that can be granted.
+/// Permission that services declare and that can be granted
 /// </summary>
 public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
 {
-    /// <summary>Key checked by endpoints.</summary>
+    /// <summary>Key checked by endpoints</summary>
     public PermissionKey Key { get; private set; } = null!;
-    /// <summary>Group it is shown in.</summary>
+    /// <summary>Group it is shown in</summary>
     public Guid PermissionGroupId { get; private set; }
-    /// <summary>Kinds of holders that may receive it.</summary>
+    /// <summary>Kinds of holders that may receive it</summary>
     public PermissionProviderName AllowedProviders { get; private set; }
-    /// <summary>Whether the platform owns it; it cannot be deleted.</summary>
+    /// <summary>Whether the platform owns it; it cannot be deleted</summary>
     public bool IsSystemPermission { get; private set; }
-    /// <summary>Lifecycle state.</summary>
+    /// <summary>Lifecycle state</summary>
     public PermissionDefinitionStatus Status { get; private set; }
 
     private PermissionDefinition()
@@ -23,7 +23,7 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates an active permission.
+    /// Creates an active permission
     /// </summary>
     /// <param name="key">Key checked by endpoints</param>
     /// <param name="permissionGroupId">Group id</param>
@@ -50,11 +50,12 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Whether a kind of holder may receive the permission.
+    /// Whether a kind of holder may receive the permission
     /// </summary>
     /// <param name="provider">Kind of holder</param>
     /// <returns>True when allowed</returns>
-    public bool Allows(PermissionProviderName provider) => AllowedProviders.HasFlag(provider);
+    public bool Allows(
+        PermissionProviderName provider) => AllowedProviders.HasFlag(provider);
 
     // ============================================================================
     // Structure
@@ -63,7 +64,7 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     #region Structure
 
     /// <summary>
-    /// Moves the permission to another group.
+    /// Moves the permission to another group
     /// </summary>
     /// <param name="permissionGroupId">Group id</param>
     public void MoveToGroup(Guid permissionGroupId)
@@ -74,10 +75,11 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Replaces the kinds of holders that may receive it.
+    /// Replaces the kinds of holders that may receive it
     /// </summary>
     /// <param name="allowedProviders">Kinds of holders</param>
-    public void AllowProviders(PermissionProviderName allowedProviders) => AllowedProviders = allowedProviders;
+    public void AllowProviders(
+        PermissionProviderName allowedProviders) => AllowedProviders = allowedProviders;
 
     #endregion
 
@@ -88,17 +90,17 @@ public sealed class PermissionDefinition : AggregateRoot<Guid>, IAuditable
     #region Lifecycle
 
     /// <summary>
-    /// Makes the permission usable.
+    /// Makes the permission usable
     /// </summary>
     public void Activate() => Status = PermissionDefinitionStatus.Active;
 
     /// <summary>
-    /// Keeps existing grants but discourages new ones.
+    /// Keeps existing grants but discourages new ones
     /// </summary>
     public void Deprecate() => Status = PermissionDefinitionStatus.Deprecated;
 
     /// <summary>
-    /// Stops the permission from being granted.
+    /// Stops the permission from being granted
     /// </summary>
     public void Disable() => Status = PermissionDefinitionStatus.Disabled;
 

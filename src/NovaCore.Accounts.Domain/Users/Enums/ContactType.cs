@@ -1,22 +1,22 @@
 namespace NovaCore.Accounts.Domain.Users.Enums;
 
 /// <summary>
-/// Channel of a contact.
+/// Channel of a contact
 /// </summary>
 public enum ContactType : short
 {
-    /// <summary>Email.</summary>
+    /// <summary>Email</summary>
     Email = 1,
-    /// <summary>Phone.</summary>
+    /// <summary>Phone</summary>
     Phone = 2,
-    /// <summary>Telegram.</summary>
+    /// <summary>Telegram</summary>
     Telegram = 3,
-    /// <summary>WhatsApp.</summary>
+    /// <summary>WhatsApp</summary>
     WhatsApp = 4,
-    /// <summary>WeChat.</summary>
+    /// <summary>WeChat</summary>
     WeChat = 5,
-    /// <summary>Line.</summary>
+    /// <summary>Line</summary>
     Line = 6,
-    /// <summary>Anything else.</summary>
+    /// <summary>Anything else</summary>
     Other = 7,
 }
