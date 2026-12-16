@@ -17,7 +17,9 @@ public sealed class AuthAttemptGuardTests
 
     public AuthAttemptGuardTests()
     {
-        _limiter.GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(AttemptState.None);
+        _limiter
+            .GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(AttemptState.None);
         _guard = new AuthAttemptGuard(
             _limiter,
             _cache,
@@ -28,7 +30,8 @@ public sealed class AuthAttemptGuardTests
     [Fact]
     public async Task EnsureLoginAllowedAsync_Locked_ThrowsTooManyRequestsWithTheWait()
     {
-        _limiter.GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _limiter
+            .GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new AttemptState(5, TimeSpan.FromMinutes(4)));
 
         var error = await Should.ThrowAsync<TooManyRequestsException>(() => _guard.EnsureLoginAllowedAsync("Root"));
@@ -54,7 +57,9 @@ public sealed class AuthAttemptGuardTests
     [Fact]
     public async Task RegisterCodeFailureAsync_UsesThreeFailuresAndOneMinute()
     {
-        await _guard.RegisterCodeFailureAsync(AuthCodePurpose.EmailConfirmation, "root");
+        await _guard.RegisterCodeFailureAsync(
+            AuthCodePurpose.EmailConfirmation,
+            "root");
 
         await _limiter.Received(1).RegisterFailureAsync(
             Arg.Any<string>(),
@@ -77,21 +82,37 @@ public sealed class AuthAttemptGuardTests
     [Fact]
     public async Task StartResendAsync_WithinTheWait_ThrowsTooManyRequests()
     {
-        _cache.GetAsync<DateTime?>(Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _cache
+            .GetAsync<DateTime?>(
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>())
             .Returns(DateTime.UtcNow.AddSeconds(40));
 
-        var error = await Should.ThrowAsync<TooManyRequestsException>(() => _guard.StartResendAsync(AuthCodePurpose.PasswordReset, "root"));
+        var error = await Should.ThrowAsync<TooManyRequestsException>(() => _guard.StartResendAsync(
+            AuthCodePurpose.PasswordReset,
+            "root"));
 
         error.RetryAfter.ShouldBeGreaterThan(TimeSpan.FromSeconds(30));
-        await _cache.DidNotReceiveWithAnyArgs().SetAsync<DateTime?>(default!, default, default, default);
+        await _cache
+            .DidNotReceiveWithAnyArgs()
+            .SetAsync<DateTime?>(
+                default!,
+                default,
+                default,
+                default);
     }
 
     [Fact]
     public async Task StartResendAsync_AfterTheWait_StartsAgain()
     {
-        _cache.GetAsync<DateTime?>(Arg.Any<string>(), Arg.Any<CancellationToken>())
+        _cache
+            .GetAsync<DateTime?>(
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>())
             .Returns(DateTime.UtcNow.AddSeconds(-1));
 
-        await Should.NotThrowAsync(() => _guard.StartResendAsync(AuthCodePurpose.PasswordReset, "root"));
+        await Should.NotThrowAsync(() => _guard.StartResendAsync(
+            AuthCodePurpose.PasswordReset,
+            "root"));
     }
 }

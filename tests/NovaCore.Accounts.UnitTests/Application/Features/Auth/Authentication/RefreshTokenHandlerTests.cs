@@ -20,7 +20,9 @@ public sealed class RefreshTokenHandlerTests
         AuthTestSupport.CreateFactory(),
         AuthTestSupport.Options());
 
-    private static RefreshToken IssueToken(Guid accountId, DateTime? expiresAt = null) => RefreshToken.Issue(
+    private static RefreshToken IssueToken(
+        Guid accountId,
+        DateTime? expiresAt = null) => RefreshToken.Issue(
         accountId,
         Guid.CreateVersion7(),
         "hash-of-old",
@@ -29,18 +31,26 @@ public sealed class RefreshTokenHandlerTests
     [Fact]
     public async Task Handle_UnknownToken_ThrowsUnauthorized()
     {
-        _tokens.FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>()).Returns((RefreshToken?)null);
+        _tokens
+            .FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>())
+            .Returns((RefreshToken?)null);
 
-        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(new RefreshTokenCommand("old")));
+        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(
+            new RefreshTokenCommand("old")));
     }
 
     [Fact]
     public async Task Handle_ExpiredToken_ThrowsUnauthorized()
     {
-        var token = IssueToken(Guid.CreateVersion7(), DateTime.UtcNow.AddMinutes(-1));
-        _tokens.FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>()).Returns(token);
+        var token = IssueToken(
+            Guid.CreateVersion7(),
+            DateTime.UtcNow.AddMinutes(-1));
+        _tokens
+            .FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>())
+            .Returns(token);
 
-        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(new RefreshTokenCommand("old")));
+        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(
+            new RefreshTokenCommand("old")));
     }
 
     [Fact]
@@ -48,11 +58,23 @@ public sealed class RefreshTokenHandlerTests
     {
         var account = AuthTestSupport.CreateAccount();
         account.Lock();
-        _tokens.FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>()).Returns(IssueToken(account.Id));
-        _accounts.FindByIdAsync(account.Id, Arg.Any<CancellationToken>()).Returns(account);
+        _tokens
+            .FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>())
+            .Returns(IssueToken(account.Id));
+        _accounts
+            .FindByIdAsync(account.Id, Arg.Any<CancellationToken>())
+            .Returns(account);
 
-        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(new RefreshTokenCommand("old")));
-        await _sessions.DidNotReceiveWithAnyArgs().RotateAsync(default, default, default!, default, default);
+        await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(
+            new RefreshTokenCommand("old")));
+        await _sessions
+            .DidNotReceiveWithAnyArgs()
+            .RotateAsync(
+                default,
+                default,
+                default!,
+                default,
+                default);
     }
 
     [Fact]
@@ -60,9 +82,17 @@ public sealed class RefreshTokenHandlerTests
     {
         var account = AuthTestSupport.CreateAccount();
         var token = IssueToken(account.Id);
-        _tokens.FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>()).Returns(token);
-        _accounts.FindByIdAsync(account.Id, Arg.Any<CancellationToken>()).Returns(account);
-        _accounts.GetEffectivePermissionsAsync(account.Id, Arg.Any<CancellationToken>()).Returns([]);
+        _tokens
+            .FindByHashAsync("hash-of-old", Arg.Any<CancellationToken>())
+            .Returns(token);
+        _accounts
+            .FindByIdAsync(account.Id, Arg.Any<CancellationToken>())
+            .Returns(account);
+        _accounts
+            .GetEffectivePermissionsAsync(
+                account.Id,
+                Arg.Any<CancellationToken>())
+            .Returns([]);
 
         var result = await _handler.Handle(new RefreshTokenCommand("old"));
 

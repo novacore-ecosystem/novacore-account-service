@@ -28,11 +28,16 @@ public sealed class RegisterHandlerTests
     public RegisterHandlerTests()
     {
         _passwords.Hash("password1").Returns("hashed");
-        _settings.GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(ClientSettings.Default);
+        _settings
+            .GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(ClientSettings.Default);
         _verification.NewCode().Returns("123456");
         _verification.HashCode("123456").Returns("code-hash");
         _unitOfWork
-            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .ExecuteTransactionAsync(
+                Arg.Any<Func<Task>>(),
+                Arg.Any<Func<Task>?>(),
+                Arg.Any<CancellationToken>())
             .Returns(async call =>
             {
                 await call.ArgAt<Func<Task>>(0)();
@@ -70,7 +75,12 @@ public sealed class RegisterHandlerTests
     [Fact]
     public async Task Handle_TakenName_ThrowsConflict()
     {
-        _accountReads.ExistsAsync("jane", "Jane@Mail.com", Arg.Any<CancellationToken>()).Returns(true);
+        _accountReads
+            .ExistsAsync(
+                "jane",
+                "Jane@Mail.com",
+                Arg.Any<CancellationToken>())
+            .Returns(true);
 
         await Should.ThrowAsync<ConflictException>(() => _handler.Handle(Command()));
     }
@@ -79,7 +89,9 @@ public sealed class RegisterHandlerTests
     public async Task Handle_Valid_AddsAccountAndUserWithSameId()
     {
         var roleId = Guid.CreateVersion7();
-        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([roleId]);
+        _roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([roleId]);
 
         var id = await _handler.Handle(Command());
 
@@ -98,7 +110,9 @@ public sealed class RegisterHandlerTests
     [Fact]
     public async Task Handle_WithoutName_UsesUsernameAndLeavesProfileIncomplete()
     {
-        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.CreateVersion7()]);
+        _roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([Guid.CreateVersion7()]);
 
         await _handler.Handle(Command(null, null));
 
@@ -110,7 +124,9 @@ public sealed class RegisterHandlerTests
     [Fact]
     public async Task Handle_WithPhone_StoresPrimaryPhone()
     {
-        _roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.CreateVersion7()]);
+        _roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([Guid.CreateVersion7()]);
 
         await _handler.Handle(Command(phoneNumber: " +84901234567 "));
 

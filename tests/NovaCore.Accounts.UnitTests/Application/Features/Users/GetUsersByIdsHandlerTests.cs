@@ -15,36 +15,45 @@ public sealed class GetUsersByIdsHandlerTests
         var missing = Guid.CreateVersion7();
         var users = Substitute.For<IUserReadService>();
         var accounts = Substitute.For<IAccountReadService>();
-        users.GetDetailsAsync(Arg.Any<Guid[]>(), Arg.Any<CancellationToken>()).Returns(
-        [
-            new UserDetailDto(
-                found,
-                "jane",
-                "Jane Doe",
-                UserStatus.Active,
-                UserType.Customer,
-                "Jane",
-                null,
-                "Doe",
-                null,
-                Gender.Unknown,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                false,
-                null),
-        ]);
-        accounts.GetEmailsAsync(Arg.Any<Guid[]>(), Arg.Any<CancellationToken>())
-            .Returns(new Dictionary<Guid, string> { [found] = "jane@mail.com" });
-        accounts.GetRoleCodesAsync(found, Arg.Any<CancellationToken>()).Returns(["user"]);
+        users
+            .GetDetailsAsync(Arg.Any<Guid[]>(), Arg.Any<CancellationToken>())
+            .Returns(
+            [
+                new UserDetailDto(
+                    found,
+                    "jane",
+                    "Jane Doe",
+                    UserStatus.Active,
+                    UserType.Customer,
+                    "Jane",
+                    null,
+                    "Doe",
+                    null,
+                    Gender.Unknown,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    false,
+                    null),
+            ]);
+        accounts
+            .GetEmailsAsync(Arg.Any<Guid[]>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<Guid, string>
+            {
+                [found] = "jane@mail.com",
+            });
+        accounts
+            .GetRoleCodesAsync(found, Arg.Any<CancellationToken>())
+            .Returns(["user"]);
         var handler = new GetUsersByIdsHandler(users, accounts);
 
-        var result = await handler.Handle(new GetUsersByIdsQuery([found, missing, found]));
+        var result = await handler.Handle(
+            new GetUsersByIdsQuery([found, missing, found]));
 
         result.Length.ShouldBe(2);
         result[0].Found.ShouldBeTrue();

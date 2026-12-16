@@ -12,8 +12,18 @@ public sealed class PermissionCatalogChangedConsumerTests
             "tenant-service",
             [],
             [
-                new PermissionChange("tenant:view", "tenant", ["Role"], CatalogOperation.Upsert, []),
-                new PermissionChange("tenant:old", null, [], CatalogOperation.Remove, [])
+                new PermissionChange(
+                    "tenant:view",
+                    "tenant",
+                    ["Role"],
+                    CatalogOperation.Upsert,
+                    []),
+                new PermissionChange(
+                    "tenant:old",
+                    null,
+                    [],
+                    CatalogOperation.Remove,
+                    []),
             ]);
 
         var change = PermissionCatalogChangedConsumer.ToChange(received);
@@ -28,8 +38,15 @@ public sealed class PermissionCatalogChangedConsumerTests
         var received = new PermissionCatalogChangedIntegrationEvent(
             "tenant-service",
             [],
-            [new PermissionChange("tenant:view", null, ["Role"], CatalogOperation.Upsert, [])]);
+            [new PermissionChange(
+                "tenant:view",
+                null,
+                ["Role"],
+                CatalogOperation.Upsert,
+                [])]);
 
-        PermissionCatalogChangedConsumer.ToChange(received).Present.ShouldBeEmpty();
+        PermissionCatalogChangedConsumer.ToChange(received)
+            .Present
+            .ShouldBeEmpty();
     }
 }

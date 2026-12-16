@@ -6,9 +6,17 @@ namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;
 
 public sealed class AccountEmailVerificationTests
 {
-    private static readonly DateTime _now = new(2026, 12, 12, 8, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime _now = new(
+        2026,
+        12,
+        12,
+        8,
+        0,
+        0,
+        DateTimeKind.Utc);
 
-    private static Account CreateAccount(AccountStatus status = AccountStatus.Active) => Account.Create(
+    private static Account CreateAccount(
+        AccountStatus status = AccountStatus.Active) => Account.Create(
         Guid.CreateVersion7(),
         "user",
         Email.Create("user@novacore.local"),
@@ -64,9 +72,14 @@ public sealed class AccountEmailVerificationTests
     {
         var account = CreateAccount();
         account.ConfirmEmail();
-        account.RequestEmailChange(Email.Create("New@Mail.com"), "code", _now.AddMinutes(10));
+        account.RequestEmailChange(
+            Email.Create("New@Mail.com"),
+            "code",
+            _now.AddMinutes(10));
 
-        account.TryConfirmEmailChange("code", _now.AddMinutes(1)).ShouldBeTrue();
+        account
+            .TryConfirmEmailChange("code", _now.AddMinutes(1))
+            .ShouldBeTrue();
 
         account.Email.Value.ShouldBe("new@mail.com");
         account.PendingEmail.ShouldBeNull();
@@ -77,7 +90,10 @@ public sealed class AccountEmailVerificationTests
     {
         var account = CreateAccount();
         account.ConfirmEmail();
-        account.RequestEmailChange(Email.Create("new@mail.com"), "code", _now.AddMinutes(10));
+        account.RequestEmailChange(
+            Email.Create("new@mail.com"),
+            "code",
+            _now.AddMinutes(10));
 
         account.TryConfirmEmailChange("bad", _now).ShouldBeFalse();
 

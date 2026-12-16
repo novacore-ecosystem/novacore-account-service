@@ -38,14 +38,23 @@ public sealed class PasswordHandlersTests
             "hash");
         _account.ConfirmEmail();
 
-        _reads.FindByLoginAsync("jane", Arg.Any<CancellationToken>()).Returns(_account);
-        _reads.FindByIdAsync(_account.Id, Arg.Any<CancellationToken>()).Returns(_account);
+        _reads
+            .FindByLoginAsync("jane", Arg.Any<CancellationToken>())
+            .Returns(_account);
+        _reads
+            .FindByIdAsync(_account.Id, Arg.Any<CancellationToken>())
+            .Returns(_account);
         _verification.NewCode().Returns("123456");
-        _verification.HashCode(Arg.Any<string>()).Returns(x => "hash-" + x.Arg<string>());
+        _verification
+            .HashCode(Arg.Any<string>())
+            .Returns(x => "hash-" + x.Arg<string>());
         _passwords.Hash("new-password").Returns("new-hash");
         _currentUser.GetUserId().Returns(_account.Id);
         _unitOfWork
-            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .ExecuteTransactionAsync(
+                Arg.Any<Func<Task>>(),
+                Arg.Any<Func<Task>?>(),
+                Arg.Any<CancellationToken>())
             .Returns(async call =>
             {
                 await call.ArgAt<Func<Task>>(0)();
@@ -89,17 +98,26 @@ public sealed class PasswordHandlersTests
             "hash-123456",
             Arg.Any<TimeSpan>(),
             Arg.Any<CancellationToken>());
-        await _verification.Received(1).SendAsync("jane@mail.com", "123456", Arg.Any<CancellationToken>());
+        await _verification
+            .Received(1)
+            .SendAsync(
+                "jane@mail.com",
+                "123456",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Forgot_UnknownAccount_SendsNothing()
     {
-        _reads.FindByLoginAsync("ghost", Arg.Any<CancellationToken>()).Returns((Account?)null);
+        _reads
+            .FindByLoginAsync("ghost", Arg.Any<CancellationToken>())
+            .Returns((Account?)null);
 
         await ForgotHandler().Handle(new ForgotPasswordCommand("ghost"));
 
-        await _verification.DidNotReceiveWithAnyArgs().SendAsync(default!, default!, default);
+        await _verification
+            .DidNotReceiveWithAnyArgs()
+            .SendAsync(default!, default!, default);
     }
 
     [Fact]
@@ -107,38 +125,94 @@ public sealed class PasswordHandlersTests
     {
         await ForgotHandler().Handle(new ForgotPasswordCommand("jane"));
 
-        await _guard.Received(1).StartResendAsync(AuthCodePurpose.PasswordReset, "jane", Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .StartResendAsync(
+                AuthCodePurpose.PasswordReset,
+                "jane",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Reset_RightCode_ChangesPasswordAndRevokesSessions()
     {
-        _codes.TryConsumeAsync(_account.Id, "hash-123456", Arg.Any<CancellationToken>()).Returns(true);
+        _codes
+            .TryConsumeAsync(
+                _account.Id,
+                "hash-123456",
+                Arg.Any<CancellationToken>())
+            .Returns(true);
 
-        await ResetHandler().Handle(new ResetPasswordCommand("jane", "123456", "new-password"));
+        await ResetHandler()
+            .Handle(new ResetPasswordCommand(
+                "jane",
+                "123456",
+                "new-password"));
 
-        await _writes.Received(1).ChangePasswordAsync(_account.Id, "new-hash", Arg.Any<CancellationToken>());
-        await _sessions.Received(1).RevokeAllAsync(_account.Id, RevocationReason.PasswordChanged, Arg.Any<CancellationToken>());
-        await _guard.Received(1).ResetCodeAsync(AuthCodePurpose.PasswordReset, "jane", Arg.Any<CancellationToken>());
+        await _writes
+            .Received(1)
+            .ChangePasswordAsync(
+                _account.Id,
+                "new-hash",
+                Arg.Any<CancellationToken>());
+        await _sessions
+            .Received(1)
+            .RevokeAllAsync(
+                _account.Id,
+                RevocationReason.PasswordChanged,
+                Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .ResetCodeAsync(
+                AuthCodePurpose.PasswordReset,
+                "jane",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Reset_WrongCode_CountsTheFailureAndThrows()
     {
-        await Should.ThrowAsync<ValidationException>(() => ResetHandler().Handle(new ResetPasswordCommand("jane", "000000", "new-password")));
+        await Should.ThrowAsync<ValidationException>(() => ResetHandler()
+            .Handle(
+                new ResetPasswordCommand(
+                    "jane",
+                    "000000",
+                    "new-password")));
 
-        await _guard.Received(1).RegisterCodeFailureAsync(AuthCodePurpose.PasswordReset, "jane", Arg.Any<CancellationToken>());
-        await _writes.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default, default!, default);
+        await _guard
+            .Received(1)
+            .RegisterCodeFailureAsync(
+                AuthCodePurpose.PasswordReset,
+                "jane",
+                Arg.Any<CancellationToken>());
+        await _writes
+            .DidNotReceiveWithAnyArgs()
+            .ChangePasswordAsync(
+                default,
+                default!,
+                default);
     }
 
     [Fact]
     public async Task Reset_UnknownAccount_CountsTheFailureAndThrows()
     {
-        _reads.FindByLoginAsync("ghost", Arg.Any<CancellationToken>()).Returns((Account?)null);
+        _reads
+            .FindByLoginAsync("ghost", Arg.Any<CancellationToken>())
+            .Returns((Account?)null);
 
-        await Should.ThrowAsync<ValidationException>(() => ResetHandler().Handle(new ResetPasswordCommand("ghost", "123456", "new-password")));
+        await Should.ThrowAsync<ValidationException>(() => ResetHandler()
+            .Handle(
+                new ResetPasswordCommand(
+                    "ghost",
+                    "123456",
+                    "new-password")));
 
-        await _guard.Received(1).RegisterCodeFailureAsync(AuthCodePurpose.PasswordReset, "ghost", Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .RegisterCodeFailureAsync(
+                AuthCodePurpose.PasswordReset,
+                "ghost",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -146,10 +220,20 @@ public sealed class PasswordHandlersTests
     {
         _passwords.Verify("hash", "wrong").Returns(false);
 
-        await Should.ThrowAsync<UnauthorizedException>(() => ChangeHandler().Handle(new ChangePasswordCommand("wrong", "new-password")));
+        await Should.ThrowAsync<UnauthorizedException>(() => ChangeHandler()
+            .Handle(new ChangePasswordCommand("wrong", "new-password")));
 
-        await _guard.Received(1).RegisterLoginFailureAsync(_account.Id.ToString(), Arg.Any<CancellationToken>());
-        await _writes.DidNotReceiveWithAnyArgs().ChangePasswordAsync(default, default!, default);
+        await _guard
+            .Received(1)
+            .RegisterLoginFailureAsync(
+                _account.Id.ToString(),
+                Arg.Any<CancellationToken>());
+        await _writes
+            .DidNotReceiveWithAnyArgs()
+            .ChangePasswordAsync(
+                default,
+                default!,
+                default);
     }
 
     [Fact]
@@ -157,16 +241,28 @@ public sealed class PasswordHandlersTests
     {
         _passwords.Verify("hash", "secret").Returns(true);
 
-        await ChangeHandler().Handle(new ChangePasswordCommand("secret", "new-password"));
+        await ChangeHandler()
+            .Handle(new ChangePasswordCommand("secret", "new-password"));
 
-        await _writes.Received(1).ChangePasswordAsync(_account.Id, "new-hash", Arg.Any<CancellationToken>());
-        await _sessions.Received(1).RevokeAllAsync(_account.Id, RevocationReason.PasswordChanged, Arg.Any<CancellationToken>());
+        await _writes
+            .Received(1)
+            .ChangePasswordAsync(
+                _account.Id,
+                "new-hash",
+                Arg.Any<CancellationToken>());
+        await _sessions
+            .Received(1)
+            .RevokeAllAsync(
+                _account.Id,
+                RevocationReason.PasswordChanged,
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public void ChangePasswordValidator_SamePassword_Fails()
     {
-        var result = new ChangePasswordValidator().Validate(new ChangePasswordCommand("same-password", "same-password"));
+        var result = new ChangePasswordValidator().Validate(
+            new ChangePasswordCommand("same-password", "same-password"));
 
         result.IsValid.ShouldBeFalse();
     }

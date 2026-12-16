@@ -38,6 +38,8 @@ public sealed class AccountTests
 
         account.ReplaceRoles([kept, added]);
 
-        account.Roles.Select(x => x.RoleId).ShouldBe([kept, added], ignoreOrder: true);
+        account.Roles
+            .Select(x => x.RoleId)
+            .ShouldBe([kept, added], ignoreOrder: true);
     }
 }

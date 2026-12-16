@@ -20,9 +20,13 @@ public sealed class AvatarAndSuggestionTests
     public async Task UpdateAvatar_NotSignedIn_ThrowsUnauthorized()
     {
         _currentUser.GetUserId().Returns((Guid?)null);
-        var handler = new UpdateAvatarHandler(_currentUser, _writes, _snapshots);
+        var handler = new UpdateAvatarHandler(
+            _currentUser,
+            _writes,
+            _snapshots);
 
-        await Should.ThrowAsync<UnauthorizedException>(() => handler.Handle(new UpdateAvatarCommand(Guid.NewGuid(), null)));
+        await Should.ThrowAsync<UnauthorizedException>(() => handler.Handle(
+            new UpdateAvatarCommand(Guid.NewGuid(), null)));
     }
 
     [Fact]
@@ -31,7 +35,10 @@ public sealed class AvatarAndSuggestionTests
         var id = Guid.CreateVersion7();
         var mediaId = Guid.CreateVersion7();
         _currentUser.GetUserId().Returns(id);
-        var handler = new UpdateAvatarHandler(_currentUser, _writes, _snapshots);
+        var handler = new UpdateAvatarHandler(
+            _currentUser,
+            _writes,
+            _snapshots);
 
         await handler.Handle(new UpdateAvatarCommand(mediaId, null));
 
@@ -40,7 +47,9 @@ public sealed class AvatarAndSuggestionTests
             mediaId,
             null,
             Arg.Any<CancellationToken>());
-        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
+        await _snapshots
+            .Received(1)
+            .InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -48,18 +57,29 @@ public sealed class AvatarAndSuggestionTests
     {
         var id = Guid.CreateVersion7();
         _currentUser.GetUserId().Returns(id);
-        var handler = new RemoveAvatarHandler(_currentUser, _writes, _snapshots);
+        var handler = new RemoveAvatarHandler(
+            _currentUser,
+            _writes,
+            _snapshots);
 
         await handler.Handle(new RemoveAvatarCommand());
 
-        await _writes.Received(1).RemoveAvatarAsync(id, Arg.Any<CancellationToken>());
-        await _snapshots.Received(1).InvalidateAsync(id, Arg.Any<CancellationToken>());
+        await _writes
+            .Received(1)
+            .RemoveAvatarAsync(id, Arg.Any<CancellationToken>());
+        await _snapshots
+            .Received(1)
+            .InvalidateAsync(id, Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task SuggestUsers_TrimsTheKeywordAndPassesTheFilters()
     {
-        UserSuggestionDto[] items = [new(Guid.NewGuid(), "jane", "Jane", null)];
+        UserSuggestionDto[] items = [new(
+            Guid.NewGuid(),
+            "jane",
+            "Jane",
+            null)];
         _reads.SuggestAsync(
             "ja",
             Arg.Any<string[]>(),
@@ -67,7 +87,8 @@ public sealed class AvatarAndSuggestionTests
             Arg.Any<CancellationToken>()).Returns(items);
         var handler = new SuggestUsersHandler(_reads);
 
-        var result = await handler.Handle(new SuggestUsersQuery(" ja ", ["user"], 5));
+        var result = await handler.Handle(
+            new SuggestUsersQuery(" ja ", ["user"], 5));
 
         result.ShouldBe(items);
     }
@@ -80,7 +101,8 @@ public sealed class AvatarAndSuggestionTests
         string keyword,
         int limit)
     {
-        var result = new SuggestUsersValidator().Validate(new SuggestUsersQuery(keyword, [], limit));
+        var result = new SuggestUsersValidator().Validate(
+            new SuggestUsersQuery(keyword, [], limit));
 
         result.IsValid.ShouldBeFalse();
     }

@@ -24,7 +24,9 @@ public sealed class LoginHandlerTests
 
     public LoginHandlerTests()
     {
-        _settings.GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(ClientSettings.Default);
+        _settings
+            .GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(ClientSettings.Default);
         _handler = new LoginHandler(
         _accounts,
         _apps,
@@ -37,12 +39,18 @@ public sealed class LoginHandlerTests
         AuthTestSupport.Options());
     }
 
-    private static LoginCommand Command() => new(" Root ", "secret", "127.0.0.1", "agent");
+    private static LoginCommand Command() => new(
+        " Root ",
+        "secret",
+        "127.0.0.1",
+        "agent");
 
     [Fact]
     public async Task Handle_UnknownAccount_ThrowsUnauthorized()
     {
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns((Account?)null);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns((Account?)null);
 
         await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(Command()));
     }
@@ -51,7 +59,9 @@ public sealed class LoginHandlerTests
     public async Task Handle_WrongPassword_RecordsFailureAndThrows()
     {
         var account = AuthTestSupport.CreateAccount();
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
         _passwords.Verify("hash", "secret").Returns(false);
 
         await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(Command()));
@@ -64,29 +74,49 @@ public sealed class LoginHandlerTests
             null,
             null,
             Arg.Any<CancellationToken>());
-        await _guard.Received(1).RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
-        await _sessions.DidNotReceiveWithAnyArgs().OpenAsync(default, default!, default, default, default!, default, default, default, default);
+        await _guard
+            .Received(1)
+            .RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
+        await _sessions
+            .DidNotReceiveWithAnyArgs()
+            .OpenAsync(
+                default,
+                default!,
+                default,
+                default,
+                default!,
+                default,
+                default,
+                default,
+                default);
     }
 
     [Fact]
     public async Task Handle_SignInPaused_ThrowsTooManyRequestsBeforeReadingTheAccount()
     {
-        _guard.EnsureLoginAllowedAsync("root", Arg.Any<CancellationToken>())
+        _guard
+            .EnsureLoginAllowedAsync("root", Arg.Any<CancellationToken>())
             .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromMinutes(5)));
 
         await Should.ThrowAsync<TooManyRequestsException>(() => _handler.Handle(Command()));
 
-        await _accounts.DidNotReceiveWithAnyArgs().FindByLoginAsync(default!, default);
+        await _accounts
+            .DidNotReceiveWithAnyArgs()
+            .FindByLoginAsync(default!, default);
     }
 
     [Fact]
     public async Task Handle_UnknownAccount_CountsTheFailure()
     {
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns((Account?)null);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns((Account?)null);
 
         await Should.ThrowAsync<UnauthorizedException>(() => _handler.Handle(Command()));
 
-        await _guard.Received(1).RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .RegisterLoginFailureAsync("root", Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -94,7 +124,9 @@ public sealed class LoginHandlerTests
     {
         var account = AuthTestSupport.CreateAccount();
         account.Lock();
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
         _passwords.Verify("hash", "secret").Returns(true);
 
         await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
@@ -103,8 +135,14 @@ public sealed class LoginHandlerTests
     [Fact]
     public async Task Handle_EmailNotConfirmed_ThrowsForbiddenWithClearMessage()
     {
-        var account = Account.Create(Guid.CreateVersion7(), "root", Email.Create("root@novacore.local"), "hash");
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "root",
+            Email.Create("root@novacore.local"),
+            "hash");
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
         _passwords.Verify("hash", "secret").Returns(true);
 
         var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
@@ -115,9 +153,16 @@ public sealed class LoginHandlerTests
     [Fact]
     public async Task Handle_WaitingForApproval_ThrowsForbiddenWithClearMessage()
     {
-        var account = Account.Create(Guid.CreateVersion7(), "root", Email.Create("root@novacore.local"), "hash", AccountStatus.PendingApproval);
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "root",
+            Email.Create("root@novacore.local"),
+            "hash",
+            AccountStatus.PendingApproval);
         account.ConfirmEmail();
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
         _passwords.Verify("hash", "secret").Returns(true);
 
         var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command()));
@@ -130,10 +175,28 @@ public sealed class LoginHandlerTests
     private Account SignInToApp(AccountApp? link)
     {
         var account = AuthTestSupport.CreateAccount();
-        _settings.GetAsync("key", Arg.Any<CancellationToken>()).Returns(new ClientSettings("1", null, _appId, Guid.CreateVersion7()));
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
-        _accounts.GetEffectivePermissionsAsync(account.Id, Arg.Any<CancellationToken>()).Returns([]);
-        _apps.FindAsync(account.Id, _appId, Arg.Any<CancellationToken>()).Returns(link);
+        _settings
+            .GetAsync("key", Arg.Any<CancellationToken>())
+            .Returns(
+                new ClientSettings(
+                    "1",
+                    null,
+                    _appId,
+                    Guid.CreateVersion7()));
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
+        _accounts
+            .GetEffectivePermissionsAsync(
+                account.Id,
+                Arg.Any<CancellationToken>())
+            .Returns([]);
+        _apps
+            .FindAsync(
+                account.Id,
+                _appId,
+                Arg.Any<CancellationToken>())
+            .Returns(link);
         _passwords.Verify("hash", "secret").Returns(true);
 
         return account;
@@ -144,16 +207,25 @@ public sealed class LoginHandlerTests
     {
         SignInToApp(null);
 
-        await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command() with { ClientKey = "key" }));
+        await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(
+            Command() with { ClientKey = "key" }));
     }
 
     [Fact]
     public async Task Handle_AppLinkPending_ThrowsForbidden()
     {
-        SignInToApp(AccountApp.CreatePending(Guid.CreateVersion7(), _appId, null, "app-hash", "code", DateTime.UtcNow.AddMinutes(5)));
+        SignInToApp(
+            AccountApp.CreatePending(
+                Guid.CreateVersion7(),
+                _appId,
+                null,
+                "app-hash",
+                "code",
+                DateTime.UtcNow.AddMinutes(5)));
         _passwords.Verify("app-hash", "secret").Returns(true);
 
-        var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(Command() with { ClientKey = "key" }));
+        var error = await Should.ThrowAsync<ForbiddenException>(() => _handler.Handle(
+            Command() with { ClientKey = "key" }));
 
         error.Message.ShouldContain("not verified");
     }
@@ -162,12 +234,22 @@ public sealed class LoginHandlerTests
     public async Task Handle_ActiveLinkWithOwnPassword_UsesTheAppPassword()
     {
         var account = SignInToApp(null);
-        _apps.FindAsync(account.Id, _appId, Arg.Any<CancellationToken>())
-            .Returns(AccountApp.CreateActive(account.Id, _appId, null, "app-hash"));
+        _apps
+            .FindAsync(
+                account.Id,
+                _appId,
+                Arg.Any<CancellationToken>())
+            .Returns(
+                AccountApp.CreateActive(
+                    account.Id,
+                    _appId,
+                    null,
+                    "app-hash"));
         _passwords.Verify("app-hash", "secret").Returns(true);
         _passwords.Verify("hash", "secret").Returns(false);
 
-        var result = await _handler.Handle(Command() with { ClientKey = "key" });
+        var result = await _handler.Handle(
+            Command() with { ClientKey = "key" });
 
         result.AccessToken.ShouldBe("access");
     }
@@ -176,15 +258,23 @@ public sealed class LoginHandlerTests
     public async Task Handle_ValidCredentials_OpensSessionAndReturnsTokens()
     {
         var account = AuthTestSupport.CreateAccount();
-        _accounts.FindByLoginAsync("root", Arg.Any<CancellationToken>()).Returns(account);
-        _accounts.GetEffectivePermissionsAsync(account.Id, Arg.Any<CancellationToken>()).Returns(["role:view"]);
+        _accounts
+            .FindByLoginAsync("root", Arg.Any<CancellationToken>())
+            .Returns(account);
+        _accounts
+            .GetEffectivePermissionsAsync(
+                account.Id,
+                Arg.Any<CancellationToken>())
+            .Returns(["role:view"]);
         _passwords.Verify("hash", "secret").Returns(true);
 
         var result = await _handler.Handle(Command());
 
         result.AccessToken.ShouldBe("access");
         result.RefreshToken.ShouldBe("refresh");
-        await _guard.Received(1).ResetLoginAsync("root", Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .ResetLoginAsync("root", Arg.Any<CancellationToken>());
         await _sessions.Received(1).OpenAsync(
             account.Id,
             "127.0.0.1",

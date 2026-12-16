@@ -64,9 +64,14 @@ public sealed partial class EndpointConventionTests
     {
         var root = FindServiceRoot();
         var files = Directory
-            .EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
-            .Where(x => x.Contains(Path.DirectorySeparatorChar + "Endpoints" + Path.DirectorySeparatorChar))
-            .Where(x => !x.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            .EnumerateFiles(
+                Path.Combine(root, "src"),
+                "*.cs",
+                SearchOption.AllDirectories)
+            .Where(x => x.Contains(
+                Path.DirectorySeparatorChar + "Endpoints" + Path.DirectorySeparatorChar))
+            .Where(x => !x.Contains(
+                Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
             .Select(ReadFile)
             .OfType<EndpointFile>();
 
@@ -96,7 +101,8 @@ public sealed partial class EndpointConventionTests
         while (directory is not null && directory.GetFiles("*.slnx").Length == 0)
             directory = directory.Parent;
 
-        return directory?.FullName ?? throw new DirectoryNotFoundException("Service root with a .slnx file was not found.");
+        return directory?.FullName
+            ?? throw new DirectoryNotFoundException("Service root with a .slnx file was not found.");
     }
 
     [GeneratedRegex("app\\s*\\.Map(?:Get|Post|Put|Delete|Patch)\\(\\s*\"([^\"]+)\"")]
@@ -109,6 +115,8 @@ public sealed partial class EndpointConventionTests
         bool RequiresPermissions,
         bool IsAnonymous)
     {
-        public bool IsAdminRoute => Route == _adminPrefix || Route.StartsWith(_adminPrefix + "/", StringComparison.Ordinal);
+        public bool IsAdminRoute => Route == _adminPrefix || Route.StartsWith(
+            _adminPrefix + "/",
+            StringComparison.Ordinal);
     }
 }

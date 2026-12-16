@@ -10,7 +10,9 @@ public sealed class LogoutHandlerTests
     public async Task Handle_RevokesTokenByHash()
     {
         var sessions = Substitute.For<ISessionWriteService>();
-        var handler = new LogoutHandler(sessions, AuthTestSupport.CreateFactory());
+        var handler = new LogoutHandler(
+            sessions,
+            AuthTestSupport.CreateFactory());
 
         await handler.Handle(new LogoutCommand("token"));
 

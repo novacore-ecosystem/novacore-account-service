@@ -30,9 +30,15 @@ public sealed class EmailVerificationHandlersTests
     public EmailVerificationHandlersTests()
     {
         _verification.NewCode().Returns("123456");
-        _verification.HashCode(Arg.Any<string>()).Returns(x => "hash-" + x.Arg<string>());
-        _reads.FindByLoginAsync("jane", Arg.Any<CancellationToken>()).Returns(_account);
-        _reads.FindByIdAsync(_account.Id, Arg.Any<CancellationToken>()).Returns(_account);
+        _verification
+            .HashCode(Arg.Any<string>())
+            .Returns(x => "hash-" + x.Arg<string>());
+        _reads
+            .FindByLoginAsync("jane", Arg.Any<CancellationToken>())
+            .Returns(_account);
+        _reads
+            .FindByIdAsync(_account.Id, Arg.Any<CancellationToken>())
+            .Returns(_account);
     }
 
     private ConfirmEmailHandler ConfirmHandler() => new(
@@ -54,70 +60,115 @@ public sealed class EmailVerificationHandlersTests
     public async Task Confirm_RightCode_AsksTheServiceToConfirm()
     {
         _writes
-            .ConfirmEmailAsync(_account.Id, "hash-123456", Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .ConfirmEmailAsync(
+                _account.Id,
+                "hash-123456",
+                Arg.Any<DateTime>(),
+                Arg.Any<CancellationToken>())
             .Returns(true);
 
-        await Should.NotThrowAsync(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456")));
+        await Should.NotThrowAsync(() => ConfirmHandler()
+            .Handle(new ConfirmEmailCommand("jane", "123456")));
     }
 
     [Fact]
     public async Task Confirm_WrongCode_ThrowsValidation()
     {
-        await Should.ThrowAsync<ValidationException>(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "000000")));
+        await Should.ThrowAsync<ValidationException>(() => ConfirmHandler()
+            .Handle(new ConfirmEmailCommand("jane", "000000")));
 
-        await _guard.Received(1).RegisterCodeFailureAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>());
+        await _guard
+            .Received(1)
+            .RegisterCodeFailureAsync(
+                AuthCodePurpose.EmailConfirmation,
+                "jane",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Confirm_CodeEntryPaused_ThrowsTooManyRequests()
     {
-        _guard.EnsureCodeAllowedAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>())
+        _guard
+            .EnsureCodeAllowedAsync(
+                AuthCodePurpose.EmailConfirmation,
+                "jane",
+                Arg.Any<CancellationToken>())
             .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromMinutes(1)));
 
-        await Should.ThrowAsync<TooManyRequestsException>(() => ConfirmHandler().Handle(new ConfirmEmailCommand("jane", "123456")));
+        await Should.ThrowAsync<TooManyRequestsException>(() => ConfirmHandler()
+            .Handle(new ConfirmEmailCommand("jane", "123456")));
 
-        await _writes.DidNotReceiveWithAnyArgs().ConfirmEmailAsync(default, default!, default, default);
+        await _writes
+            .DidNotReceiveWithAnyArgs()
+            .ConfirmEmailAsync(
+                default,
+                default!,
+                default,
+                default);
     }
 
     [Fact]
     public async Task Resend_TooSoon_ThrowsTooManyRequestsWithoutSending()
     {
-        _guard.StartResendAsync(AuthCodePurpose.EmailConfirmation, "jane", Arg.Any<CancellationToken>())
-            .ThrowsAsync(new TooManyRequestsException(TimeSpan.FromSeconds(30)));
+        _guard
+            .StartResendAsync(
+                AuthCodePurpose.EmailConfirmation,
+                "jane",
+                Arg.Any<CancellationToken>())
+            .ThrowsAsync(
+                new TooManyRequestsException(TimeSpan.FromSeconds(30)));
 
-        await Should.ThrowAsync<TooManyRequestsException>(() => ResendHandler().Handle(new ResendEmailVerificationCommand("jane")));
+        await Should.ThrowAsync<TooManyRequestsException>(() => ResendHandler()
+            .Handle(new ResendEmailVerificationCommand("jane")));
 
-        await _verification.DidNotReceiveWithAnyArgs().SendAsync(default!, default!, default);
+        await _verification
+            .DidNotReceiveWithAnyArgs()
+            .SendAsync(default!, default!, default);
     }
 
     [Fact]
     public async Task Resend_UnknownAccount_DoesNothing()
     {
-        _reads.FindByLoginAsync("ghost", Arg.Any<CancellationToken>()).Returns((Account?)null);
+        _reads
+            .FindByLoginAsync("ghost", Arg.Any<CancellationToken>())
+            .Returns((Account?)null);
 
-        await ResendHandler().Handle(new ResendEmailVerificationCommand("ghost"));
+        await ResendHandler()
+            .Handle(new ResendEmailVerificationCommand("ghost"));
 
-        await _verification.DidNotReceiveWithAnyArgs().SendAsync(default!, default!, default);
+        await _verification
+            .DidNotReceiveWithAnyArgs()
+            .SendAsync(default!, default!, default);
     }
 
     [Fact]
     public async Task Resend_Unverified_IssuesAndSendsNewCode()
     {
-        await ResendHandler().Handle(new ResendEmailVerificationCommand("jane"));
+        await ResendHandler()
+            .Handle(new ResendEmailVerificationCommand("jane"));
 
         await _writes.Received(1).IssueEmailVerificationAsync(
             _account.Id,
             "hash-123456",
             Arg.Any<DateTime>(),
             Arg.Any<CancellationToken>());
-        await _verification.Received(1).SendAsync("jane@mail.com", "123456", Arg.Any<CancellationToken>());
+        await _verification
+            .Received(1)
+            .SendAsync(
+                "jane@mail.com",
+                "123456",
+                Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Approve_ExistingAccount_AsksTheServiceToApprove()
     {
-        await new ApproveAccountHandler(_reads, _writes).Handle(new ApproveAccountCommand(_account.Id));
+        await new ApproveAccountHandler(
+            _reads,
+            _writes).Handle(new ApproveAccountCommand(_account.Id));
 
-        await _writes.Received(1).ApproveAsync(_account.Id, Arg.Any<CancellationToken>());
+        await _writes
+            .Received(1)
+            .ApproveAsync(_account.Id, Arg.Any<CancellationToken>());
     }
 }

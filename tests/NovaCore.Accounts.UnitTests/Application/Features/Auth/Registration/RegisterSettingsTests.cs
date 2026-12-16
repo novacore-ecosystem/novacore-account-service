@@ -24,12 +24,17 @@ public sealed class RegisterSettingsTests
     public RegisterSettingsTests()
     {
         var roles = Substitute.For<IRoleReadService>();
-        roles.FindDefaultIdsAsync(Arg.Any<CancellationToken>()).Returns([Guid.CreateVersion7()]);
+        roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([Guid.CreateVersion7()]);
         var passwords = Substitute.For<IPasswordService>();
         passwords.Hash(Arg.Any<string>()).Returns("hashed");
         var unitOfWork = Substitute.For<IUnitOfWork>();
         unitOfWork
-            .ExecuteTransactionAsync(Arg.Any<Func<Task>>(), Arg.Any<Func<Task>?>(), Arg.Any<CancellationToken>())
+            .ExecuteTransactionAsync(
+                Arg.Any<Func<Task>>(),
+                Arg.Any<Func<Task>?>(),
+                Arg.Any<CancellationToken>())
             .Returns(async call =>
             {
                 await call.ArgAt<Func<Task>>(0)();
@@ -66,12 +71,17 @@ public sealed class RegisterSettingsTests
         "key");
 
     private void Settings(RegistrationSettings registration)
-        => _settings.GetAsync("key", Arg.Any<CancellationToken>()).Returns(new ClientSettings("1", registration));
+        => _settings
+            .GetAsync("key", Arg.Any<CancellationToken>())
+            .Returns(new ClientSettings("1", registration));
 
     [Fact]
     public async Task Handle_RequiredDisplayNameMissing_ThrowsValidation()
     {
-        Settings(new RegistrationSettings(null, new RegistrationFields(new FieldRule(true, null), null)));
+        Settings(
+            new RegistrationSettings(
+                null,
+                new RegistrationFields(new FieldRule(true, null), null)));
 
         await Should.ThrowAsync<ValidationException>(() => _handler.Handle(Command()));
     }
@@ -79,7 +89,12 @@ public sealed class RegisterSettingsTests
     [Fact]
     public async Task Handle_RequiredAfterSignIn_DoesNotBlockRegistration()
     {
-        Settings(new RegistrationSettings(null, new RegistrationFields(null, new FieldRule(true, FieldTiming.AfterSignIn))));
+        Settings(
+            new RegistrationSettings(
+                null,
+                new RegistrationFields(
+                    null,
+                    new FieldRule(true, FieldTiming.AfterSignIn))));
 
         await Should.NotThrowAsync(() => _handler.Handle(Command()));
     }
@@ -106,6 +121,11 @@ public sealed class RegisterSettingsTests
         await _accountWrites.Received(1).AddAsync(
             Arg.Is<Account>(x => x!.EmailVerificationCodeHash == "code-hash"),
             Arg.Any<CancellationToken>());
-        await _verification.Received(1).SendAsync("jane@mail.com", "123456", Arg.Any<CancellationToken>());
+        await _verification
+            .Received(1)
+            .SendAsync(
+                "jane@mail.com",
+                "123456",
+                Arg.Any<CancellationToken>());
     }
 }

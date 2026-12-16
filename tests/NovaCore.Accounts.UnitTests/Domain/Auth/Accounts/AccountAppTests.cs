@@ -6,7 +6,8 @@ namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;
 
 public sealed class AccountAppTests
 {
-    private static AccountApp CreatePending(DateTime? expiresAt = null) => AccountApp.CreatePending(
+    private static AccountApp CreatePending(
+        DateTime? expiresAt = null) => AccountApp.CreatePending(
         Guid.CreateVersion7(),
         Guid.CreateVersion7(),
         null,
@@ -17,7 +18,9 @@ public sealed class AccountAppTests
     [Fact]
     public void CreateActive_CanSignInWithoutOwnPassword()
     {
-        var link = AccountApp.CreateActive(Guid.CreateVersion7(), Guid.CreateVersion7());
+        var link = AccountApp.CreateActive(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7());
 
         link.CanSignIn().ShouldBeTrue();
         link.PasswordHash.ShouldBeNull();
@@ -76,20 +79,28 @@ public sealed class AccountAppTests
 
     [Fact]
     public void CanResend_PendingLink_IsTrue()
-        => CreatePending().CanResend().ShouldBeTrue();
+        => CreatePending()
+            .CanResend()
+            .ShouldBeTrue();
 
     [Fact]
     public void Resend_OnActiveLink_Throws()
     {
-        var link = AccountApp.CreateActive(Guid.CreateVersion7(), Guid.CreateVersion7());
+        var link = AccountApp.CreateActive(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7());
 
-        Should.Throw<Exception>(() => link.Resend("c", DateTime.UtcNow.AddMinutes(1)));
+        Should.Throw<Exception>(() => link.Resend(
+            "c",
+            DateTime.UtcNow.AddMinutes(1)));
     }
 
     [Fact]
     public void DisableThenEnable_RestoresSignIn()
     {
-        var link = AccountApp.CreateActive(Guid.CreateVersion7(), Guid.CreateVersion7());
+        var link = AccountApp.CreateActive(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7());
 
         link.Disable();
         link.CanSignIn().ShouldBeFalse();
@@ -101,7 +112,11 @@ public sealed class AccountAppTests
     [Fact]
     public void ClearPassword_FallsBackToAccountPassword()
     {
-        var link = AccountApp.CreateActive(Guid.CreateVersion7(), Guid.CreateVersion7(), null, "pw");
+        var link = AccountApp.CreateActive(
+            Guid.CreateVersion7(),
+            Guid.CreateVersion7(),
+            null,
+            "pw");
 
         link.ClearPassword();
 
@@ -113,6 +128,8 @@ public sealed class AccountAppTests
     {
         var metadata = MetadataBase.FromJson<AccountAppMetadata>("{\"theme\":\"dark\"}");
 
-        MetadataBase.FromJson<AccountAppMetadata>(metadata.ToJson()).ToDictionary().ShouldContainKey("theme");
+        MetadataBase.FromJson<AccountAppMetadata>(metadata.ToJson())
+            .ToDictionary()
+            .ShouldContainKey("theme");
     }
 }
