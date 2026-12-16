@@ -99,7 +99,7 @@ public sealed partial class EndpointConventionTests
         return directory?.FullName ?? throw new DirectoryNotFoundException("Service root with a .slnx file was not found.");
     }
 
-    [GeneratedRegex("app\\.Map(?:Get|Post|Put|Delete|Patch)\\(\\s*\"([^\"]+)\"")]
+    [GeneratedRegex("app\\s*\\.Map(?:Get|Post|Put|Delete|Patch)\\(\\s*\"([^\"]+)\"")]
     private static partial Regex RouteRegex();
 
     private sealed record EndpointFile(
