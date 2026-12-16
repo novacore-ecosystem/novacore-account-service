@@ -334,7 +334,8 @@ public sealed class User : AggregateRoot<Guid>, IAuditable, ISoftDeleteEntity
     /// <param name="contactType">Channel</param>
     private void ClearPrimary(ContactType contactType)
     {
-        foreach (var contact in Contacts.Where(x => x.ContactType == contactType && x.IsPrimary))
+        var primaryContacts = Contacts.Where(x => x.ContactType == contactType && x.IsPrimary);
+        foreach (var contact in primaryContacts)
             contact.SetPrimary(false);
     }
 

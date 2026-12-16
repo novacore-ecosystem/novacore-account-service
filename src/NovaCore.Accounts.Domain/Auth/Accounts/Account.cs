@@ -324,10 +324,13 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     /// <param name="roleIds">Wanted role ids</param>
     public void ReplaceRoles(IReadOnlyCollection<Guid> roleIds)
     {
-        foreach (var role in Roles.Where(x => !roleIds.Contains(x.RoleId)).ToList())
+        var removedRoles = Roles.Where(x => !roleIds.Contains(x.RoleId))
+            .ToList();
+        foreach (var role in removedRoles)
             Roles.Remove(role);
 
-        foreach (var roleId in roleIds.Where(id => Roles.All(x => x.RoleId != id)))
+        var addedRoleIds = roleIds.Where(id => Roles.All(x => x.RoleId != id));
+        foreach (var roleId in addedRoleIds)
             Roles.Add(AccountRole.Create(Id, roleId));
     }
 
