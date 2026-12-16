@@ -3,7 +3,8 @@ using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.TranslateRole;
 
-public sealed class TranslateRoleHandler(IRoleWriteService roleWriteService) : ICommandHandler<TranslateRoleCommand>
+public sealed class TranslateRoleHandler(
+    IRoleWriteService roleWriteService) : ICommandHandler<TranslateRoleCommand>
 {
     public async Task Handle(
         TranslateRoleCommand request,

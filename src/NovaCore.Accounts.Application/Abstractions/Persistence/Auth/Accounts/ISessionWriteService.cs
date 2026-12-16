@@ -5,7 +5,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 public interface ISessionWriteService
 {
     /// <summary>
-    /// Records a refused sign in.
+    /// Records a refused sign in
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="ipAddress">Address of the caller</param>
@@ -23,7 +23,7 @@ public interface ISessionWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Records a successful sign in and opens a session with its refresh token.
+    /// Records a successful sign in and opens a session with its refresh token
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="ipAddress">Address of the caller</param>
@@ -45,7 +45,7 @@ public interface ISessionWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Replaces a refresh token with a new one in the same session.
+    /// Replaces a refresh token with a new one in the same session
     /// </summary>
     /// <param name="refreshTokenId">Token being replaced</param>
     /// <param name="jwtId">Id of the new access token</param>
@@ -59,7 +59,7 @@ public interface ISessionWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Revokes a refresh token and ends its session.
+    /// Revokes a refresh token and ends its session
     /// </summary>
     /// <param name="refreshTokenHash">Hash of the refresh token</param>
     /// <param name="reason">Why it is revoked</param>
@@ -69,7 +69,7 @@ public interface ISessionWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Revokes every refresh token of an account and ends its sessions.
+    /// Revokes every refresh token of an account and ends its sessions
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="reason">Why they are revoked</param>

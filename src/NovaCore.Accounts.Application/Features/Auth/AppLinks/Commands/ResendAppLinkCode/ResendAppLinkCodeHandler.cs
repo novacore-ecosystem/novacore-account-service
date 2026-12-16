@@ -24,7 +24,9 @@ public sealed class ResendAppLinkCodeHandler(
         ResendAppLinkCodeCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
 
         var username = Account.NormalizeUsername(request.Identifier);
 
@@ -45,7 +47,10 @@ public sealed class ResendAppLinkCodeHandler(
 
         var code = emailVerificationService.NewCode();
         var codeHash = emailVerificationService.HashCode(code);
-        var expiresAt = timeProvider.GetUtcNow().UtcDateTime.Add(_settings.EmailVerificationLifetime);
+        var expiresAt = timeProvider
+            .GetUtcNow()
+            .UtcDateTime
+            .Add(_settings.EmailVerificationLifetime);
 
         await accountAppWriteService.ResendCodeAsync(
             link.Id,

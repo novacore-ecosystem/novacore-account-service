@@ -35,7 +35,8 @@ public sealed class PrivilegeGuard(
         Guid targetId,
         CancellationToken ct = default)
     {
-        var actorId = currentUser.GetUserId() ?? throw new UnauthorizedException();
+        var actorId = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
         if (actorId == targetId)
             throw new ForbiddenException("You cannot apply this change to your own account.");
 
@@ -49,14 +50,18 @@ public sealed class PrivilegeGuard(
         Guid roleId,
         CancellationToken ct = default)
     {
-        var isStaticRole = await protectedSubjects.IsStaticRoleAsync(roleId, ct);
+        var isStaticRole = await protectedSubjects.IsStaticRoleAsync(
+            roleId,
+            ct);
         if (isStaticRole)
             EnsureRoot("delete a static role");
     }
 
     /// <summary>
-    /// Whether the caller holds the root permission.
+    /// Whether the caller holds the root permission
     /// </summary>
     /// <returns>True for root</returns>
-    private bool IsRoot() => currentUser.GetPermissions().Contains(PlatformPermissions.Root);
+    private bool IsRoot() => currentUser
+        .GetPermissions()
+        .Contains(PlatformPermissions.Root);
 }

@@ -32,7 +32,9 @@ public sealed class RequestEmailChangeHandler(
         var subject = id.ToString();
         await attemptGuard.EnsureLoginAllowedAsync(subject, ct);
 
-        var isPasswordValid = passwordService.Verify(account.PasswordHash, request.Password);
+        var isPasswordValid = passwordService.Verify(
+            account.PasswordHash,
+            request.Password);
         if (!isPasswordValid)
         {
             await attemptGuard.RegisterLoginFailureAsync(subject, ct);
@@ -43,7 +45,9 @@ public sealed class RequestEmailChangeHandler(
         await attemptGuard.ResetLoginAsync(subject, ct);
 
         var newEmail = Email.Create(request.NewEmail.Trim());
-        var takenBy = await accountReadService.FindIdByEmailAsync(newEmail.Value, ct);
+        var takenBy = await accountReadService.FindIdByEmailAsync(
+            newEmail.Value,
+            ct);
         if (takenBy is not null)
             throw new ConflictException("Email is already registered.");
 

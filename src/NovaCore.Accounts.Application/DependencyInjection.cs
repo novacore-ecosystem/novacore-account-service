@@ -10,11 +10,12 @@ namespace NovaCore.Accounts.Application;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers the use cases.
+    /// Registers the use cases
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
     {
         var assembly = typeof(DependencyInjection).Assembly;
         services.AddMediatR(config => config.RegisterServicesFromAssembly(assembly));

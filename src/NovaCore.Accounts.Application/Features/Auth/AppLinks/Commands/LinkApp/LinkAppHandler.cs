@@ -31,7 +31,9 @@ public sealed class LinkAppHandler(
         LinkAppCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
         if (settings.AppId is null)
             throw new ValidationException(nameof(request.ClientKey), "A client key is required to link an app.");
 
@@ -46,7 +48,9 @@ public sealed class LinkAppHandler(
             throw new UnauthorizedException("Invalid username or password.");
         }
 
-        var isPasswordValid = passwordService.Verify(account.PasswordHash, request.Password);
+        var isPasswordValid = passwordService.Verify(
+            account.PasswordHash,
+            request.Password);
         if (!isPasswordValid)
         {
             await attemptGuard.RegisterLoginFailureAsync(username, ct);
@@ -81,11 +85,13 @@ public sealed class LinkAppHandler(
             emailVerificationService.HashCode(code),
             now.Add(_settings.EmailVerificationLifetime));
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountAppWriteService.AddAsync(link, ct);
-            await unitOfWork.SaveChangesAsync(ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await accountAppWriteService.AddAsync(link, ct);
+                await unitOfWork.SaveChangesAsync(ct);
+            },
+            ct: ct);
         await emailVerificationService.SendAsync(
             account.Email.Value,
             code,

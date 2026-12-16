@@ -17,5 +17,6 @@ public sealed class SuggestUsersValidator : AbstractValidator<SuggestUsersQuery>
             .WithMessage("At most 10 roles can be given.");
     }
 
-    private static bool HasFewRoles(string[] roleCodes) => roleCodes.Length <= 10;
+    private static bool HasFewRoles(
+        string[] roleCodes) => roleCodes.Length <= 10;
 }

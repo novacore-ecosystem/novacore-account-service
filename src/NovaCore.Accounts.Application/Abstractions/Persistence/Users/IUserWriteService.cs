@@ -8,7 +8,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 public interface IUserWriteService
 {
     /// <summary>
-    /// Stages a new user; the caller commits.
+    /// Stages a new user; the caller commits
     /// </summary>
     /// <param name="user">User to add</param>
     Task AddAsync(
@@ -16,7 +16,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Changes the sign-in name and keeps the shown name.
+    /// Changes the sign-in name and keeps the shown name
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="username">New sign-in name</param>
@@ -26,7 +26,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Updates the basic details; a value left null keeps the current one.
+    /// Updates the basic details; a value left null keeps the current one
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="displayName">New shown name</param>
@@ -38,7 +38,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Replaces the personal details and the shown name.
+    /// Replaces the personal details and the shown name
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="displayName">Shown name</param>
@@ -68,7 +68,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Replaces the picture.
+    /// Replaces the picture
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="mediaId">Media of the picture</param>
@@ -80,7 +80,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Removes the picture.
+    /// Removes the picture
     /// </summary>
     /// <param name="id">User id</param>
     Task RemoveAvatarAsync(
@@ -88,7 +88,7 @@ public interface IUserWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Marks the user as removed.
+    /// Marks the user as removed
     /// </summary>
     /// <param name="id">User id</param>
     Task MarkDeletedAsync(

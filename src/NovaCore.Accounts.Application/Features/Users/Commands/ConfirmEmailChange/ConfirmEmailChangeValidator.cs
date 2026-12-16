@@ -4,6 +4,8 @@ public sealed class ConfirmEmailChangeValidator : AbstractValidator<ConfirmEmail
 {
     public ConfirmEmailChangeValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(20);
+        RuleFor(x => x.Code)
+            .NotEmpty()
+            .MaximumLength(20);
     }
 }

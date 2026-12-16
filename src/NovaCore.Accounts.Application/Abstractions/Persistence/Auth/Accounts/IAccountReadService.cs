@@ -6,7 +6,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 public interface IAccountReadService
 {
     /// <summary>
-    /// Finds an account by sign-in name or email.
+    /// Finds an account by sign-in name or email
     /// </summary>
     /// <param name="identifier">Normalized name or email</param>
     /// <returns>The account, or null</returns>
@@ -15,7 +15,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Finds an account by id.
+    /// Finds an account by id
     /// </summary>
     /// <param name="id">Account id</param>
     /// <returns>The account, or null</returns>
@@ -24,7 +24,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Whether a sign-in name or email is taken.
+    /// Whether a sign-in name or email is taken
     /// </summary>
     /// <param name="username">Normalized sign-in name</param>
     /// <param name="email">Email</param>
@@ -35,7 +35,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Whether another account uses a sign-in name.
+    /// Whether another account uses a sign-in name
     /// </summary>
     /// <param name="username">Normalized sign-in name</param>
     /// <param name="exceptAccountId">Account to leave out</param>
@@ -46,7 +46,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Resolves the permissions an account holds through its roles.
+    /// Resolves the permissions an account holds through its roles
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>Distinct permission keys</returns>
@@ -55,7 +55,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Finds the id of the account that owns an email.
+    /// Finds the id of the account that owns an email
     /// </summary>
     /// <param name="email">Email</param>
     /// <returns>The id, or null</returns>
@@ -64,7 +64,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Lists the codes of the roles an account holds through itself.
+    /// Lists the codes of the roles an account holds through itself
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>Distinct role codes</returns>
@@ -73,7 +73,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Reads the emails of several accounts.
+    /// Reads the emails of several accounts
     /// </summary>
     /// <param name="ids">Account ids</param>
     /// <returns>Emails by account id; missing accounts are absent</returns>
@@ -82,7 +82,7 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Lists the roles an account holds through itself.
+    /// Lists the roles an account holds through itself
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>A collection of role references</returns>

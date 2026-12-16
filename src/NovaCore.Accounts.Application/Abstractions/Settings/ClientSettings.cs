@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace NovaCore.Accounts.Application.Abstractions.Settings;
 
 /// <summary>
-/// The part of the app settings that this service reads.
+/// The part of the app settings that this service reads
 /// </summary>
 /// <remarks>
 /// A key that was never set is null and means no rule.
@@ -15,14 +15,13 @@ public sealed record ClientSettings(
     Guid? ClientId = null,
     Guid? TenantId = null)
 {
-    /// <summary>Settings of a caller that presents no client: no rule applies.</summary>
+    /// <summary>Settings of a caller that presents no client: no rule applies</summary>
     public static ClientSettings Default { get; } = new(string.Empty, null);
-
-    /// <summary>Whether new accounts wait for an administrator.</summary>
+    /// <summary>Whether new accounts wait for an administrator</summary>
     public bool RequiresApproval => Registration?.RequireApproval == true;
 
     /// <summary>
-    /// Whether a field must be sent when the account is created.
+    /// Whether a field must be sent when the account is created
     /// </summary>
     /// <param name="rule">Rule of the field</param>
     /// <returns>True when required at registration</returns>
@@ -45,8 +44,8 @@ public sealed record FieldRule(
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum FieldTiming
 {
-    /// <summary>Sent together with the registration.</summary>
+    /// <summary>Sent together with the registration</summary>
     AtRegistration,
-    /// <summary>Asked after the first sign-in.</summary>
-    AfterSignIn
+    /// <summary>Asked after the first sign-in</summary>
+    AfterSignIn,
 }

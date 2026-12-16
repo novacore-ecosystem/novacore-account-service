@@ -22,7 +22,9 @@ public sealed class CreateRoleHandler(
             privilegeGuard.EnsureRoot("create a static role");
 
         var code = RoleCode.Create(request.Code);
-        var existingId = await roleReadService.FindIdByCodeAsync(code.Value, ct);
+        var existingId = await roleReadService.FindIdByCodeAsync(
+            code.Value,
+            ct);
         if (existingId is not null)
             throw new ConflictException($"Role \"{code.Value}\" already exists.");
 

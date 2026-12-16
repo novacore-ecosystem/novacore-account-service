@@ -16,7 +16,7 @@ public sealed class UpdateAvatarHandler(
             ?? throw new UnauthorizedException();
 
         // TODO: when the media service exists, accept an uploaded file here, store it there
-        // and use the media ids it returns. Until then the caller names media that already exist.
+        // and use the media ids it returns. Until then the caller names media that already exist
         await userWriteService.SetAvatarAsync(
             id,
             request.MediaId,

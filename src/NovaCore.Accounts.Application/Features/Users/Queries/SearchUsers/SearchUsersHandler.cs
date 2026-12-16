@@ -19,7 +19,9 @@ public sealed class SearchUsersHandler(
             skip,
             request.PageSize,
             ct);
-        var emails = await accountReadService.GetEmailsAsync([.. found.Items.Select(x => x.Id)], ct);
+        var emails = await accountReadService.GetEmailsAsync(
+            [.. found.Items.Select(x => x.Id)],
+            ct);
         var items = found.Items
             .Select(x => x with { Email = emails.GetValueOrDefault(x.Id) });
 

@@ -1,12 +1,12 @@
 namespace NovaCore.Accounts.Application.Abstractions.Security;
 
 /// <summary>
-/// Limits wrong passwords, wrong codes and code sends; nothing is stored in the database.
+/// Limits wrong passwords, wrong codes and code sends; nothing is stored in the database
 /// </summary>
 public interface IAuthAttemptGuard
 {
     /// <summary>
-    /// Fails while sign-in of a subject is paused.
+    /// Fails while sign-in of a subject is paused
     /// </summary>
     /// <param name="subject">Sign-in name or account id</param>
     Task EnsureLoginAllowedAsync(
@@ -14,7 +14,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Counts a wrong password.
+    /// Counts a wrong password
     /// </summary>
     /// <param name="subject">Sign-in name or account id</param>
     Task RegisterLoginFailureAsync(
@@ -22,7 +22,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Forgets the wrong passwords of a subject.
+    /// Forgets the wrong passwords of a subject
     /// </summary>
     /// <param name="subject">Sign-in name or account id</param>
     Task ResetLoginAsync(
@@ -30,7 +30,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Fails while code entry for a subject is paused.
+    /// Fails while code entry for a subject is paused
     /// </summary>
     /// <param name="purpose">What the code is for</param>
     /// <param name="subject">Sign-in name or account id</param>
@@ -40,7 +40,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Counts a wrong code.
+    /// Counts a wrong code
     /// </summary>
     /// <param name="purpose">What the code is for</param>
     /// <param name="subject">Sign-in name or account id</param>
@@ -50,7 +50,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Forgets the wrong codes of a subject.
+    /// Forgets the wrong codes of a subject
     /// </summary>
     /// <param name="purpose">What the code is for</param>
     /// <param name="subject">Sign-in name or account id</param>
@@ -60,7 +60,7 @@ public interface IAuthAttemptGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Fails when a code was sent to the subject too recently, otherwise starts the wait.
+    /// Fails when a code was sent to the subject too recently, otherwise starts the wait
     /// </summary>
     /// <param name="purpose">What the code is for</param>
     /// <param name="subject">Sign-in name or account id</param>

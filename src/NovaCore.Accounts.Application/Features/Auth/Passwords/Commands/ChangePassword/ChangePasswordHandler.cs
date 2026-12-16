@@ -28,7 +28,9 @@ public sealed class ChangePasswordHandler(
         var account = await accountReadService.FindByIdAsync(id, ct)
             ?? throw new NotFoundException(nameof(Account), id);
 
-        var isPasswordValid = passwordService.Verify(account.PasswordHash, request.CurrentPassword);
+        var isPasswordValid = passwordService.Verify(
+            account.PasswordHash,
+            request.CurrentPassword);
         if (!isPasswordValid)
         {
             await attemptGuard.RegisterLoginFailureAsync(subject, ct);
@@ -40,16 +42,18 @@ public sealed class ChangePasswordHandler(
 
         var passwordHash = passwordService.Hash(request.NewPassword);
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountWriteService.ChangePasswordAsync(
-                id,
-                passwordHash,
-                ct);
-            await sessionWriteService.RevokeAllAsync(
-                id,
-                RevocationReason.PasswordChanged,
-                ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await accountWriteService.ChangePasswordAsync(
+                    id,
+                    passwordHash,
+                    ct);
+                await sessionWriteService.RevokeAllAsync(
+                    id,
+                    RevocationReason.PasswordChanged,
+                    ct);
+            },
+            ct: ct);
     }
 }

@@ -5,7 +5,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permission
 public interface IPermissionCatalogWriteService
 {
     /// <summary>
-    /// Applies the permissions a service declares and saves.
+    /// Applies the permissions a service declares and saves
     /// </summary>
     /// <param name="change">Permissions that exist and keys that were dropped</param>
     /// <remarks>

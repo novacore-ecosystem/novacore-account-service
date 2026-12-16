@@ -27,7 +27,9 @@ public sealed class LoginHandler(
         LoginCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
 
         var username = Account.NormalizeUsername(request.Identifier);
         await attemptGuard.EnsureLoginAllowedAsync(username, ct);
@@ -48,7 +50,9 @@ public sealed class LoginHandler(
                 settings.AppId.Value,
                 ct);
         var passwordHash = link?.PasswordHash ?? account.PasswordHash;
-        var isPasswordValid = passwordService.Verify(passwordHash, request.Password);
+        var isPasswordValid = passwordService.Verify(
+            passwordHash,
+            request.Password);
         if (!isPasswordValid)
         {
             await attemptGuard.RegisterLoginFailureAsync(username, ct);
@@ -78,10 +82,13 @@ public sealed class LoginHandler(
         if (settings.AppId is not null)
             EnsureLinkAllowsSignIn(link);
 
-        var permissions = await accountReadService.GetEffectivePermissionsAsync(account.Id, ct);
+        var permissions = await accountReadService.GetEffectivePermissionsAsync(
+            account.Id,
+            ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);
         var refreshToken = refreshTokenFactory.Create();
-        var refreshExpiresAt = DateTime.UtcNow.Add(_settings.RefreshTokenLifetime);
+        var refreshExpiresAt = DateTime.UtcNow.Add(
+            _settings.RefreshTokenLifetime);
 
         await sessionWriteService.OpenAsync(
             account.Id,

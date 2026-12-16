@@ -23,7 +23,9 @@ public sealed class ConfirmAppLinkHandler(
         ConfirmAppLinkCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
 
         var username = Account.NormalizeUsername(request.Identifier);
         await attemptGuard.EnsureCodeAllowedAsync(

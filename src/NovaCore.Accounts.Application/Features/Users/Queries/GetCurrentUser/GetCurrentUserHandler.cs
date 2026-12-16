@@ -21,7 +21,7 @@ public sealed class GetCurrentUserHandler(
     }
 
     /// <summary>
-    /// Narrows the cached snapshot to what every app needs on start.
+    /// Narrows the cached snapshot to what every app needs on start
     /// </summary>
     /// <param name="snapshot">Cached snapshot</param>
     /// <returns>The response</returns>

@@ -3,7 +3,8 @@ using NovaCore.Accounts.Application.Features.Users.DTOs;
 
 namespace NovaCore.Accounts.Application.Features.Users.Queries.SuggestUsers;
 
-public sealed class SuggestUsersHandler(IUserReadService userReadService) : IQueryHandler<SuggestUsersQuery, UserSuggestionDto[]>
+public sealed class SuggestUsersHandler(
+    IUserReadService userReadService) : IQueryHandler<SuggestUsersQuery, UserSuggestionDto[]>
 {
     public async Task<UserSuggestionDto[]> Handle(
         SuggestUsersQuery request,

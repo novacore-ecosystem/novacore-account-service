@@ -15,7 +15,7 @@ public sealed class RemoveAvatarHandler(
         var id = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
 
-        // TODO: when the media service exists, also delete the stored picture there.
+        // TODO: when the media service exists, also delete the stored picture there
         await userWriteService.RemoveAvatarAsync(id, ct);
         await snapshotCache.InvalidateAsync(id, ct);
     }

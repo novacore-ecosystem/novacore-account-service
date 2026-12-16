@@ -13,7 +13,9 @@ public sealed class GetUsersByIdsHandler(
         CancellationToken ct = default)
     {
         var ids = request.Ids.Distinct().ToArray();
-        var users = (await userReadService.GetDetailsAsync(ids, ct)).ToDictionary(x => x.Id);
+        var users = (await userReadService.GetDetailsAsync(
+            ids,
+            ct)).ToDictionary(x => x.Id);
         var emails = await accountReadService.GetEmailsAsync(ids, ct);
         List<UserLookupDto> items = [];
 

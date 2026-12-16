@@ -5,7 +5,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permission
 public interface IPermissionReadService
 {
     /// <summary>
-    /// Lists the permission catalog.
+    /// Lists the permission catalog
     /// </summary>
     /// <returns>A collection of permissions</returns>
     Task<PermissionDto[]> ListAsync(CancellationToken ct = default);

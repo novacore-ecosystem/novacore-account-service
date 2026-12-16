@@ -3,7 +3,8 @@ using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListRoles;
 
-public sealed class ListRolesHandler(IRoleReadService roleReadService) : IQueryHandler<ListRolesQuery, RoleDto[]>
+public sealed class ListRolesHandler(
+    IRoleReadService roleReadService) : IQueryHandler<ListRolesQuery, RoleDto[]>
 {
     public async Task<RoleDto[]> Handle(
         ListRolesQuery request,

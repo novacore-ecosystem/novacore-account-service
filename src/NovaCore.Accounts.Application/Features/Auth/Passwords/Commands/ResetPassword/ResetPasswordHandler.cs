@@ -51,17 +51,19 @@ public sealed class ResetPasswordHandler(
         var accountId = account!.Id;
         var passwordHash = passwordService.Hash(request.NewPassword);
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountWriteService.ChangePasswordAsync(
-                accountId,
-                passwordHash,
-                ct);
-            await sessionWriteService.RevokeAllAsync(
-                accountId,
-                RevocationReason.PasswordChanged,
-                ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await accountWriteService.ChangePasswordAsync(
+                    accountId,
+                    passwordHash,
+                    ct);
+                await sessionWriteService.RevokeAllAsync(
+                    accountId,
+                    RevocationReason.PasswordChanged,
+                    ct);
+            },
+            ct: ct);
 
         await attemptGuard.ResetCodeAsync(
             AuthCodePurpose.PasswordReset,

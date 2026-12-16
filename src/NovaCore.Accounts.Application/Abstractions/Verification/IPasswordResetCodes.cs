@@ -1,12 +1,12 @@
 namespace NovaCore.Accounts.Application.Abstractions.Verification;
 
 /// <summary>
-/// Short-lived codes that authorize a password reset; nothing is stored in the database.
+/// Short-lived codes that authorize a password reset; nothing is stored in the database
 /// </summary>
 public interface IPasswordResetCodes
 {
     /// <summary>
-    /// Keeps the hash of a code, replacing any earlier one.
+    /// Keeps the hash of a code, replacing any earlier one
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="codeHash">Hash of the code</param>
@@ -18,7 +18,7 @@ public interface IPasswordResetCodes
         CancellationToken ct = default);
 
     /// <summary>
-    /// Checks a code and spends it when it matches.
+    /// Checks a code and spends it when it matches
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="codeHash">Hash of the code entered</param>

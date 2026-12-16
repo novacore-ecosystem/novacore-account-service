@@ -6,7 +6,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 public interface IRoleWriteService
 {
     /// <summary>
-    /// Adds a role and saves.
+    /// Adds a role and saves
     /// </summary>
     /// <param name="role">Role to add</param>
     Task AddAsync(
@@ -14,7 +14,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Changes the name and the description of a role.
+    /// Changes the name and the description of a role
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="name">New name</param>
@@ -26,7 +26,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Sets whether new accounts get the role.
+    /// Sets whether new accounts get the role
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="isDefault">Is default</param>
@@ -36,7 +36,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Sets whether the role is a system role.
+    /// Sets whether the role is a system role
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="isStatic">Is static</param>
@@ -46,7 +46,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Sets the shown name of a role in one language.
+    /// Sets the shown name of a role in one language
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="language">Language</param>
@@ -60,7 +60,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Deletes a role with its grants.
+    /// Deletes a role with its grants
     /// </summary>
     /// <param name="id">Role id</param>
     /// <remarks>
@@ -71,7 +71,7 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Replaces the permissions a role grants.
+    /// Replaces the permissions a role grants
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="permissionKeys">Keys of the permissions to grant</param>

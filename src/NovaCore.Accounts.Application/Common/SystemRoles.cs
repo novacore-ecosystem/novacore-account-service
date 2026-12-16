@@ -2,8 +2,8 @@ namespace NovaCore.Accounts.Application.Common;
 
 public static class SystemRoles
 {
-    /// <summary>Code of the role every registered account receives by default.</summary>
+    /// <summary>Code of the role every registered account receives by default</summary>
     public const string User = "user";
-    /// <summary>Code of the role of ecosystem administrators who support the root account.</summary>
+    /// <summary>Code of the role of ecosystem administrators who support the root account</summary>
     public const string SystemAdmin = "system_admin";
 }
