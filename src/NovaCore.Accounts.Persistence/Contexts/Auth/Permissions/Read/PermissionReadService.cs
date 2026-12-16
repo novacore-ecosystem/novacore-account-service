@@ -5,7 +5,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Read;
 
-public sealed class PermissionReadService(AccountsDbContext dbContext) : IPermissionReadService, IPersistenceService
+public sealed class PermissionReadService(
+    AccountsDbContext dbContext) : IPermissionReadService, IPersistenceService
 {
     public async Task<PermissionDto[]> ListAsync(CancellationToken ct = default)
     {
@@ -15,7 +16,12 @@ public sealed class PermissionReadService(AccountsDbContext dbContext) : IPermis
                 dbContext.PermissionGroups,
                 definition => definition.PermissionGroupId,
                 group => group.Id,
-                (definition, group) => new { definition.Key, GroupCode = group.Code, definition.Status })
+                (definition, group) => new
+                {
+                    definition.Key,
+                    GroupCode = group.Code,
+                    definition.Status,
+                })
             .ToListAsync(ct);
 
         return [.. items

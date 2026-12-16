@@ -8,7 +8,8 @@ public sealed class AccountRoleConfig : IEntityTypeConfiguration<AccountRole>
 
         builder.HasKey(x => new { x.AccountId, x.RoleId });
 
-        builder.HasOne<Role>()
+        builder
+            .HasOne<Role>()
             .WithMany()
             .HasForeignKey(x => x.RoleId)
             .OnDelete(DeleteBehavior.Cascade);

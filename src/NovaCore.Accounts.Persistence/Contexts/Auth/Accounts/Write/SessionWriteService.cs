@@ -5,7 +5,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
 
-public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionWriteService, IPersistenceService
+public sealed class SessionWriteService(
+    AccountsDbContext dbContext) : ISessionWriteService, IPersistenceService
 {
     public async Task RecordFailedLoginAsync(
         Guid accountId,
@@ -38,7 +39,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         Guid? clientId = null,
         CancellationToken ct = default)
     {
-        var account = await dbContext.Accounts.FirstAsync(x => x.Id == accountId, ct);
+        var account = await dbContext.Accounts.FirstAsync(
+            x => x.Id == accountId,
+            ct);
         var ip = IpAddress.Create(ipAddress);
         var session = Session.Start(
             accountId,
@@ -74,7 +77,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         DateTime refreshExpiresAt,
         CancellationToken ct = default)
     {
-        var current = await dbContext.RefreshTokens.FirstAsync(x => x.Id == refreshTokenId, ct);
+        var current = await dbContext.RefreshTokens.FirstAsync(
+            x => x.Id == refreshTokenId,
+            ct);
         current.Revoke(RevocationReason.Superseded);
         dbContext.RefreshTokens.Add(RefreshToken.Issue(
             current.AccountId,
@@ -85,7 +90,9 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
 
         if (current.SessionId is { } sessionId)
         {
-            var session = await dbContext.Sessions.FirstOrDefaultAsync(x => x.Id == sessionId, ct);
+            var session = await dbContext.Sessions.FirstOrDefaultAsync(
+                x => x.Id == sessionId,
+                ct);
             session?.RefreshActivity();
         }
 
@@ -97,14 +104,18 @@ public sealed class SessionWriteService(AccountsDbContext dbContext) : ISessionW
         RevocationReason reason,
         CancellationToken ct = default)
     {
-        var token = await dbContext.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == refreshTokenHash, ct);
+        var token = await dbContext.RefreshTokens.FirstOrDefaultAsync(
+            x => x.TokenHash == refreshTokenHash,
+            ct);
         if (token is null) return;
 
         token.Revoke(reason);
 
         if (token.SessionId is { } sessionId)
         {
-            var session = await dbContext.Sessions.FirstOrDefaultAsync(x => x.Id == sessionId, ct);
+            var session = await dbContext.Sessions.FirstOrDefaultAsync(
+                x => x.Id == sessionId,
+                ct);
             session?.Revoke(reason);
         }
 

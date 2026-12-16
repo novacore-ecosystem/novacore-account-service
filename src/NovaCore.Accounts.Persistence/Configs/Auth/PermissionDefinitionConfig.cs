@@ -8,31 +8,38 @@ public sealed class PermissionDefinitionConfig : IEntityTypeConfiguration<Permis
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Key)
+        builder
+            .Property(x => x.Key)
             .HasConversion(
                 x => x.Value,
                 x => PermissionKey.Create(x))
             .HasMaxLength(PermissionKey.MaxLength)
             .IsRequired();
 
-        builder.Property(x => x.AllowedProviders)
+        builder
+            .Property(x => x.AllowedProviders)
             .IsRequired();
 
-        builder.Property(x => x.IsSystemPermission)
+        builder
+            .Property(x => x.IsSystemPermission)
             .IsRequired();
 
-        builder.Property(x => x.Status)
+        builder
+            .Property(x => x.Status)
             .IsRequired();
 
-        builder.HasOne<PermissionGroup>()
+        builder
+            .HasOne<PermissionGroup>()
             .WithMany()
             .HasForeignKey(x => x.PermissionGroupId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasIndex(x => x.Key)
+        builder
+            .HasIndex(x => x.Key)
             .IsUnique();
         builder.HasIndex(x => x.PermissionGroupId);
 

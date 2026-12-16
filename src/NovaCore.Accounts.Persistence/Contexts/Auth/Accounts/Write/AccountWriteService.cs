@@ -5,7 +5,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
 
-public sealed class AccountWriteService(IAccountRepository repository) : IAccountWriteService, IPersistenceService
+public sealed class AccountWriteService(
+    IAccountRepository repository) : IAccountWriteService, IPersistenceService
 {
     public async Task AddAsync(
         Account account,

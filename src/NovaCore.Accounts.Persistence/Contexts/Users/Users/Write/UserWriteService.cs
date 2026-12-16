@@ -7,7 +7,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Users.Users.Write;
 
-public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteService, IPersistenceService
+public sealed class UserWriteService(
+    AccountsDbContext dbContext) : IUserWriteService, IPersistenceService
 {
     public async Task AddAsync(
         User user,
@@ -114,7 +115,7 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
     }
 
     /// <summary>
-    /// Loads a user with its details, applies a change and saves.
+    /// Loads a user with its details, applies a change and saves
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="change">Change to apply</param>

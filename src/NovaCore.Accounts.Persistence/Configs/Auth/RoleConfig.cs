@@ -8,38 +8,47 @@ public sealed class RoleConfig : IEntityTypeConfiguration<Role>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Name)
+        builder
+            .Property(x => x.Name)
             .HasMaxLength(100)
             .IsRequired();
 
-        builder.Property(x => x.Code)
+        builder
+            .Property(x => x.Code)
             .HasConversion(
                 x => x.Value,
                 x => RoleCode.Create(x))
             .HasMaxLength(RoleCode.MaxLength)
             .IsRequired();
 
-        builder.Property(x => x.Description)
+        builder
+            .Property(x => x.Description)
             .HasMaxLength(500);
 
-        builder.Property(x => x.IsStatic)
+        builder
+            .Property(x => x.IsStatic)
             .IsRequired();
 
-        builder.Property(x => x.IsPublic)
+        builder
+            .Property(x => x.IsPublic)
             .IsRequired();
 
-        builder.Property(x => x.IsDefault)
+        builder
+            .Property(x => x.IsDefault)
             .IsRequired();
 
-        builder.HasMany(x => x.Translations)
+        builder
+            .HasMany(x => x.Translations)
             .WithOne()
             .HasForeignKey(x => x.Id)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => x.Code)
+        builder
+            .HasIndex(x => x.Code)
             .IsUnique();
 
         builder.ConfigureCommonFields();

@@ -2,7 +2,8 @@ using NovaCore.BuildingBlock.Persistence.Ef.DbContext;
 
 namespace NovaCore.Accounts.Persistence.Engine;
 
-public sealed class AccountsDbContext(DbContextOptions<AccountsDbContext> options)
+public sealed class AccountsDbContext(
+    DbContextOptions<AccountsDbContext> options)
     : DbContextBase(options)
 {
     public DbSet<Account> Accounts { get; set; } = null!;

@@ -4,7 +4,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;
 
-public sealed class AccountAppReadService(AccountsDbContext dbContext) : IAccountAppReadService, IPersistenceService
+public sealed class AccountAppReadService(
+    AccountsDbContext dbContext) : IAccountAppReadService, IPersistenceService
 {
     public async Task<AccountApp?> FindAsync(
         Guid accountId,
@@ -13,6 +14,8 @@ public sealed class AccountAppReadService(AccountsDbContext dbContext) : IAccoun
     {
         return await dbContext.AccountApps
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.AccountId == accountId && x.AppId == appId, ct);
+            .FirstOrDefaultAsync(
+                x => x.AccountId == accountId && x.AppId == appId,
+                ct);
     }
 }

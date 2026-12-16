@@ -11,19 +11,24 @@ public sealed class AccountAppConfig : IEntityTypeConfiguration<AccountApp>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Status)
+        builder
+            .Property(x => x.Status)
             .IsRequired();
 
-        builder.Property(x => x.PasswordHash)
+        builder
+            .Property(x => x.PasswordHash)
             .HasMaxLength(500);
 
-        builder.Property(x => x.VerificationCodeHash)
+        builder
+            .Property(x => x.VerificationCodeHash)
             .HasMaxLength(200);
 
-        builder.Property(x => x.Metadata)
+        builder
+            .Property(x => x.Metadata)
             .HasConversion(
                 x => x.ToJson(),
                 x => MetadataBase.FromJson<AccountAppMetadata>(x),
@@ -34,12 +39,14 @@ public sealed class AccountAppConfig : IEntityTypeConfiguration<AccountApp>
             .HasColumnType("jsonb")
             .IsRequired();
 
-        builder.HasOne<Account>()
+        builder
+            .HasOne<Account>()
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => new { x.AccountId, x.AppId })
+        builder
+            .HasIndex(x => new { x.AccountId, x.AppId })
             .IsUnique();
 
         builder.ConfigureCommonFields();

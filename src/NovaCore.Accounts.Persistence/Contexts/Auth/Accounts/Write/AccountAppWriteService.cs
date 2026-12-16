@@ -4,7 +4,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
 
-public sealed class AccountAppWriteService(IAccountAppRepository repository) : IAccountAppWriteService, IPersistenceService
+public sealed class AccountAppWriteService(
+    IAccountAppRepository repository) : IAccountAppWriteService, IPersistenceService
 {
     public async Task AddAsync(
         AccountApp link,

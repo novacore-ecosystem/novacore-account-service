@@ -14,7 +14,9 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
         PermissionCatalogChange change,
         CancellationToken ct = default)
     {
-        var groups = await EnsureGroupsAsync(change.Present.Select(x => x.Group), ct);
+        var groups = await EnsureGroupsAsync(
+            change.Present.Select(x => x.Group),
+            ct);
         var existing = (await dbContext.PermissionDefinitions.ToListAsync(ct)).ToDictionary(x => x.Key.Value);
 
         var created = 0;
@@ -54,7 +56,7 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
     }
 
     /// <summary>
-    /// Creates the missing groups.
+    /// Creates the missing groups
     /// </summary>
     /// <param name="codes">Group codes</param>
     /// <returns>Group ids by code</returns>
@@ -62,12 +64,16 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
         IEnumerable<string> codes,
         CancellationToken ct)
     {
-        var existing = (await dbContext.PermissionGroups.ToListAsync(ct)).ToDictionary(x => x.Code.Value, x => x.Id);
+        var existing = (await dbContext.PermissionGroups.ToListAsync(ct)).ToDictionary(
+            x => x.Code.Value,
+            x => x.Id);
         var order = existing.Count;
 
         foreach (var code in codes.Distinct().Where(x => !existing.ContainsKey(x)))
         {
-            var group = PermissionGroup.Create(PermissionGroupCode.Create(code), order++);
+            var group = PermissionGroup.Create(
+                PermissionGroupCode.Create(code),
+                order++);
             dbContext.PermissionGroups.Add(group);
             existing[code] = group.Id;
         }
@@ -76,7 +82,7 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
     }
 
     /// <summary>
-    /// Deprecates dropped keys that are still held and deletes the others.
+    /// Deprecates dropped keys that are still held and deletes the others
     /// </summary>
     /// <param name="removedKeys">Keys that were dropped</param>
     /// <param name="existing">Definitions by key</param>
@@ -111,12 +117,14 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
     }
 
     /// <summary>
-    /// Converts provider names to flags.
+    /// Converts provider names to flags
     /// </summary>
     /// <param name="providers">Provider names</param>
     /// <returns>The combined flags</returns>
     private static PermissionProviderName ToProviders(string[] providers)
         => providers.Aggregate(
             PermissionProviderName.None,
-            (flags, name) => flags | Enum.Parse<PermissionProviderName>(name, ignoreCase: true));
+            (flags, name) => flags | Enum.Parse<PermissionProviderName>(
+                name,
+                ignoreCase: true));
 }

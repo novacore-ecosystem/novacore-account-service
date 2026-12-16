@@ -6,7 +6,8 @@ using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Users.Users.Read;
 
-public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadService, IPersistenceService
+public sealed class UserReadService(
+    AccountsDbContext dbContext) : IUserReadService, IPersistenceService
 {
     public async Task<UserDetailDto?> GetDetailAsync(
         Guid id,
@@ -50,7 +51,9 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var pattern = $"%{keyword}%";
-            query = query.Where(x => EF.Functions.ILike(x.Username, pattern) || EF.Functions.ILike(x.DisplayName, pattern));
+            query = query.Where(x => EF.Functions.ILike(
+                x.Username,
+                pattern) || EF.Functions.ILike(x.DisplayName, pattern));
         }
 
         var total = await query.CountAsync(ct);
@@ -80,7 +83,9 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         var query = dbContext.Users
             .AsNoTracking()
             .Where(x => !x.IsDeleted && x.Status == UserStatus.Active)
-            .Where(x => EF.Functions.ILike(x.Username, pattern) || EF.Functions.ILike(x.DisplayName, pattern));
+            .Where(x => EF.Functions.ILike(
+                x.Username,
+                pattern) || EF.Functions.ILike(x.DisplayName, pattern));
 
         if (roleCodes.Length > 0)
         {
@@ -104,7 +109,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
     }
 
     /// <summary>
-    /// Finds ids of accounts holding at least one of the roles.
+    /// Finds ids of accounts holding at least one of the roles
     /// </summary>
     /// <param name="roleCodes">Role codes</param>
     /// <returns>The account ids</returns>
@@ -124,7 +129,8 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
             .Select(x => x.Id)
             .ToArray();
 
-        return await dbContext.Set<AccountRole>()
+        return await dbContext
+            .Set<AccountRole>()
             .AsNoTracking()
             .Where(x => roleIds.Contains(x.RoleId))
             .Select(x => x.AccountId)
@@ -133,15 +139,18 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
     }
 
     /// <summary>
-    /// Escapes the characters that act as wildcards in a LIKE pattern.
+    /// Escapes the characters that act as wildcards in a LIKE pattern
     /// </summary>
     /// <param name="text">Text to match literally</param>
     /// <returns>The escaped text</returns>
     private static string EscapeLike(string text)
-        => text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+        => text
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
 
     /// <summary>
-    /// Picks the main phone, or the first one.
+    /// Picks the main phone, or the first one
     /// </summary>
     /// <param name="user">User with contacts loaded</param>
     /// <returns>The number, or null when none</returns>
@@ -151,7 +160,7 @@ public sealed class UserReadService(AccountsDbContext dbContext) : IUserReadServ
         .FirstOrDefault()?.Value;
 
     /// <summary>
-    /// Maps a user with its profile to a detail.
+    /// Maps a user with its profile to a detail
     /// </summary>
     /// <param name="user">User with profile loaded</param>
     /// <returns>The detail</returns>

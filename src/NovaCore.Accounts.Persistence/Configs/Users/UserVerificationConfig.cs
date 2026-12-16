@@ -8,19 +8,28 @@ public sealed class UserVerificationConfig : IEntityTypeConfiguration<UserVerifi
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.VerificationType)
+        builder
+            .Property(x => x.VerificationType)
             .IsRequired();
 
-        builder.Property(x => x.VerificationStatus)
+        builder
+            .Property(x => x.VerificationStatus)
             .IsRequired();
 
-        builder.Property(x => x.Note)
+        builder
+            .Property(x => x.Note)
             .HasMaxLength(500);
 
-        builder.HasIndex(x => new { x.UserId, x.VerificationType, x.VerificationStatus });
+        builder.HasIndex(x => new
+        {
+            x.UserId,
+            x.VerificationType,
+            x.VerificationStatus,
+        });
 
         builder.ConfigureCommonFields();
     }

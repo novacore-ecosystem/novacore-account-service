@@ -8,20 +8,24 @@ public sealed class PermissionGroupConfig : IEntityTypeConfiguration<PermissionG
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Code)
+        builder
+            .Property(x => x.Code)
             .HasConversion(
                 x => x.Value,
                 x => PermissionGroupCode.Create(x))
             .HasMaxLength(PermissionGroupCode.MaxLength)
             .IsRequired();
 
-        builder.Property(x => x.SortOrder)
+        builder
+            .Property(x => x.SortOrder)
             .IsRequired();
 
-        builder.HasIndex(x => x.Code)
+        builder
+            .HasIndex(x => x.Code)
             .IsUnique();
 
         builder.ConfigureCommonFields();
