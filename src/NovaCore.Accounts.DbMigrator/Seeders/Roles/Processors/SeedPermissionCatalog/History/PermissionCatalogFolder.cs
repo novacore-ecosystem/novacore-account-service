@@ -22,7 +22,8 @@ public static class PermissionCatalogFolder
             StringComparer.Ordinal);
         HashSet<string> removed = new(StringComparer.Ordinal);
 
-        foreach (var file in files.OrderBy(x => x.Name, StringComparer.Ordinal))
+        var orderedFiles = files.OrderBy(x => x.Name, StringComparer.Ordinal);
+        foreach (var file in orderedFiles)
         {
             foreach (var entry in file.Added)
             {

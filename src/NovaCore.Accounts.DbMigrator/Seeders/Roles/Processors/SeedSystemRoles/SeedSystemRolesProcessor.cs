@@ -31,7 +31,8 @@ public sealed class SeedSystemRolesProcessor(
             .ToListAsync(ct))
             .Select(x => x.Value)
             .ToHashSet();
-        foreach (var (code, name, description, isStatic, isDefault) in _roles.Where(x => !existing.Contains(x.Code)))
+        var missingRoles = _roles.Where(x => !existing.Contains(x.Code));
+        foreach (var (code, name, description, isStatic, isDefault) in missingRoles)
         {
             dbContext.Roles.Add(Role.Create(
                 name,
