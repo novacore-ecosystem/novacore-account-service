@@ -1,14 +1,5 @@
-using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Application.Abstractions.Security;
-using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Application.Features.Users.Commands.ConfirmEmailChange;
 using NovaCore.Accounts.Application.Features.Users.Commands.RequestEmailChange;
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.BuildingBlock.Application.Abstractions.Security;
-using NovaCore.BuildingBlock.Application.Abstractions.Services;
-using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
 

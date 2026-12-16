@@ -1,5 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetUsersByIds;
 using NovaCore.Accounts.Domain.Users.Enums;

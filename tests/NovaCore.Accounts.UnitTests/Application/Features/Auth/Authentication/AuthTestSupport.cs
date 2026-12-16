@@ -1,8 +1,5 @@
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Security;
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
 

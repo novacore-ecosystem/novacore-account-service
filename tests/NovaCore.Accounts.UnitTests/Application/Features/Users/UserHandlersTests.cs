@@ -1,7 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
-using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Commands.ChangeUsername;
 using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
@@ -10,14 +6,9 @@ using NovaCore.Accounts.Application.Features.Users.Commands.UpdateProfile;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetCurrentUser;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetUserById;
-using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
 using NovaCore.Accounts.Domain.Users;
-using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
-using NovaCore.BuildingBlock.Application.Abstractions.Services;
-using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Users;
 

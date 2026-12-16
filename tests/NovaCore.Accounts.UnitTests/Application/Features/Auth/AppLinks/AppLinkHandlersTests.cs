@@ -1,15 +1,5 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Application.Abstractions.Security;
-using NovaCore.Accounts.Application.Abstractions.Settings;
-using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.ConfirmAppLink;
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.LinkApp;
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
-using NovaCore.BuildingBlock.Application.Abstractions.Security;
-using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
 

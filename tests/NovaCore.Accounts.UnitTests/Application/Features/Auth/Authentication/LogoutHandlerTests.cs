@@ -1,6 +1,4 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Logout;
-using NovaCore.Accounts.Domain.Auth.Enums;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
 

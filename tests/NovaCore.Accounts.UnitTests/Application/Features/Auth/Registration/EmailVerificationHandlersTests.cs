@@ -1,15 +1,8 @@
 using NSubstitute.ExceptionExtensions;
 
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Application.Abstractions.Security;
-using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Commands.ApproveAccount;
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.ConfirmEmail;
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.ResendEmailVerification;
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
 

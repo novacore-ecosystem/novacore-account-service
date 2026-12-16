@@ -1,11 +1,7 @@
-using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.Commands.RemoveAvatar;
 using NovaCore.Accounts.Application.Features.Users.Commands.UpdateAvatar;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.SuggestUsers;
-using NovaCore.BuildingBlock.Application.Abstractions.Services;
-using NovaCore.BuildingBlock.Application.Exceptions;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Users;
 

@@ -1,7 +1,3 @@
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
-
 namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;
 
 public sealed class AccountEmailVerificationTests

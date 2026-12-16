@@ -1,5 +1,16 @@
 global using NSubstitute;
-
+global using NovaCore.Accounts.Application.Abstractions.Caching;
+global using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+global using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+global using NovaCore.Accounts.Application.Abstractions.Security;
+global using NovaCore.Accounts.Application.Abstractions.Settings;
+global using NovaCore.Accounts.Application.Abstractions.Verification;
+global using NovaCore.Accounts.Domain.Auth.Accounts;
+global using NovaCore.Accounts.Domain.Auth.Enums;
+global using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
+global using NovaCore.BuildingBlock.Application.Abstractions.Security;
+global using NovaCore.BuildingBlock.Application.Abstractions.Services;
+global using NovaCore.BuildingBlock.Application.Exceptions;
+global using NovaCore.BuildingBlock.Domain.ValueObjects;
 global using Shouldly;
-
 global using Xunit;

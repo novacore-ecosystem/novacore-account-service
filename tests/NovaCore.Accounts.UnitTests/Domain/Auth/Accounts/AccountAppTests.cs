@@ -1,5 +1,3 @@
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.BuildingBlock.Domain.Metadata;
 
 namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;

@@ -1,7 +1,4 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.RefreshToken;
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.BuildingBlock.Application.Exceptions;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
 

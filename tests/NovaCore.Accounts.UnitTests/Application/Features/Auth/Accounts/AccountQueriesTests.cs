@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.CheckEmailExists;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.GetUserRoles;
 
