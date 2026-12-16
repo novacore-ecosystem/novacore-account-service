@@ -69,7 +69,10 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
             x => x.Id);
         var order = existing.Count;
 
-        foreach (var code in codes.Distinct().Where(x => !existing.ContainsKey(x)))
+        var missingCodes = codes
+            .Distinct()
+            .Where(x => !existing.ContainsKey(x));
+        foreach (var code in missingCodes)
         {
             var group = PermissionGroup.Create(
                 PermissionGroupCode.Create(code),
