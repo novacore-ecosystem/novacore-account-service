@@ -7,9 +7,10 @@ using NovaCore.BuildingBlock.Migration.Settings;
 namespace NovaCore.Accounts.DbMigrator.Hosting;
 
 /// <summary>
-/// Reads seeder and processor settings from the "Seeders" section.
+/// Reads seeder and processor settings from the "Seeders" section
 /// </summary>
-public sealed class ConfigurationMigrationSettings(IConfiguration configuration) : IMigrationSettings
+public sealed class ConfigurationMigrationSettings(
+    IConfiguration configuration) : IMigrationSettings
 {
     private const string _section = "Seeders";
     private const string _processors = "processors";
@@ -18,7 +19,11 @@ public sealed class ConfigurationMigrationSettings(IConfiguration configuration)
         where TOptions : SeederOptions
         => configuration.GetSection($"{_section}:{seederName}").Get<TOptions>();
 
-    public TOptions? GetProcessor<TOptions>(string seederName, string processorName)
+    public TOptions? GetProcessor<TOptions>(
+        string seederName,
+        string processorName)
         where TOptions : ProcessorOptions
-        => configuration.GetSection($"{_section}:{seederName}:{_processors}:{processorName}").Get<TOptions>();
+        => configuration
+            .GetSection($"{_section}:{seederName}:{_processors}:{processorName}")
+            .Get<TOptions>();
 }

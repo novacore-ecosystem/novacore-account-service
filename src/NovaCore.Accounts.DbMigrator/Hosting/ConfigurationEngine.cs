@@ -8,12 +8,12 @@ using NovaCore.Accounts.Persistence;
 namespace NovaCore.Accounts.DbMigrator.Hosting;
 
 /// <summary>
-/// Composes configuration and services of the migrator.
+/// Composes configuration and services of the migrator
 /// </summary>
 public static class ConfigurationEngine
 {
     /// <summary>
-    /// Loads settings files and environment variables; the migrator never reads Vault.
+    /// Loads settings files and environment variables; the migrator never reads Vault
     /// </summary>
     /// <param name="environmentName">Environment name</param>
     /// <returns>The configuration</returns>
@@ -43,14 +43,16 @@ public static class ConfigurationEngine
     }
 
     /// <summary>
-    /// Registers what migration and seeding need.
+    /// Registers what migration and seeding need
     /// </summary>
     /// <param name="configuration">Configuration</param>
     /// <returns>The collection</returns>
     public static IServiceCollection BuildServices(IConfiguration configuration)
     {
         var services = new ServiceCollection();
-        services.AddLogging(logging => logging.AddConsole().SetMinimumLevel(LogLevel.Information));
+        services.AddLogging(logging => logging
+            .AddConsole()
+            .SetMinimumLevel(LogLevel.Information));
         services.AddPasswordService();
         services.AddPersistence(configuration);
 

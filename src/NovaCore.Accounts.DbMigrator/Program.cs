@@ -12,12 +12,16 @@ var services = ConfigurationEngine.BuildServices(configuration);
 services.AddMigration(
     new ConfigurationMigrationSettings(configuration),
     workflow => workflow.OnBefore = (context, ct) =>
-        context.Services.GetRequiredService<AccountsDbContext>().Database.MigrateAsync(ct),
+        context.Services
+            .GetRequiredService<AccountsDbContext>()
+            .Database
+            .MigrateAsync(ct),
     typeof(Program).Assembly);
 
 await using var provider = services.BuildServiceProvider();
 var logger = provider.GetRequiredService<ILogger<Program>>();
-logger.LogInformation("Accounts.DbMigrator starting (environment: {Environment})", environmentName);
+logger.LogInformation("Accounts.DbMigrator starting (environment: {Environment})",
+    environmentName);
 
 if (!await provider.RunMigrationsAsync())
 {

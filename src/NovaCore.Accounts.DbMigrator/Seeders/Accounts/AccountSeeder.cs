@@ -9,7 +9,7 @@ using NovaCore.BuildingBlock.Migration.Seeders;
 namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts;
 
 /// <summary>
-/// Seeds the account that administers the platform.
+/// Seeds the account that administers the platform
 /// </summary>
 public sealed class AccountSeeder(
     AccountsDbContext dbContext,

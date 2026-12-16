@@ -10,7 +10,7 @@ using NovaCore.BuildingBlock.Migration.Processors;
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedSystemRoles;
 
 /// <summary>
-/// Creates the roles the platform relies on; existing ones are left untouched.
+/// Creates the roles the platform relies on; existing ones are left untouched
 /// </summary>
 public sealed class SeedSystemRolesProcessor(
     AccountsDbContext dbContext,
@@ -26,7 +26,9 @@ public sealed class SeedSystemRolesProcessor(
 
     protected override async Task ProcessAsync(CancellationToken ct)
     {
-        var existing = (await dbContext.Roles.Select(x => x.Code).ToListAsync(ct))
+        var existing = (await dbContext.Roles
+            .Select(x => x.Code)
+            .ToListAsync(ct))
             .Select(x => x.Value)
             .ToHashSet();
         foreach (var (code, name, description, isStatic, isDefault) in _roles.Where(x => !existing.Contains(x.Code)))

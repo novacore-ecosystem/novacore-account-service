@@ -8,21 +8,28 @@ using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalo
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
 
 /// <summary>
-/// Reads the history files of a folder.
+/// Reads the history files of a folder
 /// </summary>
 /// <remarks>
 /// A seed file is named yyyyMMddHHmmss_name.seed.json; any other seed file name is an error.
 /// </remarks>
 public static partial class PermissionHistoryLoader
 {
-    private static readonly JsonSerializerOptions _options = new() { PropertyNameCaseInsensitive = true };
+    private static readonly JsonSerializerOptions _options = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
 
     /// <summary>
-    /// Loads every file of a folder.
+    /// Loads every file of a folder
     /// </summary>
     /// <param name="directory">Folder with the files</param>
     /// <returns>Files in name order</returns>
-    public static string SeedsFolder => Path.GetFullPath(Path.Combine(SeedFiles.DirectoryOf(typeof(PermissionHistoryLoader)), "..", "Seeds"));
+    public static string SeedsFolder => Path.GetFullPath(
+        Path.Combine(
+            SeedFiles.DirectoryOf(typeof(PermissionHistoryLoader)),
+            "..",
+            "Seeds"));
 
     public static PermissionHistoryFile[] Load(string directory)
     {
@@ -37,7 +44,7 @@ public static partial class PermissionHistoryLoader
     }
 
     /// <summary>
-    /// Reads one file.
+    /// Reads one file
     /// </summary>
     /// <param name="file">Seed file</param>
     /// <returns>The file</returns>
@@ -47,7 +54,9 @@ public static partial class PermissionHistoryLoader
         if (!NamePattern().IsMatch(name))
             throw new InvalidOperationException($"Permission history file '{name}' must be named yyyyMMddHHmmss_name.seed.json.");
 
-        var content = JsonSerializer.Deserialize<FileContent>(File.ReadAllText(file.Path), _options)
+        var content = JsonSerializer.Deserialize<FileContent>(
+            File.ReadAllText(file.Path),
+            _options)
             ?? throw new InvalidOperationException($"Permission history file '{name}' is empty.");
 
         return new PermissionHistoryFile(

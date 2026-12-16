@@ -18,7 +18,7 @@ using NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount.M
 namespace NovaCore.Accounts.DbMigrator.Seeders.Accounts.Processors.SeedRootAccount;
 
 /// <summary>
-/// Creates the first account with its user and the root permission; an existing one is left untouched.
+/// Creates the first account with its user and the root permission; an existing one is left untouched
 /// </summary>
 public sealed class SeedRootAccountProcessor(
     AccountsDbContext dbContext,
@@ -46,10 +46,16 @@ public sealed class SeedRootAccountProcessor(
         }
 
         var rootKey = PermissionKey.Create(Permissions.Root);
-        var rootPermission = await dbContext.PermissionDefinitions.FirstOrDefaultAsync(x => x.Key == rootKey, ct)
+        var rootPermission = await dbContext.PermissionDefinitions.FirstOrDefaultAsync(
+            x => x.Key == rootKey,
+            ct)
             ?? throw new InvalidOperationException("Root permission is missing; seed the permission catalog first.");
 
-        var id = Guid.TryParse(seed.Id, out var fixedId) && fixedId != Guid.Empty ? fixedId : Guid.CreateVersion7();
+        var id = Guid.TryParse(
+            seed.Id,
+            out var fixedId) && fixedId != Guid.Empty
+            ? fixedId
+            : Guid.CreateVersion7();
         var account = Account.Create(
             id,
             username,
@@ -72,9 +78,13 @@ public sealed class SeedRootAccountProcessor(
         await dbContext.SaveChangesAsync(ct);
     }
 
-    private static async Task<RootAccountSeed> ReadSeedAsync(CancellationToken ct)
+    private static async Task<RootAccountSeed> ReadSeedAsync(
+        CancellationToken ct)
     {
-        var files = SeedFiles.Resolve(Path.Combine(SeedFiles.DirectoryOf(typeof(SeedRootAccountProcessor)), "Seeds"));
+        var files = SeedFiles.Resolve(
+            Path.Combine(
+                SeedFiles.DirectoryOf(typeof(SeedRootAccountProcessor)),
+                "Seeds"));
         var file = files.FirstOrDefault(x => x.Key == _seedKey)
             ?? throw new InvalidOperationException($"Seed file {_seedKey}{SeedFiles.Suffix} is missing next to the processor.");
 

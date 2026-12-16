@@ -17,7 +17,7 @@ using NovaCore.BuildingBlock.SharedKernel.Constants;
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog;
 
 /// <summary>
-/// Applies the permission history of this service and grants its permissions to the system administrator role.
+/// Applies the permission history of this service and grants its permissions to the system administrator role
 /// </summary>
 /// <remarks>
 /// Permissions come from the dated history files, never from code; code is only compared against them.
@@ -41,8 +41,12 @@ public sealed class SeedPermissionCatalogProcessor(
                 x.Key,
                 x.Group,
                 x.Providers));
-        var change = new PermissionCatalogChange([.. present], [.. catalog.Removed]);
-        var result = await new PermissionCatalogWriteService(dbContext).ApplyAsync(change, ct);
+        var change = new PermissionCatalogChange(
+            [.. present],
+            [.. catalog.Removed]);
+        var result = await new PermissionCatalogWriteService(dbContext).ApplyAsync(
+            change,
+            ct);
 
         logger.LogInformation(
             "Permission catalog applied: {Created} created, {Activated} activated, {Deprecated} deprecated, {Deleted} deleted",
@@ -61,7 +65,7 @@ public sealed class SeedPermissionCatalogProcessor(
     }
 
     /// <summary>
-    /// Lists the permission keys declared in code, root bypass included.
+    /// Lists the permission keys declared in code, root bypass included
     /// </summary>
     /// <returns>A collection of keys</returns>
     private static IEnumerable<string> GetDeclaredKeys()
@@ -73,7 +77,7 @@ public sealed class SeedPermissionCatalogProcessor(
             .Append(Permissions.Root);
 
     /// <summary>
-    /// Grants the missing permissions to a role.
+    /// Grants the missing permissions to a role
     /// </summary>
     /// <param name="roleCode">Role code</param>
     /// <param name="keys">Permission keys</param>
@@ -83,7 +87,9 @@ public sealed class SeedPermissionCatalogProcessor(
         CancellationToken ct)
     {
         var code = RoleCode.Create(roleCode);
-        var role = await dbContext.Roles.FirstOrDefaultAsync(x => x.Code == code, ct);
+        var role = await dbContext.Roles.FirstOrDefaultAsync(
+            x => x.Code == code,
+            ct);
         if (role is null) return;
 
         var definitions = (await dbContext.PermissionDefinitions.ToListAsync(ct)).ToDictionary(x => x.Key.Value);
