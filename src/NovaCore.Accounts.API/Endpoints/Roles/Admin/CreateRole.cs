@@ -14,24 +14,27 @@ public sealed class CreateRoleEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/admin/roles", async (
-            [FromBody] CreateRoleRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new CreateRoleCommand(
-                request.Code,
-                request.Name,
-                request.Description,
-                request.IsDefault,
-                request.IsStatic);
-            var id = await sender.Send(command, ct);
-            return ApiResponse<Guid>.Ok(id);
-        })
-        .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
-        .WithSummary("Accounts_CreateRole")
-        .WithDisplayName("Create Role API")
-        .Produces<ApiResponse<Guid>>();
+        app
+            .MapPost(
+                "/admin/roles",
+                async (
+                    [FromBody] CreateRoleRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new CreateRoleCommand(
+                        request.Code,
+                        request.Name,
+                        request.Description,
+                        request.IsDefault,
+                        request.IsStatic);
+                    var id = await sender.Send(command, ct);
+                    return ApiResponse<Guid>.Ok(id);
+                })
+            .WithTags("Roles (Admin)")
+            .RequirePermissions(AccountsPermissions.Role.Manage)
+            .WithSummary("Accounts_CreateRole")
+            .WithDisplayName("Create Role API")
+            .Produces<ApiResponse<Guid>>();
     }
 }

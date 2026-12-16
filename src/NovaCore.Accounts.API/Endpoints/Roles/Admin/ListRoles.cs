@@ -8,18 +8,21 @@ public sealed class ListRolesEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/admin/roles", async (
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var query = new ListRolesQuery();
-            var result = await sender.Send(query, ct);
-            return ApiResponse<RoleDto[]>.Ok(result);
-        })
-        .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.View)
-        .WithSummary("Accounts_ListRoles")
-        .WithDisplayName("List Roles API")
-        .Produces<ApiResponse<RoleDto[]>>();
+        app
+            .MapGet(
+                "/admin/roles",
+                async (
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var query = new ListRolesQuery();
+                    var result = await sender.Send(query, ct);
+                    return ApiResponse<RoleDto[]>.Ok(result);
+                })
+            .WithTags("Roles (Admin)")
+            .RequirePermissions(AccountsPermissions.Role.View)
+            .WithSummary("Accounts_ListRoles")
+            .WithDisplayName("List Roles API")
+            .Produces<ApiResponse<RoleDto[]>>();
     }
 }

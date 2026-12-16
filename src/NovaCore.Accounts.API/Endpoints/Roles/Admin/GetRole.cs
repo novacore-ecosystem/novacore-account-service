@@ -8,19 +8,22 @@ public sealed class GetRoleEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/admin/roles/{id:guid}", async (
-            [FromRoute] Guid id,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var query = new GetRoleQuery(id);
-            var result = await sender.Send(query, ct);
-            return ApiResponse<RoleDetailDto>.Ok(result);
-        })
-        .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.View)
-        .WithSummary("Accounts_GetRole")
-        .WithDisplayName("Get Role API")
-        .Produces<ApiResponse<RoleDetailDto>>();
+        app
+            .MapGet(
+                "/admin/roles/{id:guid}",
+                async (
+                    [FromRoute] Guid id,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var query = new GetRoleQuery(id);
+                    var result = await sender.Send(query, ct);
+                    return ApiResponse<RoleDetailDto>.Ok(result);
+                })
+            .WithTags("Roles (Admin)")
+            .RequirePermissions(AccountsPermissions.Role.View)
+            .WithSummary("Accounts_GetRole")
+            .WithDisplayName("Get Role API")
+            .Produces<ApiResponse<RoleDetailDto>>();
     }
 }

@@ -10,21 +10,24 @@ public sealed class UpdateMyAvatarEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/me/avatar", async (
-            [FromBody] UpdateMyAvatarRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new UpdateAvatarCommand(
-                request.MediaId,
-                request.ThumbnailMediaId);
-            await sender.Send(command, ct);
-            return ApiResponse<object>.Ok();
-        })
-        .WithTags("Me")
-        .RequireAuthorization()
-        .WithSummary("Accounts_UpdateMyAvatar")
-        .WithDisplayName("Update My Avatar API")
-        .Produces<ApiResponse<object>>();
+        app
+            .MapPut(
+                "/me/avatar",
+                async (
+                    [FromBody] UpdateMyAvatarRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new UpdateAvatarCommand(
+                        request.MediaId,
+                        request.ThumbnailMediaId);
+                    await sender.Send(command, ct);
+                    return ApiResponse<object>.Ok();
+                })
+            .WithTags("Me")
+            .RequireAuthorization()
+            .WithSummary("Accounts_UpdateMyAvatar")
+            .WithDisplayName("Update My Avatar API")
+            .Produces<ApiResponse<object>>();
     }
 }

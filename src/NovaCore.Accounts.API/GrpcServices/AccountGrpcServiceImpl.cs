@@ -6,7 +6,8 @@ using NovaCore.BuildingBlock.Contract.Grpc.Accounts.V1;
 
 namespace NovaCore.Accounts.API.GrpcServices;
 
-public sealed class AccountGrpcServiceImpl(ISender sender) : AccountGrpcService.AccountGrpcServiceBase
+public sealed class AccountGrpcServiceImpl(
+    ISender sender) : AccountGrpcService.AccountGrpcServiceBase
 {
     public override async Task<GetUserRolesResponse> GetUserRoles(
         GetUserRolesRequest request,

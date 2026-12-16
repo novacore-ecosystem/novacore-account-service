@@ -8,19 +8,22 @@ public sealed class LogoutEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/logout", async (
-            [FromBody] LogoutRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new LogoutCommand(request.RefreshToken);
-            await sender.Send(command, ct);
-            return ApiResponse<object>.Ok();
-        })
-        .WithTags("Authentication")
-        .AllowAnonymous()
-        .WithSummary("Accounts_Logout")
-        .WithDisplayName("Logout API")
-        .Produces<ApiResponse<object>>();
+        app
+            .MapPost(
+                "/auth/logout",
+                async (
+                    [FromBody] LogoutRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new LogoutCommand(request.RefreshToken);
+                    await sender.Send(command, ct);
+                    return ApiResponse<object>.Ok();
+                })
+            .WithTags("Authentication")
+            .AllowAnonymous()
+            .WithSummary("Accounts_Logout")
+            .WithDisplayName("Logout API")
+            .Produces<ApiResponse<object>>();
     }
 }

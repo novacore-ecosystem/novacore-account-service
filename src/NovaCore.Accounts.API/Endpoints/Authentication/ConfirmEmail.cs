@@ -10,20 +10,25 @@ public sealed class ConfirmEmailEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/confirm-email", async (
-            [FromBody] ConfirmEmailRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new ConfirmEmailCommand(request.Identifier, request.Code);
-            await sender.Send(command, ct);
-            return ApiResponse<bool>.Ok(true);
-        })
-        .WithTags("Authentication")
-        .AllowAnonymous()
-        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-        .WithSummary("Accounts_ConfirmEmail")
-        .WithDisplayName("Confirm Email API")
-        .Produces<ApiResponse<bool>>();
+        app
+            .MapPost(
+                "/auth/confirm-email",
+                async (
+                    [FromBody] ConfirmEmailRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new ConfirmEmailCommand(
+                        request.Identifier,
+                        request.Code);
+                    await sender.Send(command, ct);
+                    return ApiResponse<bool>.Ok(true);
+                })
+            .WithTags("Authentication")
+            .AllowAnonymous()
+            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+            .WithSummary("Accounts_ConfirmEmail")
+            .WithDisplayName("Confirm Email API")
+            .Produces<ApiResponse<bool>>();
     }
 }

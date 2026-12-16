@@ -21,31 +21,34 @@ public sealed class UpdateMyProfileEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/me/profile", async (
-            [FromBody] UpdateProfileRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new UpdateProfileCommand(
-                request.FirstName,
-                request.MiddleName,
-                request.LastName,
-                request.Birthday,
-                request.Gender,
-                request.Biography,
-                request.Occupation,
-                request.Company,
-                request.Website,
-                request.Language,
-                request.TimeZone,
-                request.CountryCode);
-            await sender.Send(command, ct);
-            return ApiResponse<object>.Ok();
-        })
-        .WithTags("Me")
-        .RequireAuthorization()
-        .WithSummary("Accounts_UpdateProfile")
-        .WithDisplayName("Update Profile API")
-        .Produces<ApiResponse<object>>();
+        app
+            .MapPut(
+                "/me/profile",
+                async (
+                    [FromBody] UpdateProfileRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new UpdateProfileCommand(
+                        request.FirstName,
+                        request.MiddleName,
+                        request.LastName,
+                        request.Birthday,
+                        request.Gender,
+                        request.Biography,
+                        request.Occupation,
+                        request.Company,
+                        request.Website,
+                        request.Language,
+                        request.TimeZone,
+                        request.CountryCode);
+                    await sender.Send(command, ct);
+                    return ApiResponse<object>.Ok();
+                })
+            .WithTags("Me")
+            .RequireAuthorization()
+            .WithSummary("Accounts_UpdateProfile")
+            .WithDisplayName("Update Profile API")
+            .Produces<ApiResponse<object>>();
     }
 }

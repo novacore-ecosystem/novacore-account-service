@@ -7,18 +7,21 @@ public sealed class GetMeEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/me", async (
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var query = new GetCurrentUserQuery();
-            var result = await sender.Send(query, ct);
-            return ApiResponse<CurrentUserDto>.Ok(result);
-        })
-        .WithTags("Me")
-        .RequireAuthorization()
-        .WithSummary("Accounts_GetMe")
-        .WithDisplayName("Get Me API")
-        .Produces<ApiResponse<CurrentUserDto>>();
+        app
+            .MapGet(
+                "/me",
+                async (
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var query = new GetCurrentUserQuery();
+                    var result = await sender.Send(query, ct);
+                    return ApiResponse<CurrentUserDto>.Ok(result);
+                })
+            .WithTags("Me")
+            .RequireAuthorization()
+            .WithSummary("Accounts_GetMe")
+            .WithDisplayName("Get Me API")
+            .Produces<ApiResponse<CurrentUserDto>>();
     }
 }

@@ -11,24 +11,27 @@ public sealed class ResetPasswordEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/reset-password", async (
-            [FromBody] ResetPasswordRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new ResetPasswordCommand(
-                request.Identifier,
-                request.Code,
-                request.NewPassword);
-            await sender.Send(command, ct);
-            return ApiResponse<bool>.Ok(true);
-        })
-        .WithTags("Authentication")
-        .AllowAnonymous()
-        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-        .WithSummary("Accounts_ResetPassword")
-        .WithDisplayName("Reset Password API")
-        .WithDescription("Three wrong codes pause entry for one minute. Ends every session of the account.")
-        .Produces<ApiResponse<bool>>();
+        app
+            .MapPost(
+                "/auth/reset-password",
+                async (
+                    [FromBody] ResetPasswordRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new ResetPasswordCommand(
+                        request.Identifier,
+                        request.Code,
+                        request.NewPassword);
+                    await sender.Send(command, ct);
+                    return ApiResponse<bool>.Ok(true);
+                })
+            .WithTags("Authentication")
+            .AllowAnonymous()
+            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+            .WithSummary("Accounts_ResetPassword")
+            .WithDisplayName("Reset Password API")
+            .WithDescription("Three wrong codes pause entry for one minute. Ends every session of the account.")
+            .Produces<ApiResponse<bool>>();
     }
 }

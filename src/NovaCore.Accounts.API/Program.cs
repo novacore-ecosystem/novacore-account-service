@@ -31,21 +31,39 @@ builder.Configuration
         optional: true,
         reloadOnChange: false);
 
-var vault = builder.Configuration.GetSection("Vault").Get<VaultOptions>() ?? new();
+var vault = builder.Configuration
+    .GetSection("Vault")
+    .Get<VaultOptions>() ?? new();
 await builder.Configuration.AddVaultSecretsAsync(vault);
 
 builder.Host.UseSerilog((context, config) => config
-    .ConfigureAppLogging("accounts-api", context.Configuration.GetSection("Logging:App").Get<AppLoggingOptions>())
-    .WriteToSeq(context.Configuration.GetSection("Logging:Seq").Get<SeqLoggingOptions>() ?? new() { Enabled = false }));
+    .ConfigureAppLogging(
+        "accounts-api",
+        context.Configuration
+            .GetSection("Logging:App")
+            .Get<AppLoggingOptions>())
+    .WriteToSeq(
+        context.Configuration
+            .GetSection("Logging:Seq")
+            .Get<SeqLoggingOptions>() ?? new()
+            {
+                Enabled = false,
+            }));
 
 // REST and gRPC listen on separate ports because plaintext HTTP/2 cannot share one with HTTP/1.1
 builder.WebHost.ConfigureKestrel(options =>
 {
-    var httpPort = int.Parse(builder.Configuration["ASPNETCORE_HTTP_PORT"] ?? "8080");
-    options.ListenAnyIP(httpPort, listen => listen.Protocols = HttpProtocols.Http1);
+    var httpPort = int.Parse(
+        builder.Configuration["ASPNETCORE_HTTP_PORT"] ?? "8080");
+    options.ListenAnyIP(
+        httpPort,
+        listen => listen.Protocols = HttpProtocols.Http1);
 
-    var grpcPort = int.Parse(builder.Configuration["ASPNETCORE_GRPC_PORT"] ?? "5002");
-    options.ListenAnyIP(grpcPort, listen => listen.Protocols = HttpProtocols.Http2);
+    var grpcPort = int.Parse(
+        builder.Configuration["ASPNETCORE_GRPC_PORT"] ?? "5002");
+    options.ListenAnyIP(
+        grpcPort,
+        listen => listen.Protocols = HttpProtocols.Http2);
 });
 
 builder.Services
@@ -55,7 +73,12 @@ builder.Services
     .AddPresentation(builder.Configuration)
     .AddOtlpTracing(
         "accounts-api",
-        builder.Configuration.GetSection("Tracing").Get<TracingOptions>() ?? new() { Enabled = false },
+        builder.Configuration
+            .GetSection("Tracing")
+            .Get<TracingOptions>() ?? new()
+            {
+                Enabled = false,
+            },
         tracing => tracing
         .AddPersistenceTracing()
         .AddKafkaMessagingTracing()

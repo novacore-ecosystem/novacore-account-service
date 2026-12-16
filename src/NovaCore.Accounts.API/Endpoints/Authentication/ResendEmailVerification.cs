@@ -8,21 +8,24 @@ public sealed class ResendEmailVerificationEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/resend-email-verification", async (
-            [FromBody] ResendEmailVerificationRequest request,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var command = new ResendEmailVerificationCommand(request.Identifier);
-            await sender.Send(command, ct);
-            return ApiResponse<bool>.Ok(true);
-        })
-        .WithTags("Authentication")
-        .AllowAnonymous()
-        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-        .WithSummary("Accounts_ResendEmailVerification")
-        .WithDisplayName("Resend Email Verification API")
-        .WithDescription("Always succeeds so that the existence of an account is not revealed.")
-        .Produces<ApiResponse<bool>>();
+        app
+            .MapPost(
+                "/auth/resend-email-verification",
+                async (
+                    [FromBody] ResendEmailVerificationRequest request,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var command = new ResendEmailVerificationCommand(request.Identifier);
+                    await sender.Send(command, ct);
+                    return ApiResponse<bool>.Ok(true);
+                })
+            .WithTags("Authentication")
+            .AllowAnonymous()
+            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+            .WithSummary("Accounts_ResendEmailVerification")
+            .WithDisplayName("Resend Email Verification API")
+            .WithDescription("Always succeeds so that the existence of an account is not revealed.")
+            .Produces<ApiResponse<bool>>();
     }
 }

@@ -8,19 +8,22 @@ public sealed class GetUserByIdEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/admin/users/{id:guid}", async (
-            [FromRoute] Guid id,
-            [FromServices] ISender sender,
-            CancellationToken ct = default) =>
-        {
-            var query = new GetUserByIdQuery(id);
-            var result = await sender.Send(query, ct);
-            return ApiResponse<UserDetailDto>.Ok(result);
-        })
-        .WithTags("Users (Admin)")
-        .RequirePermissions(AccountsPermissions.User.View)
-        .WithSummary("Accounts_GetUserById")
-        .WithDisplayName("Get User API")
-        .Produces<ApiResponse<UserDetailDto>>();
+        app
+            .MapGet(
+                "/admin/users/{id:guid}",
+                async (
+                    [FromRoute] Guid id,
+                    [FromServices] ISender sender,
+                    CancellationToken ct = default) =>
+                {
+                    var query = new GetUserByIdQuery(id);
+                    var result = await sender.Send(query, ct);
+                    return ApiResponse<UserDetailDto>.Ok(result);
+                })
+            .WithTags("Users (Admin)")
+            .RequirePermissions(AccountsPermissions.User.View)
+            .WithSummary("Accounts_GetUserById")
+            .WithDisplayName("Get User API")
+            .Produces<ApiResponse<UserDetailDto>>();
     }
 }

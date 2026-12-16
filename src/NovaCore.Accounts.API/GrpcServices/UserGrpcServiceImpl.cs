@@ -6,16 +6,23 @@ using NovaCore.BuildingBlock.Contract.Grpc.Users.V1;
 
 namespace NovaCore.Accounts.API.GrpcServices;
 
-public sealed class UserGrpcServiceImpl(ISender sender) : UserGrpcService.UserGrpcServiceBase
+public sealed class UserGrpcServiceImpl(
+    ISender sender) : UserGrpcService.UserGrpcServiceBase
 {
     public override async Task<GetUserResponse> GetUser(
         GetUserRequest request,
         ServerCallContext context)
     {
-        var item = (await Lookup([request.UserId], context.CancellationToken)).FirstOrDefault();
+        var item = (await Lookup(
+            [request.UserId],
+            context.CancellationToken)).FirstOrDefault();
 
         return item is null
-            ? new GetUserResponse { Found = false, UserId = request.UserId }
+            ? new GetUserResponse
+            {
+                Found = false,
+                UserId = request.UserId,
+            }
             : new GetUserResponse
             {
                 Found = item.Found,
@@ -37,13 +44,14 @@ public sealed class UserGrpcServiceImpl(ISender sender) : UserGrpcService.UserGr
         ServerCallContext context)
     {
         var response = new GetUsersResponse();
-        response.Items.AddRange(await Lookup(request.UserIds, context.CancellationToken));
+        response.Items.AddRange(
+            await Lookup(request.UserIds, context.CancellationToken));
 
         return response;
     }
 
     /// <summary>
-    /// Looks the requested ids up; every valid id yields one item.
+    /// Looks the requested ids up; every valid id yields one item
     /// </summary>
     /// <param name="userIds">Ids as text</param>
     /// <returns>A collection of items</returns>
@@ -52,7 +60,9 @@ public sealed class UserGrpcServiceImpl(ISender sender) : UserGrpcService.UserGr
         CancellationToken ct)
     {
         var ids = userIds
-            .Select(x => Guid.TryParse(x, out var id) ? id : (Guid?)null)
+            .Select(x => Guid.TryParse(x, out var id)
+                ? id
+                : (Guid?)null)
             .OfType<Guid>()
             .ToArray();
         var query = new GetUsersByIdsQuery(ids);
@@ -62,7 +72,7 @@ public sealed class UserGrpcServiceImpl(ISender sender) : UserGrpcService.UserGr
     }
 
     /// <summary>
-    /// Maps a lookup to its wire form.
+    /// Maps a lookup to its wire form
     /// </summary>
     /// <param name="user">Lookup result</param>
     /// <returns>The item</returns>
