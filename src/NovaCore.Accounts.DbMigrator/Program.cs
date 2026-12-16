@@ -1,10 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 using NovaCore.BuildingBlock.Migration;
 using NovaCore.Accounts.DbMigrator.Hosting;
-using NovaCore.Accounts.Persistence.Engine;
 
 var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Development";
 var configuration = ConfigurationEngine.BuildConfiguration(environmentName);

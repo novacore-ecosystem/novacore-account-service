@@ -1,12 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Domain.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
 using NovaCore.BuildingBlock.Migration;

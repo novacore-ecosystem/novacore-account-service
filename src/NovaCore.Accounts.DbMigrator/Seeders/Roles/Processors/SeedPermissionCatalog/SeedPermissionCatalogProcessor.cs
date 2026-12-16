@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Application.Common.Permissions;
@@ -8,7 +7,6 @@ using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalo
 using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Migration;
 using NovaCore.BuildingBlock.Migration.Processors;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;

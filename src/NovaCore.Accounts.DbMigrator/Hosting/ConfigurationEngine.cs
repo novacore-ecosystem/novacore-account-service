@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 using NovaCore.BuildingBlock.Infrastructure.Security;
 using NovaCore.Accounts.Persistence;
