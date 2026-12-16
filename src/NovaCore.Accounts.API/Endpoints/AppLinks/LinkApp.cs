@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.LinkApp;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 

@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SetRoleStatic;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;
 

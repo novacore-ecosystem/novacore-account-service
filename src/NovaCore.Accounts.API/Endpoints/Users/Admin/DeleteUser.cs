@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Users.Commands.DeleteUser;
 
 namespace NovaCore.Accounts.API.Endpoints.Users.Admin;

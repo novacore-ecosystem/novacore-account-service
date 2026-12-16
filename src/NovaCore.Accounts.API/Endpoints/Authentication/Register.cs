@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 

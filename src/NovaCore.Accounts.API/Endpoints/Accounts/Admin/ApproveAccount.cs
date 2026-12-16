@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Commands.ApproveAccount;
 
 namespace NovaCore.Accounts.API.Endpoints.Accounts.Admin;

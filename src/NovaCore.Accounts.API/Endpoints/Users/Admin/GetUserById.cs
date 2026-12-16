@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Application.Features.Users.Queries.GetUserById;
 

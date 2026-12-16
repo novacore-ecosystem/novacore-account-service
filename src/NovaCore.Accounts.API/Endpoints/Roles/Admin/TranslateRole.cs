@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.TranslateRole;
 
 namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;

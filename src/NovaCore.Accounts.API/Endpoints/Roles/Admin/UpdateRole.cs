@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.UpdateRole;
 
 namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;

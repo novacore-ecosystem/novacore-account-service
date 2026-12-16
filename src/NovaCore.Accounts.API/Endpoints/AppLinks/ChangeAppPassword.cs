@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.ChangeAppPassword;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 

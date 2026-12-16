@@ -1,6 +1,5 @@
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Login;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 

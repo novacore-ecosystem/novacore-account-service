@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Queries.ListRoles;
 
