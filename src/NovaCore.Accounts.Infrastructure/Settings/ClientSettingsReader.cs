@@ -1,6 +1,5 @@
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Caching;
 using NovaCore.BuildingBlock.Caching.Keys;
 
 namespace NovaCore.Accounts.Infrastructure.Settings;

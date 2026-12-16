@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Infrastructure.Caching;

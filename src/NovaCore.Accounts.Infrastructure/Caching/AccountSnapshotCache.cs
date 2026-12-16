@@ -1,10 +1,7 @@
-using Microsoft.Extensions.Options;
-
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
-using NovaCore.BuildingBlock.Caching;
 using NovaCore.BuildingBlock.Caching.Keys;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
 

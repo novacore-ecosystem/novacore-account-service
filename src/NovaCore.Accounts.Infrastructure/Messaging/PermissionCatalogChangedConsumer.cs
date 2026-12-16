@@ -1,7 +1,6 @@
 using System.Text.Json;
 
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Permissions.DTOs;

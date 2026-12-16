@@ -2,10 +2,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
 
