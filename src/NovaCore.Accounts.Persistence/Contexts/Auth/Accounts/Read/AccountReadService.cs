@@ -1,8 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;

@@ -1,6 +1,4 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
 

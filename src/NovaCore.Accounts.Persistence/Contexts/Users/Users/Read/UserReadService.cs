@@ -1,8 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 using NovaCore.Accounts.Domain.Users.Enums;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Users.Users.Read;
 

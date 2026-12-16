@@ -3,11 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
 using NovaCore.BuildingBlock.Application.Extensions;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.Persistence.Audit;
 using NovaCore.BuildingBlock.Persistence.Ef.PostgreSql;
-using NovaCore.BuildingBlock.Persistence.Repository;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.Accounts.Persistence.Engine.UnitOfWork;
 
 using Npgsql;

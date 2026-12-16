@@ -1,8 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Permissions.DTOs;
 using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;

@@ -1,9 +1,7 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Users.Users.Write;
 
