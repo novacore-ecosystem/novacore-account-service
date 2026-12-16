@@ -43,7 +43,8 @@ public sealed class ResendAppLinkCodeHandler(
                 account.Id,
                 settings.AppId.Value,
                 ct);
-        if (account is null || link is null || !link.CanResend()) return;
+        if (account is null || link is null) return;
+        if (!link.CanResend()) return;
 
         var code = emailVerificationService.NewCode();
         var codeHash = emailVerificationService.HashCode(code);
