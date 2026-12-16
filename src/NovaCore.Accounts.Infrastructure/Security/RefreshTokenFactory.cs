@@ -11,7 +11,8 @@ public sealed class RefreshTokenFactory : IRefreshTokenFactory
 
     public RefreshTokenValue Create()
     {
-        var value = Convert.ToBase64String(RandomNumberGenerator.GetBytes(_byteLength));
+        var value = Convert.ToBase64String(
+            RandomNumberGenerator.GetBytes(_byteLength));
 
         return new RefreshTokenValue(value, Hash(value));
     }

@@ -12,9 +12,10 @@ using NovaCore.BuildingBlock.SharedKernel.Constants;
 namespace NovaCore.Accounts.Infrastructure.Security.Jwt;
 
 /// <summary>
-/// Issues signed access tokens that other services validate with the shared settings.
+/// Issues signed access tokens that other services validate with the shared settings
 /// </summary>
-public sealed class JwtAccessTokenIssuer(IOptions<JwtSettings> options) : IAccessTokenIssuer
+public sealed class JwtAccessTokenIssuer(
+    IOptions<JwtSettings> options) : IAccessTokenIssuer
 {
     private readonly JwtSettings _settings = options.Value;
 
@@ -23,9 +24,11 @@ public sealed class JwtAccessTokenIssuer(IOptions<JwtSettings> options) : IAcces
         IReadOnlyCollection<string> permissions)
     {
         var jwtId = Guid.CreateVersion7();
-        var expiresAt = DateTime.UtcNow.AddMinutes(_settings.AccessTokenExpirationMinutes);
+        var expiresAt = DateTime.UtcNow.AddMinutes(
+            _settings.AccessTokenExpirationMinutes);
         var credentials = new SigningCredentials(
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey)),
+            new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(_settings.SecretKey)),
             SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
@@ -45,7 +48,7 @@ public sealed class JwtAccessTokenIssuer(IOptions<JwtSettings> options) : IAcces
     }
 
     /// <summary>
-    /// Describes the account and its permissions as claims.
+    /// Describes the account and its permissions as claims
     /// </summary>
     /// <param name="account">Account</param>
     /// <param name="jwtId">Id of the token</param>

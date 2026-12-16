@@ -6,9 +6,10 @@ using NovaCore.BuildingBlock.Caching.Keys;
 namespace NovaCore.Accounts.Infrastructure.Verification;
 
 /// <summary>
-/// Keeps password reset code hashes in the cache until they expire.
+/// Keeps password reset code hashes in the cache until they expire
 /// </summary>
-public sealed class PasswordResetCodes(ICacheService cacheService) : IPasswordResetCodes
+public sealed class PasswordResetCodes(
+    ICacheService cacheService) : IPasswordResetCodes
 {
     public async Task StoreAsync(
         Guid accountId,
@@ -37,8 +38,7 @@ public sealed class PasswordResetCodes(ICacheService cacheService) : IPasswordRe
             stored,
             codeHash,
             StringComparison.Ordinal);
-        if (!isCodeSame)
-            return false;
+        if (!isCodeSame) return false;
 
         await cacheService.RemoveAsync(key, ct);
 

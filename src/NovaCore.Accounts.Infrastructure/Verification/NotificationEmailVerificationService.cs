@@ -14,7 +14,7 @@ using NovaCore.BuildingBlock.SharedKernel.Constants;
 namespace NovaCore.Accounts.Infrastructure.Verification;
 
 /// <summary>
-/// Hands random codes to the notification service as an event.
+/// Hands random codes to the notification service as an event
 /// </summary>
 public sealed class NotificationEmailVerificationService(
     IEventOutbox outbox,
@@ -35,7 +35,8 @@ public sealed class NotificationEmailVerificationService(
         CancellationToken ct = default)
     {
         var client = await FindClientAsync(ct);
-        var lifetime = (int)Math.Ceiling(settings.Value.EmailVerificationLifetime.TotalMinutes);
+        var lifetime = (int)Math.Ceiling(
+            settings.Value.EmailVerificationLifetime.TotalMinutes);
         var integrationEvent = new EmailVerificationCodeRequestedIntegrationEvent(
             email,
             code,
@@ -47,7 +48,7 @@ public sealed class NotificationEmailVerificationService(
     }
 
     /// <summary>
-    /// Finds the tenant and app the current request comes from.
+    /// Finds the tenant and app the current request comes from
     /// </summary>
     /// <returns>Their settings, or the default ones when the request names no known client</returns>
     private async Task<ClientSettings> FindClientAsync(CancellationToken ct)
@@ -59,7 +60,7 @@ public sealed class NotificationEmailVerificationService(
         }
         catch (UnauthorizedException)
         {
-            // Only existing accounts get a code, so rejecting here would reveal which ones exist.
+            // Only existing accounts get a code, so rejecting here would reveal which ones exist
             return ClientSettings.Default;
         }
     }

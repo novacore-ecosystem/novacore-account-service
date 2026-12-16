@@ -10,7 +10,7 @@ using NovaCore.BuildingBlock.Caching.Keys;
 namespace NovaCore.Accounts.Infrastructure.Security;
 
 /// <summary>
-/// Keeps wrong-password counts, wrong-code counts and resend waits in the cache.
+/// Keeps wrong-password counts, wrong-code counts and resend waits in the cache
 /// </summary>
 public sealed class AuthAttemptGuard(
     IAttemptLimiter attemptLimiter,
@@ -100,7 +100,9 @@ public sealed class AuthAttemptGuard(
 
         var allowedAt = await cacheService.GetAsync<DateTime?>(key, ct);
         if (allowedAt is { } at && at > now)
-            throw new TooManyRequestsException(at - now, "A code was sent a moment ago. Wait before asking for another one.");
+            throw new TooManyRequestsException(
+                at - now,
+                "A code was sent a moment ago. Wait before asking for another one.");
 
         await cacheService.SetAsync<DateTime?>(
             key,
@@ -110,7 +112,7 @@ public sealed class AuthAttemptGuard(
     }
 
     /// <summary>
-    /// Fails when the key is locked.
+    /// Fails when the key is locked
     /// </summary>
     /// <param name="key">Limiter key</param>
     private async Task EnsureNotLockedAsync(
@@ -133,5 +135,6 @@ public sealed class AuthAttemptGuard(
             (int)purpose,
             Normalize(subject));
 
-    private static string Normalize(string subject) => subject.Trim().ToLowerInvariant();
+    private static string Normalize(
+        string subject) => subject.Trim().ToLowerInvariant();
 }

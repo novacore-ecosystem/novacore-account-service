@@ -5,12 +5,13 @@ using NovaCore.Accounts.Application.Abstractions.Verification;
 namespace NovaCore.Accounts.Infrastructure.Verification;
 
 /// <summary>
-/// Stand-in for email delivery: the code is fixed and written to the log.
+/// Stand-in for email delivery: the code is fixed and written to the log
 /// </summary>
 /// <remarks>
 /// Used while notifications are switched off.
 /// </remarks>
-public sealed class LoggingEmailVerificationService(ILogger<LoggingEmailVerificationService> logger) : IEmailVerificationService
+public sealed class LoggingEmailVerificationService(
+    ILogger<LoggingEmailVerificationService> logger) : IEmailVerificationService
 {
     private const string _fixedCode = "123456";
 
