@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Accounts.Commands.ApproveAccount;

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Verification;
