@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 using System.Text;
 using System.Threading.RateLimiting;
 
@@ -56,6 +58,8 @@ public static class DependencyInjection
             .AddSwaggerDocumentation(SwaggerOptions)
             .AddHttpAuditMetadataProvider("account-service")
             .AddCors(configuration)
+            .ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(
+                new JsonStringEnumConverter(allowIntegerValues: false)))
             .AddCarter(
                 new DependencyContextAssemblyCatalog(
                     typeof(DependencyInjection).Assembly))
