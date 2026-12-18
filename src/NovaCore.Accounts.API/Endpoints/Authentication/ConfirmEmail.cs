@@ -8,27 +8,35 @@ public sealed record ConfirmEmailRequest(
 
 public sealed class ConfirmEmailEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Confirm Email API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can confirm email.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/auth/confirm-email",
-                async (
-                    [FromBody] ConfirmEmailRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new ConfirmEmailCommand(
-                        request.Identifier,
-                        request.Code);
-                    await sender.Send(command, ct);
-                    return ApiResponse<bool>.Ok(true);
-                })
-            .WithTags("Authentication")
-            .AllowAnonymous()
-            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-            .WithSummary("Accounts_ConfirmEmail")
-            .WithDisplayName("Confirm Email API")
-            .Produces<ApiResponse<bool>>();
+        app.MapPost("/auth/confirm-email", async (
+            [FromBody] ConfirmEmailRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new ConfirmEmailCommand(
+                request.Identifier,
+                request.Code);
+            await sender.Send(command, ct);
+            return ApiResponse<bool>.Ok(true);
+        })
+        .WithTags("Authentication")
+        .AllowAnonymous()
+        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+        .WithSummary("Accounts_ConfirmEmail")
+        .WithDisplayName("Confirm Email API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<bool>>();
     }
 }

@@ -7,25 +7,33 @@ public sealed record RefreshTokenRequest(string RefreshToken);
 
 public sealed class RefreshTokenEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Refresh Token API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can refresh token.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/auth/refresh",
-                async (
-                    [FromBody] RefreshTokenRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new RefreshTokenCommand(request.RefreshToken);
-                    var result = await sender.Send(command, ct);
-                    return ApiResponse<AuthTokensResult>.Ok(result);
-                })
-            .WithTags("Authentication")
-            .AllowAnonymous()
-            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-            .WithSummary("Accounts_RefreshToken")
-            .WithDisplayName("Refresh Token API")
-            .Produces<ApiResponse<AuthTokensResult>>();
+        app.MapPost("/auth/refresh", async (
+            [FromBody] RefreshTokenRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new RefreshTokenCommand(request.RefreshToken);
+            var result = await sender.Send(command, ct);
+            return ApiResponse<AuthTokensResult>.Ok(result);
+        })
+        .WithTags("Authentication")
+        .AllowAnonymous()
+        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+        .WithSummary("Accounts_RefreshToken")
+        .WithDisplayName("Refresh Token API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<AuthTokensResult>>();
     }
 }

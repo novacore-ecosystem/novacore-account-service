@@ -8,26 +8,34 @@ public sealed record UpdateMyAvatarRequest(
 
 public sealed class UpdateMyAvatarEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Update My Avatar API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can update my avatar.",
+        "",
+        "## Notes",
+        "- Requires an authenticated caller.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPut(
-                "/me/avatar",
-                async (
-                    [FromBody] UpdateMyAvatarRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new UpdateAvatarCommand(
-                        request.MediaId,
-                        request.ThumbnailMediaId);
-                    await sender.Send(command, ct);
-                    return ApiResponse<object>.Ok();
-                })
-            .WithTags("Me")
-            .RequireAuthorization()
-            .WithSummary("Accounts_UpdateMyAvatar")
-            .WithDisplayName("Update My Avatar API")
-            .Produces<ApiResponse<object>>();
+        app.MapPut("/me/avatar", async (
+            [FromBody] UpdateMyAvatarRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new UpdateAvatarCommand(
+                request.MediaId,
+                request.ThumbnailMediaId);
+            await sender.Send(command, ct);
+            return ApiResponse<object>.Ok();
+        })
+        .WithTags("Me")
+        .RequireAuthorization()
+        .WithSummary("Accounts_UpdateMyAvatar")
+        .WithDisplayName("Update My Avatar API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<object>>();
     }
 }

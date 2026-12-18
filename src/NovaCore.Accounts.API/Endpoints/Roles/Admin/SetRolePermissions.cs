@@ -6,27 +6,36 @@ public sealed record SetRolePermissionsRequest(string[] Permissions);
 
 public sealed class SetRolePermissionsEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Set Role Permissions API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can set role permissions.",
+        "",
+        "## Notes",
+        "- Requires permission `role:manage`.",
+        "- Route values: `id`.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPut(
-                "/admin/roles/{id:guid}/permissions",
-                async (
-                    [FromRoute] Guid id,
-                    [FromBody] SetRolePermissionsRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new SetRolePermissionsCommand(
-                        id,
-                        request.Permissions);
-                    await sender.Send(command, ct);
-                    return ApiResponse<object>.Ok();
-                })
-            .WithTags("Roles (Admin)")
-            .RequirePermissions(AccountsPermissions.Role.Manage)
-            .WithSummary("Accounts_SetRolePermissions")
-            .WithDisplayName("Set Role Permissions API")
-            .Produces<ApiResponse<object>>();
+        app.MapPut("/admin/roles/{id:guid}/permissions", async (
+            [FromRoute] Guid id,
+            [FromBody] SetRolePermissionsRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new SetRolePermissionsCommand(
+                id,
+                request.Permissions);
+            await sender.Send(command, ct);
+            return ApiResponse<object>.Ok();
+        })
+        .WithTags("Roles (Admin)")
+        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .WithSummary("Accounts_SetRolePermissions")
+        .WithDisplayName("Set Role Permissions API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<object>>();
     }
 }

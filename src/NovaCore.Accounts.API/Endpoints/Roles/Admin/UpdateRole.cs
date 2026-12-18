@@ -8,28 +8,37 @@ public sealed record UpdateRoleRequest(
 
 public sealed class UpdateRoleEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Update Role API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can update role.",
+        "",
+        "## Notes",
+        "- Requires permission `role:manage`.",
+        "- Route values: `id`.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPut(
-                "/admin/roles/{id:guid}",
-                async (
-                    [FromRoute] Guid id,
-                    [FromBody] UpdateRoleRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new UpdateRoleCommand(
-                        id,
-                        request.Name,
-                        request.Description);
-                    await sender.Send(command, ct);
-                    return ApiResponse<object>.Ok();
-                })
-            .WithTags("Roles (Admin)")
-            .RequirePermissions(AccountsPermissions.Role.Manage)
-            .WithSummary("Accounts_UpdateRole")
-            .WithDisplayName("Update Role API")
-            .Produces<ApiResponse<object>>();
+        app.MapPut("/admin/roles/{id:guid}", async (
+            [FromRoute] Guid id,
+            [FromBody] UpdateRoleRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new UpdateRoleCommand(
+                id,
+                request.Name,
+                request.Description);
+            await sender.Send(command, ct);
+            return ApiResponse<object>.Ok();
+        })
+        .WithTags("Roles (Admin)")
+        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .WithSummary("Accounts_UpdateRole")
+        .WithDisplayName("Update Role API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<object>>();
     }
 }

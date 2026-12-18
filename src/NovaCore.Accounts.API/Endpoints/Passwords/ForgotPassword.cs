@@ -6,26 +6,34 @@ public sealed record ForgotPasswordRequest(string Identifier);
 
 public sealed class ForgotPasswordEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Forgot Password API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can forgot password.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/auth/forgot-password",
-                async (
-                    [FromBody] ForgotPasswordRequest request,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new ForgotPasswordCommand(request.Identifier);
-                    await sender.Send(command, ct);
-                    return ApiResponse<bool>.Ok(true);
-                })
-            .WithTags("Authentication")
-            .AllowAnonymous()
-            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-            .WithSummary("Accounts_ForgotPassword")
-            .WithDisplayName("Forgot Password API")
-            .WithDescription("Sends a code by email. Answers the same for unknown names; one send per minute.")
-            .Produces<ApiResponse<bool>>();
+        app.MapPost("/auth/forgot-password", async (
+            [FromBody] ForgotPasswordRequest request,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new ForgotPasswordCommand(request.Identifier);
+            await sender.Send(command, ct);
+            return ApiResponse<bool>.Ok(true);
+        })
+        .WithTags("Authentication")
+        .AllowAnonymous()
+        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+        .WithSummary("Accounts_ForgotPassword")
+        .WithDisplayName("Forgot Password API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .WithDescription("Sends a code by email. Answers the same for unknown names; one send per minute.")
+        .Produces<ApiResponse<bool>>();
     }
 }

@@ -7,28 +7,36 @@ public sealed record ChangeAppPasswordRequest(
 
 public sealed class ChangeAppPasswordEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Change App Password API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can change app password.",
+        "",
+        "## Notes",
+        "- Requires an authenticated caller.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPut(
-                "/auth/app-password",
-                async (
-                    [FromBody] ChangeAppPasswordRequest request,
-                    HttpContext http,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new ChangeAppPasswordCommand(
-                        request.NewPassword,
-                        http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
-                    await sender.Send(command, ct);
-                    return ApiResponse<bool>.Ok(true);
-                })
-            .WithTags("AppLinks")
-            .RequireAuthorization()
-            .WithSummary("Accounts_ChangeAppPassword")
-            .WithDisplayName("Change App Password API")
-            .WithDescription("A null new password goes back to the account password.")
-            .Produces<ApiResponse<bool>>();
+        app.MapPut("/auth/app-password", async (
+            [FromBody] ChangeAppPasswordRequest request,
+            HttpContext http,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new ChangeAppPasswordCommand(
+                request.NewPassword,
+                http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
+            await sender.Send(command, ct);
+            return ApiResponse<bool>.Ok(true);
+        })
+        .WithTags("AppLinks")
+        .RequireAuthorization()
+        .WithSummary("Accounts_ChangeAppPassword")
+        .WithDisplayName("Change App Password API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .WithDescription("A null new password goes back to the account password.")
+        .Produces<ApiResponse<bool>>();
     }
 }

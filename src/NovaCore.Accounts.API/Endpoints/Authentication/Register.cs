@@ -14,35 +14,43 @@ public sealed record RegisterRequest(
 
 public sealed class RegisterEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Register API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can register.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapPost(
-                "/auth/register",
-                async (
-                    [FromBody] RegisterRequest request,
-                    HttpContext http,
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var command = new RegisterCommand(
-                        request.Username,
-                        request.Email,
-                        request.Password,
-                        request.DisplayName,
-                        request.FirstName,
-                        request.MiddleName,
-                        request.LastName,
-                        request.PhoneNumber,
-                        http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
-                    var id = await sender.Send(command, ct);
-                    return ApiResponse<Guid>.Ok(id);
-                })
-            .WithTags("Authentication")
-            .AllowAnonymous()
-            .RequireRateLimiting(DependencyInjection.LoginRateLimit)
-            .WithSummary("Accounts_Register")
-            .WithDisplayName("Register API")
-            .Produces<ApiResponse<Guid>>();
+        app.MapPost("/auth/register", async (
+            [FromBody] RegisterRequest request,
+            HttpContext http,
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var command = new RegisterCommand(
+                request.Username,
+                request.Email,
+                request.Password,
+                request.DisplayName,
+                request.FirstName,
+                request.MiddleName,
+                request.LastName,
+                request.PhoneNumber,
+                http.Request.Headers[HeaderKeyConstant.TenantClientKey].FirstOrDefault());
+            var id = await sender.Send(command, ct);
+            return ApiResponse<Guid>.Ok(id);
+        })
+        .WithTags("Authentication")
+        .AllowAnonymous()
+        .RequireRateLimiting(DependencyInjection.LoginRateLimit)
+        .WithSummary("Accounts_Register")
+        .WithDisplayName("Register API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<Guid>>();
     }
 }

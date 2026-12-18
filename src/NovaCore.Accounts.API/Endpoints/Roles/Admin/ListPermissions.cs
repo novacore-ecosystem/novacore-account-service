@@ -5,23 +5,31 @@ namespace NovaCore.Accounts.API.Endpoints.Roles.Admin;
 
 public sealed class ListPermissionsEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# List Permissions API",
+        "",
+        "## User story",
+        "As a user with the right permission, I can list permissions.",
+        "",
+        "## Notes",
+        "- Requires permission `permission:view`.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app
-            .MapGet(
-                "/admin/permissions",
-                async (
-                    [FromServices] ISender sender,
-                    CancellationToken ct = default) =>
-                {
-                    var query = new ListPermissionsQuery();
-                    var result = await sender.Send(query, ct);
-                    return ApiResponse<PermissionDto[]>.Ok(result);
-                })
-            .WithTags("Permissions (Admin)")
-            .RequirePermissions(AccountsPermissions.Permission.View)
-            .WithSummary("Accounts_ListPermissions")
-            .WithDisplayName("List Permissions API")
-            .Produces<ApiResponse<PermissionDto[]>>();
+        app.MapGet("/admin/permissions", async (
+            [FromServices] ISender sender,
+            CancellationToken ct = default) =>
+        {
+            var query = new ListPermissionsQuery();
+            var result = await sender.Send(query, ct);
+            return ApiResponse<PermissionDto[]>.Ok(result);
+        })
+        .WithTags("Permissions (Admin)")
+        .RequirePermissions(AccountsPermissions.Permission.View)
+        .WithSummary("Accounts_ListPermissions")
+        .WithDisplayName("List Permissions API")
+        .WithDescription(API_DESC.JoinToString("\n"))
+        .Produces<ApiResponse<PermissionDto[]>>();
     }
 }
