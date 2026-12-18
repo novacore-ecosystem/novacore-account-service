@@ -12,10 +12,11 @@ public sealed class UpdateMyAvatarEndpoint : ICarterModule
         "# Update My Avatar API",
         "",
         "## User story",
-        "As a user with the right permission, I can update my avatar.",
+        "As a signed-in user, I set my avatar from a media item I uploaded.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- `mediaId` is required; `thumbnailMediaId` is optional.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -10,11 +10,12 @@ public sealed class SetRoleDefaultEndpoint : ICarterModule
         "# Set Role Default API",
         "",
         "## User story",
-        "As a user with the right permission, I can set role default.",
+        "As an administrator, I mark a role as default for new accounts, or remove that mark.",
         "",
         "## Notes",
         "- Requires permission `role:set-default`.",
         "- Route values: `id`.",
+        "- At least one role must stay default (409).",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

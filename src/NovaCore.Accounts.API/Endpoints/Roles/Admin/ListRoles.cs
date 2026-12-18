@@ -9,7 +9,7 @@ public sealed class ListRolesEndpoint : ICarterModule
         "# List Roles API",
         "",
         "## User story",
-        "As a user with the right permission, I can list roles.",
+        "As an administrator, I list the roles.",
         "",
         "## Notes",
         "- Requires permission `role:view`.",

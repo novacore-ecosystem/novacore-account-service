@@ -9,7 +9,7 @@ public sealed class GetMeDetailEndpoint : ICarterModule
         "# Get Me Detail API",
         "",
         "## User story",
-        "As a user with the right permission, I can get me detail.",
+        "As a signed-in user, I read my full account and profile details.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",

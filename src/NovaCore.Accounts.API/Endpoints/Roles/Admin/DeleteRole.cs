@@ -8,11 +8,12 @@ public sealed class DeleteRoleEndpoint : ICarterModule
         "# Delete Role API",
         "",
         "## User story",
-        "As a user with the right permission, I can delete role.",
+        "As an administrator, I delete a role.",
         "",
         "## Notes",
         "- Requires permission `role:manage`.",
         "- Route values: `id`.",
+        "- The last default role cannot be deleted (409).",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

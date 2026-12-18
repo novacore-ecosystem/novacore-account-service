@@ -12,11 +12,12 @@ public sealed class UpdateRoleEndpoint : ICarterModule
         "# Update Role API",
         "",
         "## User story",
-        "As a user with the right permission, I can update role.",
+        "As an administrator, I change the name and description of a role.",
         "",
         "## Notes",
         "- Requires permission `role:manage`.",
         "- Route values: `id`.",
+        "- `name` max 100, `description` max 500. The role code cannot change.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

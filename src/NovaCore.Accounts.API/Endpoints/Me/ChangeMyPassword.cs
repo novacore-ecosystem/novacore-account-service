@@ -12,10 +12,11 @@ public sealed class ChangeMyPasswordEndpoint : ICarterModule
         "# Change My Password API",
         "",
         "## User story",
-        "As a user with the right permission, I can change my password.",
+        "As a signed-in user, I change my password.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- `currentPassword` must be correct (otherwise 401). `newPassword` is 8 to 200 characters.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

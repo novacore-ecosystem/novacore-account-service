@@ -10,10 +10,11 @@ public sealed class ChangeMyUsernameEndpoint : ICarterModule
         "# Change Username API",
         "",
         "## User story",
-        "As a user with the right permission, I can change my username.",
+        "As a signed-in user, I change my username.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- `username` max 50. A name that is taken returns 409.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -11,10 +11,11 @@ public sealed class RefreshTokenEndpoint : ICarterModule
         "# Refresh Token API",
         "",
         "## User story",
-        "As a user with the right permission, I can refresh token.",
+        "As a user, I exchange my refresh token for a new access token.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. An unknown, expired or revoked refresh token returns 401.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

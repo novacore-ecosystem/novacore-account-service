@@ -15,10 +15,12 @@ public sealed class CreateRoleEndpoint : ICarterModule
         "# Create Role API",
         "",
         "## User story",
-        "As a user with the right permission, I can create role.",
+        "As an administrator, I create a role.",
         "",
         "## Notes",
         "- Requires permission `role:manage`.",
+        "- `code` max 100 and unique (409 when taken), `name` max 100, `description` max 500.",
+        "- `isDefault` roles are given to new accounts. `isStatic` marks a built-in role (changed only with the static endpoint).",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -12,11 +12,12 @@ public sealed class TranslateRoleEndpoint : ICarterModule
         "# Translate Role API",
         "",
         "## User story",
-        "As a user with the right permission, I can translate role.",
+        "As an administrator, I set the display name and description of a role for one language.",
         "",
         "## Notes",
         "- Requires permission `role:manage`.",
         "- Route values: `id`, `languageCode`.",
+        "- `languageCode` max 10 (e.g. `en`, `vi`). `displayName` max 100, `description` max 500.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -9,7 +9,7 @@ public sealed class GetUserByIdEndpoint : ICarterModule
         "# Get User API",
         "",
         "## User story",
-        "As a user with the right permission, I can get user by id.",
+        "As an administrator, I read one user.",
         "",
         "## Notes",
         "- Requires permission `user:view`.",

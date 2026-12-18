@@ -13,10 +13,11 @@ public sealed class ResetPasswordEndpoint : ICarterModule
         "# Reset Password API",
         "",
         "## User story",
-        "As a user with the right permission, I can reset password.",
+        "As a user, I set a new password with the reset code I received.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. `code` max 20 characters; `newPassword` is 8 to 200 characters.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

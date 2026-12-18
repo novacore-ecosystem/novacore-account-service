@@ -11,10 +11,11 @@ public sealed class ChangeAppPasswordEndpoint : ICarterModule
         "# Change App Password API",
         "",
         "## User story",
-        "As a user with the right permission, I can change app password.",
+        "As a user signed in to an app, I set or change the separate password of my account for this app.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- Send the app client key in the request headers; without it the call fails with a validation error.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

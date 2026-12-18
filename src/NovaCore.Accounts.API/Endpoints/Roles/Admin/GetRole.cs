@@ -9,7 +9,7 @@ public sealed class GetRoleEndpoint : ICarterModule
         "# Get Role API",
         "",
         "## User story",
-        "As a user with the right permission, I can get role.",
+        "As an administrator, I read one role with its permissions.",
         "",
         "## Notes",
         "- Requires permission `role:view`.",

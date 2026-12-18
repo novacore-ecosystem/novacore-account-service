@@ -12,10 +12,12 @@ public sealed class RequestMyEmailChangeEndpoint : ICarterModule
         "# Request Email Change API",
         "",
         "## User story",
-        "As a user with the right permission, I can request my email change.",
+        "As a signed-in user, I start changing my email address.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- The current `password` must be correct (401 otherwise). A code is sent to `newEmail`; finish with the confirm endpoint.",
+        "- `newEmail` max 100; an address already registered returns 409.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

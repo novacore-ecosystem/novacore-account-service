@@ -9,10 +9,11 @@ public sealed class SuggestUsersEndpoint : ICarterModule
         "# Suggest Users API",
         "",
         "## User story",
-        "As a user with the right permission, I can suggest users.",
+        "As a signed-in user, I look up people by name for mentions and pickers.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- `keyword` is 2 to 100 characters, `limit` is 1 to 20. `roles` is an optional comma separated list of role codes (only a few allowed).",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -10,10 +10,11 @@ public sealed class LogoutEndpoint : ICarterModule
         "# Logout API",
         "",
         "## User story",
-        "As a user with the right permission, I can logout.",
+        "As a user, I end my session by revoking my refresh token.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint; send the refresh token to revoke.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

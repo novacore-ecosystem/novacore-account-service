@@ -10,10 +10,11 @@ public sealed class ResendEmailVerificationEndpoint : ICarterModule
         "# Resend Email Verification API",
         "",
         "## User story",
-        "As a user with the right permission, I can resend email verification.",
+        "As a new user, I ask for a new email verification code.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. Resending is rate limited.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

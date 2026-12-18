@@ -13,10 +13,12 @@ public sealed class LoginEndpoint : ICarterModule
         "# Login API",
         "",
         "## User story",
-        "As a user with the right permission, I can login.",
+        "As a user, I sign in with my username or email and password and receive access and refresh tokens.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint; the app client key is sent in the headers. Wrong username or password returns 401 with one message for both.",
+        "- 403 means the account cannot sign in yet: email not verified, waiting for administrator approval, disabled, or not registered for this app.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

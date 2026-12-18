@@ -13,10 +13,13 @@ public sealed class LinkAppEndpoint : ICarterModule
         "# Link App API",
         "",
         "## User story",
-        "As a user with the right permission, I can link app.",
+        "As an existing user, I link my account to another app.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint; the app client key is required in the headers.",
+        "- `identifier` is the username or email. `appPassword` is the password for the app (8 to 200 characters).",
+        "- Wrong credentials return 401; an account already linked to the app returns 409. A confirmation code is then checked with the confirm endpoint.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -11,10 +11,11 @@ public sealed class ConfirmMyEmailChangeEndpoint : ICarterModule
         "# Confirm Email Change API",
         "",
         "## User story",
-        "As a user with the right permission, I can confirm my email change.",
+        "As a signed-in user, I confirm my new email address with the code sent to it.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- `code` max 20 characters; an invalid or expired code is a validation error.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

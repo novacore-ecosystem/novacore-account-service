@@ -10,10 +10,11 @@ public sealed class ForgotPasswordEndpoint : ICarterModule
         "# Forgot Password API",
         "",
         "## User story",
-        "As a user with the right permission, I can forgot password.",
+        "As a user who forgot the password, I ask for a reset code by email.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. The call always takes the same time and returns success, whether or not the account exists.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

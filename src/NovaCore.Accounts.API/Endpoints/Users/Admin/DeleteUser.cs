@@ -8,7 +8,7 @@ public sealed class DeleteUserEndpoint : ICarterModule
         "# Delete User API",
         "",
         "## User story",
-        "As a user with the right permission, I can delete user.",
+        "As an administrator, I delete a user.",
         "",
         "## Notes",
         "- Requires permission `user:manage`.",

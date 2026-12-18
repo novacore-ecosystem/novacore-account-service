@@ -9,10 +9,11 @@ public sealed class SearchUsersEndpoint : ICarterModule
         "# Search Users API",
         "",
         "## User story",
-        "As a user with the right permission, I can search users.",
+        "As an administrator, I search and page through users.",
         "",
         "## Notes",
         "- Requires permission `user:view`.",
+        "- `keyword` max 100. `page` starts at 1, `pageSize` is 1 to 100.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

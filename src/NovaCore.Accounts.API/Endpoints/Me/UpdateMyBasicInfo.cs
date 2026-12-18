@@ -12,10 +12,11 @@ public sealed class UpdateMyBasicInfoEndpoint : ICarterModule
         "# Update Basic Info API",
         "",
         "## User story",
-        "As a user with the right permission, I can update my basic info.",
+        "As a signed-in user, I change my display name or phone number.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",
+        "- Only the values you send are changed. `displayName` max 200 and cannot be empty when sent.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

@@ -8,7 +8,7 @@ public sealed class RemoveMyAvatarEndpoint : ICarterModule
         "# Remove My Avatar API",
         "",
         "## User story",
-        "As a user with the right permission, I can remove my avatar.",
+        "As a signed-in user, I remove my avatar.",
         "",
         "## Notes",
         "- Requires an authenticated caller.",

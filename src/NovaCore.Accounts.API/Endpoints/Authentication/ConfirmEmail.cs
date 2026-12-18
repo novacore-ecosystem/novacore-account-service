@@ -12,10 +12,11 @@ public sealed class ConfirmEmailEndpoint : ICarterModule
         "# Confirm Email API",
         "",
         "## User story",
-        "As a user with the right permission, I can confirm email.",
+        "As a new user, I confirm my email address with the code sent to me.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. `code` max 20 characters; an invalid or expired code is a validation error on `code`.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

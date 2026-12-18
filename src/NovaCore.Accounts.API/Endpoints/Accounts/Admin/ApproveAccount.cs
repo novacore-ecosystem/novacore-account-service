@@ -8,11 +8,12 @@ public sealed class ApproveAccountEndpoint : ICarterModule
         "# Approve Account API",
         "",
         "## User story",
-        "As a user with the right permission, I can approve account.",
+        "As an administrator, I approve an account that is waiting for approval so its owner can sign in.",
         "",
         "## Notes",
         "- Requires permission `account:manage`.",
         "- Route values: `id`.",
+        "- Returns 404 when the account does not exist.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

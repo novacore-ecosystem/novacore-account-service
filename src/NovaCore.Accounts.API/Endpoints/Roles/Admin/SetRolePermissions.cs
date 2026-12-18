@@ -10,11 +10,12 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
         "# Set Role Permissions API",
         "",
         "## User story",
-        "As a user with the right permission, I can set role permissions.",
+        "As an administrator, I replace the permissions of a role.",
         "",
         "## Notes",
         "- Requires permission `role:manage`.",
         "- Route values: `id`.",
+        "- `permissions` is the full list of permission keys (see the permission list endpoint). Send an empty array to clear.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

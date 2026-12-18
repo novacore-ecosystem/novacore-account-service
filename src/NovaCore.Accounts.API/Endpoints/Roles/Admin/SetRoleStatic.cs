@@ -10,7 +10,7 @@ public sealed class SetRoleStaticEndpoint : ICarterModule
         "# Set Role Static API",
         "",
         "## User story",
-        "As a user with the right permission, I can set role static.",
+        "As a root administrator, I mark a role as static or remove that mark.",
         "",
         "## Notes",
         "- Requires permission `Permissions.Root`.",

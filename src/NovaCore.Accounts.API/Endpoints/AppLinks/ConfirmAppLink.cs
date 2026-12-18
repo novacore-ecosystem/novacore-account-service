@@ -12,10 +12,11 @@ public sealed class ConfirmAppLinkEndpoint : ICarterModule
         "# Confirm App Link API",
         "",
         "## User story",
-        "As a user with the right permission, I can confirm app link.",
+        "As a user, I confirm linking my existing account to an app with the code I received.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. `code` max 20 characters; an invalid or expired code is a validation error on `code`.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

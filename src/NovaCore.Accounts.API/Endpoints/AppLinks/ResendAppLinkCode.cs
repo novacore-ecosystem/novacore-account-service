@@ -11,10 +11,11 @@ public sealed class ResendAppLinkCodeEndpoint : ICarterModule
         "# Resend App Link Code API",
         "",
         "## User story",
-        "As a user with the right permission, I can resend app link code.",
+        "As a user, I ask for a new app link code when mine expired or never arrived.",
         "",
         "## Notes",
         "- Public endpoint.",
+        "- Public endpoint. Resending is rate limited.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)
