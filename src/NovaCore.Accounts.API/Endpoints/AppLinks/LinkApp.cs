@@ -17,7 +17,7 @@ public sealed class LinkAppEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint; the app client key is required in the headers.",
+        "- The app client key is required in the headers.",
         "- `identifier` is the username or email. `appPassword` is the password for the app (8 to 200 characters).",
         "- Wrong credentials return 401; an account already linked to the app returns 409. A confirmation code is then checked with the confirm endpoint.",
     ];

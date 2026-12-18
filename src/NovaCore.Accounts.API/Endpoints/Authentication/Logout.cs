@@ -14,7 +14,7 @@ public sealed class LogoutEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint; send the refresh token to revoke.",
+        "- Send the refresh token to revoke.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

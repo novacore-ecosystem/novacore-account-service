@@ -15,7 +15,7 @@ public sealed class RefreshTokenEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. An unknown, expired or revoked refresh token returns 401.",
+        "- An unknown, expired or revoked refresh token returns 401.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

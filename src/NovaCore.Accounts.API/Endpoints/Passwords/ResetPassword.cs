@@ -17,7 +17,7 @@ public sealed class ResetPasswordEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. `code` max 20 characters; `newPassword` is 8 to 200 characters.",
+        "- `code` max 20 characters; `newPassword` is 8 to 200 characters.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

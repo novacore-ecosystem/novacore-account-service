@@ -14,7 +14,7 @@ public sealed class ResendEmailVerificationEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. Resending is rate limited.",
+        "- Resending is rate limited.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

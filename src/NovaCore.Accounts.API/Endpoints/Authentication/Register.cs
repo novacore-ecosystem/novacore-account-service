@@ -22,7 +22,7 @@ public sealed class RegisterEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. `username` max 50, `email` max 100, `password` 8 to 200 characters, names max 100, `displayName` max 200.",
+        "- `username` max 50, `email` max 100, `password` 8 to 200 characters, names max 100, `displayName` max 200.",
         "- Username or email already registered returns 409. Some apps require `displayName` and `phoneNumber`.",
         "- The account may need email confirmation and administrator approval before it can sign in.",
     ];

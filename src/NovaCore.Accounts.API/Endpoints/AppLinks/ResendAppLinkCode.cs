@@ -15,7 +15,7 @@ public sealed class ResendAppLinkCodeEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. Resending is rate limited.",
+        "- Resending is rate limited.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

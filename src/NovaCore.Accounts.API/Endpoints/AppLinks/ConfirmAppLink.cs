@@ -16,7 +16,7 @@ public sealed class ConfirmAppLinkEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. `code` max 20 characters; an invalid or expired code is a validation error on `code`.",
+        "- `code` max 20 characters; an invalid or expired code is a validation error on `code`.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)

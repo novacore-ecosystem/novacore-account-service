@@ -17,7 +17,7 @@ public sealed class LoginEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint; the app client key is sent in the headers. Wrong username or password returns 401 with one message for both.",
+        "- The app client key is sent in the headers. Wrong username or password returns 401 with one message for both.",
         "- 403 means the account cannot sign in yet: email not verified, waiting for administrator approval, disabled, or not registered for this app.",
     ];
 

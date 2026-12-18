@@ -14,7 +14,7 @@ public sealed class ForgotPasswordEndpoint : ICarterModule
         "",
         "## Notes",
         "- Public endpoint.",
-        "- Public endpoint. The call always takes the same time and returns success, whether or not the account exists.",
+        "- The call always takes the same time and returns success, whether or not the account exists.",
     ];
 
     public void AddRoutes(IEndpointRouteBuilder app)
