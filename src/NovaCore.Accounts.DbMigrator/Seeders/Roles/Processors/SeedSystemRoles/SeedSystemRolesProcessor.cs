@@ -1,16 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Migration.Processors;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedSystemRoles;
 
 /// <summary>
-/// Creates the roles the platform relies on; existing ones are left untouched.
+/// Creates the roles the platform relies on; existing ones are left untouched
 /// </summary>
 public sealed class SeedSystemRolesProcessor(
     AccountsDbContext dbContext,
@@ -26,10 +24,13 @@ public sealed class SeedSystemRolesProcessor(
 
     protected override async Task ProcessAsync(CancellationToken ct)
     {
-        var existing = (await dbContext.Roles.Select(x => x.Code).ToListAsync(ct))
+        var existing = (await dbContext.Roles
+            .Select(x => x.Code)
+            .ToListAsync(ct))
             .Select(x => x.Value)
             .ToHashSet();
-        foreach (var (code, name, description, isStatic, isDefault) in _roles.Where(x => !existing.Contains(x.Code)))
+        var missingRoles = _roles.Where(x => !existing.Contains(x.Code));
+        foreach (var (code, name, description, isStatic, isDefault) in missingRoles)
         {
             dbContext.Roles.Add(Role.Create(
                 name,

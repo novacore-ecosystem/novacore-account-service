@@ -1,10 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Security;
-using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Infrastructure.Verification;
-using NovaCore.BuildingBlock.Application.Exceptions;
 using NovaCore.BuildingBlock.Contract.Accounts.Events;
 using NovaCore.BuildingBlock.Messaging.Outbox.Publishing;
 

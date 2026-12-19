@@ -1,13 +1,10 @@
-using Microsoft.Extensions.Options;
-
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.BuildingBlock.Caching;
 
 namespace NovaCore.Accounts.Infrastructure.Caching;
 
 /// <summary>
-/// Cached lists of root accounts and static roles, read on every sensitive request.
+/// Cached lists of root accounts and static roles, read on every sensitive request
 /// </summary>
 public sealed class ProtectedSubjects(
     ICacheService cacheService,
@@ -42,11 +39,13 @@ public sealed class ProtectedSubjects(
 
     public async Task RefreshAsync(CancellationToken ct = default)
     {
-        await cacheService.RemoveManyAsync([AccountCacheKeys.RootAccounts, AccountCacheKeys.StaticRoles], ct);
+        await cacheService.RemoveManyAsync(
+            [AccountCacheKeys.RootAccounts, AccountCacheKeys.StaticRoles],
+            ct);
     }
 
     /// <summary>
-    /// Reads a list from the cache or loads and caches it.
+    /// Reads a list from the cache or loads and caches it
     /// </summary>
     /// <param name="key">Cache key</param>
     /// <param name="load">Loads the list from the database</param>

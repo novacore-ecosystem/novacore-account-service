@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Verification;
@@ -19,6 +18,7 @@ public sealed class LinkAppHandler(
     ISessionWriteService sessionWriteService,
     IClientSettingsReader clientSettingsReader,
     IPasswordService passwordService,
+    IAuthAttemptGuard attemptGuard,
     IEmailVerificationService emailVerificationService,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider,
@@ -30,26 +30,42 @@ public sealed class LinkAppHandler(
         LinkAppCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
         if (settings.AppId is null)
             throw new ValidationException(nameof(request.ClientKey), "A client key is required to link an app.");
 
-        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct)
-            ?? throw new UnauthorizedException("Invalid username or password.");
-        if (!passwordService.Verify(account.PasswordHash, request.Password))
+        var username = Account.NormalizeUsername(request.Identifier);
+        await attemptGuard.EnsureLoginAllowedAsync(username, ct);
+
+        var account = await accountReadService.FindByLoginAsync(username, ct);
+        if (account is null)
         {
+            await attemptGuard.RegisterLoginFailureAsync(username, ct);
+
+            throw new UnauthorizedException("Invalid username or password.");
+        }
+
+        var isPasswordValid = passwordService.Verify(
+            account.PasswordHash,
+            request.Password);
+        if (!isPasswordValid)
+        {
+            await attemptGuard.RegisterLoginFailureAsync(username, ct);
             await sessionWriteService.RecordFailedLoginAsync(
                 account.Id,
                 request.IpAddress,
                 request.UserAgent,
                 LoginResult.InvalidCredentials,
-                _settings.MaxFailedLoginAttempts,
                 settings.AppId,
                 settings.ClientId,
                 ct);
 
             throw new UnauthorizedException("Invalid username or password.");
         }
+
+        await attemptGuard.ResetLoginAsync(username, ct);
 
         var existing = await accountAppReadService.FindAsync(
             account.Id,
@@ -68,11 +84,13 @@ public sealed class LinkAppHandler(
             emailVerificationService.HashCode(code),
             now.Add(_settings.EmailVerificationLifetime));
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountAppWriteService.AddAsync(link, ct);
-            await unitOfWork.SaveChangesAsync(ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await accountAppWriteService.AddAsync(link, ct);
+                await unitOfWork.SaveChangesAsync(ct);
+            },
+            ct: ct);
         await emailVerificationService.SendAsync(
             account.Email.Value,
             code,

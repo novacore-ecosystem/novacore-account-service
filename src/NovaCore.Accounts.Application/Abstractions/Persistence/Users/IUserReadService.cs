@@ -5,7 +5,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 public interface IUserReadService
 {
     /// <summary>
-    /// Reads a user with personal details.
+    /// Reads a user with personal details
     /// </summary>
     /// <param name="id">User id</param>
     /// <returns>The detail, or null when missing or deleted</returns>
@@ -14,7 +14,7 @@ public interface IUserReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Reads several users with personal details.
+    /// Reads several users with personal details
     /// </summary>
     /// <param name="ids">User ids</param>
     /// <returns>Details of the users found; missing and deleted users are absent</returns>
@@ -23,7 +23,7 @@ public interface IUserReadService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Searches users by sign-in name or shown name.
+    /// Searches users by sign-in name or shown name
     /// </summary>
     /// <param name="keyword">Text to look for; null lists everyone</param>
     /// <param name="skip">Users to skip</param>
@@ -33,5 +33,24 @@ public interface IUserReadService
         string? keyword,
         int skip,
         int take,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Counts users by state
+    /// </summary>
+    /// <returns>Counts without deleted users</returns>
+    Task<UserStatsDto> GetStatsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Suggests users for an input box, by prefix of the sign-in or shown name
+    /// </summary>
+    /// <param name="keyword">Start of the name</param>
+    /// <param name="roleCodes">Roles the user must hold one of; empty means any</param>
+    /// <param name="limit">Users to return</param>
+    /// <returns>Few light items, active users only</returns>
+    Task<UserSuggestionDto[]> SuggestAsync(
+        string keyword,
+        string[] roleCodes,
+        int limit,
         CancellationToken ct = default);
 }

@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Infrastructure.Caching;
@@ -22,7 +21,7 @@ public static class DependencyInjection
     private const string _serviceName = "account-service";
 
     /// <summary>
-    /// Registers external concerns of the API.
+    /// Registers external concerns of the API
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -33,7 +32,9 @@ public static class DependencyInjection
     {
         services
             .AddAppLogger()
-            .AddRedisCache(options => configuration.GetSection("Redis").Bind(options))
+            .AddRedisCache(options => configuration
+                .GetSection("Redis")
+                .Bind(options))
             .AddSecurity(configuration)
             .AddEmailVerification(configuration)
             .AddAccountCaching(configuration)
@@ -43,7 +44,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Registers password hashing and token issuing.
+    /// Registers password hashing and token issuing
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -52,25 +53,32 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddOptions<JwtSettings>()
+        services
+            .AddOptions<JwtSettings>()
             .Bind(configuration.GetSection(JwtSettings.Section))
-            .Validate(HasSigningSettings, "Jwt needs SecretKey of at least 32 characters, Issuer and Audience.")
+            .Validate(
+                HasSigningSettings,
+                "Jwt needs SecretKey of at least 32 characters, Issuer and Audience.")
             .ValidateOnStart();
-        services.AddOptions<AuthSettings>()
+        services
+            .AddOptions<AuthSettings>()
             .Bind(configuration.GetSection(AuthSettings.Section))
-            .Validate(HasValidLimits, "Auth needs a positive RefreshTokenLifetime and MaxFailedLoginAttempts.")
+            .Validate(
+                HasValidLimits,
+                "Auth needs positive lifetimes, intervals and failure limits.")
             .ValidateOnStart();
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
         services.AddScoped<IClientSettingsReader, ClientSettingsReader>();
         services.AddPasswordService();
+        services.AddSingleton<IAuthAttemptGuard, AuthAttemptGuard>();
 
         return services;
     }
 
     /// <summary>
-    /// Registers code delivery: through the notification service, or logged while that is off.
+    /// Registers code delivery: through the notification service, or logged while that is off
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -79,7 +87,9 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var settings = configuration.GetSection(NotificationSettings.Section).Get<NotificationSettings>() ?? new();
+        var settings = configuration
+            .GetSection(NotificationSettings.Section)
+            .Get<NotificationSettings>() ?? new();
         if (settings.Enabled)
         {
             services
@@ -91,11 +101,13 @@ public static class DependencyInjection
             services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
         }
 
+        services.AddSingleton<IPasswordResetCodes, PasswordResetCodes>();
+
         return services;
     }
 
     /// <summary>
-    /// Registers the account snapshot and protected subject caches.
+    /// Registers the account snapshot and protected subject caches
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -104,7 +116,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.Configure<AccountCacheSettings>(configuration.GetSection(AccountCacheSettings.Section));
+        services.Configure<AccountCacheSettings>(
+            configuration.GetSection(AccountCacheSettings.Section));
         services.AddScoped<IAccountSnapshotCache, AccountSnapshotCache>();
         services.AddScoped<IProtectedSubjects, ProtectedSubjects>();
 
@@ -112,7 +125,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Whether the signing settings are complete.
+    /// Whether the signing settings are complete
     /// </summary>
     /// <param name="settings">JWT settings</param>
     /// <returns>True when complete</returns>
@@ -122,10 +135,16 @@ public static class DependencyInjection
             && !string.IsNullOrWhiteSpace(settings.Audience);
 
     /// <summary>
-    /// Whether the limits are positive.
+    /// Whether the limits are positive
     /// </summary>
     /// <param name="settings">Auth settings</param>
     /// <returns>True when positive</returns>
     private static bool HasValidLimits(AuthSettings settings)
-        => settings.RefreshTokenLifetime > TimeSpan.Zero && settings.MaxFailedLoginAttempts > 0;
+        => settings.RefreshTokenLifetime > TimeSpan.Zero
+            && settings.LoginMaxFailures > 0
+            && settings.LoginLockDuration > TimeSpan.Zero
+            && settings.CodeMaxFailures > 0
+            && settings.CodeLockDuration > TimeSpan.Zero
+            && settings.CodeResendInterval > TimeSpan.Zero
+            && settings.EmailVerificationLifetime > TimeSpan.Zero;
 }

@@ -1,15 +1,15 @@
 namespace NovaCore.Accounts.Domain.Users.ValueObjects;
 
 /// <summary>
-/// Person who receives deliveries at an address.
+/// Person who receives deliveries at an address
 /// </summary>
 public sealed class Receiver : ValueObject
 {
-    /// <summary>Full name.</summary>
+    /// <summary>Full name</summary>
     public string FullName { get; }
-    /// <summary>Phone number.</summary>
+    /// <summary>Phone number</summary>
     public string PhoneNumber { get; }
-    /// <summary>Company name.</summary>
+    /// <summary>Company name</summary>
     public string? Company { get; }
 
     private Receiver(
@@ -23,7 +23,7 @@ public sealed class Receiver : ValueObject
     }
 
     /// <summary>
-    /// Creates a receiver.
+    /// Creates a receiver
     /// </summary>
     /// <param name="fullName">Full name</param>
     /// <param name="phoneNumber">Phone number</param>

@@ -8,10 +8,12 @@ public sealed class UserAvatarConfig : IEntityTypeConfiguration<UserAvatar>
 
         builder.HasKey(x => x.UserId);
 
-        builder.Property(x => x.DisplayMode)
+        builder
+            .Property(x => x.DisplayMode)
             .IsRequired();
 
-        builder.Property(x => x.Version)
+        builder
+            .Property(x => x.Version)
             .IsRequired();
 
         builder.ConfigureCommonFields();

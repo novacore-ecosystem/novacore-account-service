@@ -3,23 +3,23 @@ using NovaCore.Accounts.Domain.Auth.Constants;
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Device an account signed in from.
+/// Device an account signed in from
 /// </summary>
 public sealed class Device : BaseEntity<Guid>
 {
-    /// <summary>Account that uses the device.</summary>
+    /// <summary>Account that uses the device</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Stable identifier reported by the client.</summary>
+    /// <summary>Stable identifier reported by the client</summary>
     public string Fingerprint { get; private set; } = string.Empty;
-    /// <summary>Display name.</summary>
+    /// <summary>Display name</summary>
     public string DeviceName { get; private set; } = SessionDefaults.UnknownDeviceName;
-    /// <summary>Kind of device.</summary>
+    /// <summary>Kind of device</summary>
     public DeviceType DeviceType { get; private set; }
-    /// <summary>Operating system or browser.</summary>
+    /// <summary>Operating system or browser</summary>
     public string? Platform { get; private set; }
-    /// <summary>Whether the owner trusts it.</summary>
+    /// <summary>Whether the owner trusts it</summary>
     public bool IsTrusted { get; private set; }
-    /// <summary>Last time it was seen.</summary>
+    /// <summary>Last time it was seen</summary>
     public DateTime LastSeenAt { get; private set; }
 
     private Device()
@@ -27,7 +27,7 @@ public sealed class Device : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Registers a device.
+    /// Registers a device
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="fingerprint">Client identifier</param>
@@ -49,7 +49,9 @@ public sealed class Device : BaseEntity<Guid>
             Id = Guid.CreateVersion7(),
             AccountId = accountId,
             Fingerprint = fingerprint,
-            DeviceName = string.IsNullOrWhiteSpace(deviceName) ? SessionDefaults.UnknownDeviceName : deviceName,
+            DeviceName = string.IsNullOrWhiteSpace(deviceName)
+                ? SessionDefaults.UnknownDeviceName
+                : deviceName,
             DeviceType = deviceType,
             Platform = platform,
             LastSeenAt = DateTime.UtcNow,
@@ -63,17 +65,17 @@ public sealed class Device : BaseEntity<Guid>
     #region Trust and activity
 
     /// <summary>
-    /// Trusts the device.
+    /// Trusts the device
     /// </summary>
     public void Trust() => IsTrusted = true;
 
     /// <summary>
-    /// Stops trusting the device.
+    /// Stops trusting the device
     /// </summary>
     public void Untrust() => IsTrusted = false;
 
     /// <summary>
-    /// Records that the device was used.
+    /// Records that the device was used
     /// </summary>
     public void RecordActivity() => LastSeenAt = DateTime.UtcNow;
 

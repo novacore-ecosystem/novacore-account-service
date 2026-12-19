@@ -1,13 +1,12 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.Accounts.Domain.Users.ValueObjects;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Users.Users.Write;
 
-public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteService, IPersistenceService
+public sealed class UserWriteService(
+    AccountsDbContext dbContext) : IUserWriteService, IPersistenceService
 {
     public async Task AddAsync(
         User user,
@@ -81,6 +80,28 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
             ct);
     }
 
+    public async Task SetAvatarAsync(
+        Guid id,
+        Guid mediaId,
+        Guid? thumbnailMediaId,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(
+            id,
+            user => user.SetAvatar(mediaId, thumbnailMediaId),
+            ct);
+    }
+
+    public async Task RemoveAvatarAsync(
+        Guid id,
+        CancellationToken ct = default)
+    {
+        await UpdateAsync(
+            id,
+            user => user.RemoveAvatar(),
+            ct);
+    }
+
     public async Task MarkDeletedAsync(
         Guid id,
         CancellationToken ct = default)
@@ -92,7 +113,7 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
     }
 
     /// <summary>
-    /// Loads a user with its details, applies a change and saves.
+    /// Loads a user with its details, applies a change and saves
     /// </summary>
     /// <param name="id">User id</param>
     /// <param name="change">Change to apply</param>
@@ -102,6 +123,7 @@ public sealed class UserWriteService(AccountsDbContext dbContext) : IUserWriteSe
         CancellationToken ct)
     {
         var user = await dbContext.Users
+            .Include(x => x.Avatar)
             .Include(x => x.Profile)
             .Include(x => x.Contacts)
             .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, ct)

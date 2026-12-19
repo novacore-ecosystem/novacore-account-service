@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 
@@ -13,7 +12,9 @@ public sealed class GetUsersByIdsHandler(
         CancellationToken ct = default)
     {
         var ids = request.Ids.Distinct().ToArray();
-        var users = (await userReadService.GetDetailsAsync(ids, ct)).ToDictionary(x => x.Id);
+        var users = (await userReadService.GetDetailsAsync(
+            ids,
+            ct)).ToDictionary(x => x.Id);
         var emails = await accountReadService.GetEmailsAsync(ids, ct);
         List<UserLookupDto> items = [];
 

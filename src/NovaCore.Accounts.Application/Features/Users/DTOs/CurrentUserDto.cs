@@ -1,11 +1,16 @@
-using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
+using NovaCore.Accounts.Domain.Users.Enums;
 
 namespace NovaCore.Accounts.Application.Features.Users.DTOs;
 
 public sealed record CurrentUserDto(
-    UserDetailDto User,
+    Guid Id,
+    string Username,
+    string DisplayName,
+    Guid? AvatarMediaId,
     string Email,
     bool EmailConfirmed,
+    UserStatus Status,
+    bool IsProfileCompleted,
     bool IsRoot,
-    RoleRefDto[] Roles,
+    string[] Roles,
     string[] Permissions);

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
 
@@ -20,18 +19,25 @@ public sealed class RefreshTokenHandler(
         RefreshTokenCommand request,
         CancellationToken ct = default)
     {
-        var stored = await refreshTokenReadService.FindByHashAsync(refreshTokenFactory.Hash(request.RefreshToken), ct);
+        var stored = await refreshTokenReadService.FindByHashAsync(
+            refreshTokenFactory.Hash(request.RefreshToken),
+            ct);
         if (stored is null || !stored.IsUsable)
             throw new UnauthorizedException("Invalid refresh token.");
 
-        var account = await accountReadService.FindByIdAsync(stored.AccountId, ct);
+        var account = await accountReadService.FindByIdAsync(
+            stored.AccountId,
+            ct);
         if (account is null || !account.CanSignIn())
             throw new UnauthorizedException("Invalid refresh token.");
 
-        var permissions = await accountReadService.GetEffectivePermissionsAsync(account.Id, ct);
+        var permissions = await accountReadService.GetEffectivePermissionsAsync(
+            account.Id,
+            ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);
         var refreshToken = refreshTokenFactory.Create();
-        var refreshExpiresAt = DateTime.UtcNow.Add(_settings.RefreshTokenLifetime);
+        var refreshExpiresAt = DateTime.UtcNow.Add(
+            _settings.RefreshTokenLifetime);
 
         await sessionWriteService.RotateAsync(
             stored.Id,

@@ -8,22 +8,32 @@ public sealed class PermissionGrantConfig : IEntityTypeConfiguration<PermissionG
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.ProviderName)
+        builder
+            .Property(x => x.ProviderName)
             .IsRequired();
 
-        builder.Property(x => x.ProviderKey)
+        builder
+            .Property(x => x.ProviderKey)
             .HasMaxLength(100)
             .IsRequired();
 
-        builder.HasOne<PermissionDefinition>()
+        builder
+            .HasOne<PermissionDefinition>()
             .WithMany()
             .HasForeignKey(x => x.PermissionDefinitionId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasIndex(x => new { x.PermissionDefinitionId, x.ProviderName, x.ProviderKey })
+        builder
+            .HasIndex(x => new
+            {
+                x.PermissionDefinitionId,
+                x.ProviderName,
+                x.ProviderKey,
+            })
             .IsUnique();
         builder.HasIndex(x => new { x.ProviderName, x.ProviderKey });
 

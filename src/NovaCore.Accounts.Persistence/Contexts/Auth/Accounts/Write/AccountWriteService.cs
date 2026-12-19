@@ -1,11 +1,10 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Repositories;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
 
-public sealed class AccountWriteService(IAccountRepository repository) : IAccountWriteService, IPersistenceService
+public sealed class AccountWriteService(
+    IAccountRepository repository) : IAccountWriteService, IPersistenceService
 {
     public async Task AddAsync(
         Account account,
@@ -22,6 +21,18 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         await repository.UpdateAsync(
             id,
             account => account.ChangeUsername(username),
+            ct);
+    }
+
+    public async Task ChangePasswordAsync(
+        Guid id,
+        string passwordHash,
+        CancellationToken ct = default)
+    {
+        await repository.UpdateAsync(
+            id,
+            query => query.Include(x => x.PasswordHistories),
+            account => account.ChangePassword(passwordHash),
             ct);
     }
 
@@ -49,22 +60,19 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         Guid id,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default)
     {
         await repository.UpdateAsync(
             id,
             account => account.IssueEmailVerification(
                 codeHash,
-                expiresAt,
-                now),
+                expiresAt),
             ct);
     }
 
     public async Task<bool> ConfirmEmailAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default)
     {
@@ -74,7 +82,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             id,
             account => confirmed = account.TryConfirmEmail(
                 codeHash,
-                maxFailures,
                 now),
             ct);
 
@@ -86,7 +93,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
         Email newEmail,
         string codeHash,
         DateTime expiresAt,
-        DateTime now,
         CancellationToken ct = default)
     {
         await repository.UpdateAsync(
@@ -94,15 +100,13 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             account => account.RequestEmailChange(
                 newEmail,
                 codeHash,
-                expiresAt,
-                now),
+                expiresAt),
             ct);
     }
 
     public async Task<bool> ConfirmEmailChangeAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         DateTime now,
         CancellationToken ct = default)
     {
@@ -112,7 +116,6 @@ public sealed class AccountWriteService(IAccountRepository repository) : IAccoun
             id,
             account => changed = account.TryConfirmEmailChange(
                 codeHash,
-                maxFailures,
                 now),
             ct);
 

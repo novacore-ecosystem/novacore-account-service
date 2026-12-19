@@ -1,15 +1,12 @@
-using Microsoft.Extensions.Logging;
-
 using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog;
 using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedSystemRoles;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Migration.Execution;
 using NovaCore.BuildingBlock.Migration.Seeders;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles;
 
 /// <summary>
-/// Seeds the system roles, the permission catalog and what the roles grant.
+/// Seeds the system roles, the permission catalog and what the roles grant
 /// </summary>
 public sealed class RoleSeeder(
     AccountsDbContext dbContext,
@@ -22,10 +19,14 @@ public sealed class RoleSeeder(
         CancellationToken ct)
     {
         await RunProcessorAsync(
-            new SeedSystemRolesProcessor(dbContext, loggerFactory.CreateLogger<SeedSystemRolesProcessor>()),
+            new SeedSystemRolesProcessor(
+                dbContext,
+                loggerFactory.CreateLogger<SeedSystemRolesProcessor>()),
             ct);
         await RunProcessorAsync(
-            new SeedPermissionCatalogProcessor(dbContext, loggerFactory.CreateLogger<SeedPermissionCatalogProcessor>()),
+            new SeedPermissionCatalogProcessor(
+                dbContext,
+                loggerFactory.CreateLogger<SeedPermissionCatalogProcessor>()),
             ct);
     }
 }

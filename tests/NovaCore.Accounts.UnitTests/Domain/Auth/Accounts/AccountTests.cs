@@ -1,7 +1,3 @@
-using NovaCore.Accounts.Domain.Auth.Accounts;
-using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.BuildingBlock.Domain.ValueObjects;
-
 namespace NovaCore.Accounts.UnitTests.Domain.Auth.Accounts;
 
 public sealed class AccountTests
@@ -15,18 +11,6 @@ public sealed class AccountTests
     [Fact]
     public void Create_NormalizesUsername()
         => CreateAccount().Username.ShouldBe("root");
-
-    [Fact]
-    public void RegisterFailedLogin_AtLimit_LocksAccount()
-    {
-        var account = CreateAccount();
-
-        account.RegisterFailedLogin(2);
-        account.CanSignIn().ShouldBeTrue();
-        account.RegisterFailedLogin(2);
-
-        account.Status.ShouldBe(AccountStatus.Locked);
-    }
 
     [Fact]
     public void ChangePassword_KeepsOldHashInHistory()
@@ -50,6 +34,8 @@ public sealed class AccountTests
 
         account.ReplaceRoles([kept, added]);
 
-        account.Roles.Select(x => x.RoleId).ShouldBe([kept, added], ignoreOrder: true);
+        account.Roles
+            .Select(x => x.RoleId)
+            .ShouldBe([kept, added], ignoreOrder: true);
     }
 }

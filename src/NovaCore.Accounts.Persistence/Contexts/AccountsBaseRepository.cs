@@ -1,6 +1,5 @@
 using NovaCore.BuildingBlock.Domain.Abstractions;
 using NovaCore.BuildingBlock.Persistence.Ef.Repository;
-using NovaCore.Accounts.Persistence.Engine;
 
 namespace NovaCore.Accounts.Persistence.Contexts;
 

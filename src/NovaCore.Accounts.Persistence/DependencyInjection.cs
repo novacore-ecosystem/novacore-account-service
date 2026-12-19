@@ -3,11 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
 using NovaCore.BuildingBlock.Application.Extensions;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.Persistence.Audit;
 using NovaCore.BuildingBlock.Persistence.Ef.PostgreSql;
-using NovaCore.BuildingBlock.Persistence.Repository;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.Accounts.Persistence.Engine.UnitOfWork;
 
 using Npgsql;
@@ -19,7 +16,7 @@ namespace NovaCore.Accounts.Persistence;
 public static class DependencyInjection
 {
     /// <summary>
-    /// Registers database access.
+    /// Registers database access
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -39,17 +36,18 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Traces database calls.
+    /// Traces database calls
     /// </summary>
     /// <param name="builder">Tracer builder</param>
     /// <returns>The same builder</returns>
-    public static TracerProviderBuilder AddPersistenceTracing(this TracerProviderBuilder builder)
+    public static TracerProviderBuilder AddPersistenceTracing(
+        this TracerProviderBuilder builder)
     {
         return builder.AddNpgsql();
     }
 
     /// <summary>
-    /// Registers the context of this service.
+    /// Registers the context of this service
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -66,53 +64,64 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Registers repositories.
+    /// Registers repositories
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddRepositories(this IServiceCollection services)
+    private static IServiceCollection AddRepositories(
+        this IServiceCollection services)
     {
-        return services.AddScopedByInterface(typeof(IRepository<>), typeof(AccountsDbContext));
+        return services.AddScopedByInterface(
+            typeof(IRepository<>),
+            typeof(AccountsDbContext));
     }
 
     /// <summary>
-    /// Registers read and write services.
+    /// Registers read and write services
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddPersistenceServices(this IServiceCollection services)
+    private static IServiceCollection AddPersistenceServices(
+        this IServiceCollection services)
     {
-        return services.AddScopedByInterface(typeof(IPersistenceService), typeof(AccountsDbContext));
+        return services.AddScopedByInterface(
+            typeof(IPersistenceService),
+            typeof(AccountsDbContext));
     }
 
     /// <summary>
-    /// Registers the unit of work.
+    /// Registers the unit of work
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddUnitOfWork(this IServiceCollection services)
+    private static IServiceCollection AddUnitOfWork(
+        this IServiceCollection services)
     {
         return services.AddScoped<IUnitOfWork, AccountsUnitOfWork>();
     }
 
     /// <summary>
-    /// Declares how audit entries group their entities.
+    /// Declares how audit entries group their entities
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddAuditHierarchy(this IServiceCollection services)
+    private static IServiceCollection AddAuditHierarchy(
+        this IServiceCollection services)
     {
         services.ConfigureAuditHierarchy(builder =>
         {
             // ==================== Auth ====================
-            // Entities of the Auth module. Add new Auth entities here so the module can be split out later.
+            // Entities of the Auth module. Add new Auth entities here so the module can be split out later
 
             builder.Entity<Account>().IsRoot(x => x.Id);
-            builder.Entity<AccountRole>()
+            builder
+                .Entity<AccountRole>()
                 .BelongsTo<Account>(x => x.AccountId);
-            builder.Entity<AccountApp>()
+            builder
+                .Entity<AccountApp>()
                 .BelongsTo<Account>(x => x.AccountId);
-            builder.Entity<PasswordHistory>()
+            builder
+                .Entity<PasswordHistory>()
                 .BelongsTo<Account>(x => x.AccountId);
 
             builder.Entity<Device>().IsRoot(x => x.Id);
@@ -124,7 +133,8 @@ public static class DependencyInjection
             builder.Entity<LoginHistory>().IsRoot(x => x.Id);
 
             builder.Entity<Role>().IsRoot(x => x.Id);
-            builder.Entity<RoleTranslation>()
+            builder
+                .Entity<RoleTranslation>()
                 .BelongsTo<Role>(x => x.Id);
 
             builder.Entity<PermissionGroup>().IsRoot(x => x.Id);
@@ -134,24 +144,32 @@ public static class DependencyInjection
             builder.Entity<PermissionGrant>().IsRoot(x => x.Id);
 
             // ==================== Users ====================
-            // Entities of the Users module. Add new Users entities here so the module can be split out later.
+            // Entities of the Users module. Add new Users entities here so the module can be split out later
 
             builder.Entity<User>().IsRoot(x => x.Id);
-            builder.Entity<UserProfile>()
+            builder
+                .Entity<UserProfile>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserAvatar>()
+            builder
+                .Entity<UserAvatar>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserContact>()
+            builder
+                .Entity<UserContact>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserAddress>()
+            builder
+                .Entity<UserAddress>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserSetting>()
+            builder
+                .Entity<UserSetting>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserNotificationSetting>()
+            builder
+                .Entity<UserNotificationSetting>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserPrivacySetting>()
+            builder
+                .Entity<UserPrivacySetting>()
                 .BelongsTo<User>(x => x.UserId);
-            builder.Entity<UserVerification>()
+            builder
+                .Entity<UserVerification>()
                 .BelongsTo<User>(x => x.UserId);
         });
 

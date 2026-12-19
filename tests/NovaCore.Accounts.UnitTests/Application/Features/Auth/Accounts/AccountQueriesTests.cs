@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.CheckEmailExists;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.Queries.GetUserRoles;
 
@@ -12,9 +11,12 @@ public sealed class AccountQueriesTests
     public async Task GetUserRoles_ReturnsRoleCodes()
     {
         var id = Guid.NewGuid();
-        _accounts.GetRoleCodesAsync(id, Arg.Any<CancellationToken>()).Returns(["admin", "user"]);
+        _accounts
+            .GetRoleCodesAsync(id, Arg.Any<CancellationToken>())
+            .Returns(["admin", "user"]);
 
-        var result = await new GetUserRolesHandler(_accounts).Handle(new GetUserRolesQuery(id));
+        var result = await new GetUserRolesHandler(_accounts).Handle(
+            new GetUserRolesQuery(id));
 
         result.ShouldBe(["admin", "user"]);
     }
@@ -23,9 +25,12 @@ public sealed class AccountQueriesTests
     public async Task CheckEmailExists_ReturnsOwnerId()
     {
         var id = Guid.NewGuid();
-        _accounts.FindIdByEmailAsync("jane@mail.com", Arg.Any<CancellationToken>()).Returns(id);
+        _accounts
+            .FindIdByEmailAsync("jane@mail.com", Arg.Any<CancellationToken>())
+            .Returns(id);
 
-        var result = await new CheckEmailExistsHandler(_accounts).Handle(new CheckEmailExistsQuery("jane@mail.com"));
+        var result = await new CheckEmailExistsHandler(_accounts).Handle(
+            new CheckEmailExistsQuery("jane@mail.com"));
 
         result.ShouldBe(id);
     }

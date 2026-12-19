@@ -1,13 +1,13 @@
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Role granted directly to an account.
+/// Role granted directly to an account
 /// </summary>
 public sealed class AccountRole : BaseEntity
 {
-    /// <summary>Account that holds the role.</summary>
+    /// <summary>Account that holds the role</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Granted role.</summary>
+    /// <summary>Granted role</summary>
     public Guid RoleId { get; private set; }
 
     private AccountRole()
@@ -15,7 +15,7 @@ public sealed class AccountRole : BaseEntity
     }
 
     /// <summary>
-    /// Creates a grant.
+    /// Creates a grant
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="roleId">Role id</param>

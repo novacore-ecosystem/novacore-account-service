@@ -1,7 +1,8 @@
+using System.Text.Json.Serialization;
+
 using System.Text;
 using System.Threading.RateLimiting;
 
-using Carter;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
@@ -23,10 +24,10 @@ namespace NovaCore.Accounts.API;
 
 public static class DependencyInjection
 {
-    /// <summary>Rate limit policy of sign-in attempts.</summary>
+    /// <summary>Rate limit policy of sign-in attempts</summary>
     internal const string LoginRateLimit = "login";
 
-    /// <summary>CORS policy of browser callers.</summary>
+    /// <summary>CORS policy of browser callers</summary>
     internal const string CorsPolicy = "browser";
 
     internal static readonly SwaggerDocOptions SwaggerOptions = new()
@@ -36,11 +37,11 @@ public static class DependencyInjection
         RoutePrefix = "/api/accounts",
         ContactUrl = "http://localhost:5100",
         UiTitle = "Account Service",
-        IncludeJwtBearerAuth = true
+        IncludeJwtBearerAuth = true,
     };
 
     /// <summary>
-    /// Registers the HTTP and gRPC surface.
+    /// Registers the HTTP and gRPC surface
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -57,7 +58,11 @@ public static class DependencyInjection
             .AddSwaggerDocumentation(SwaggerOptions)
             .AddHttpAuditMetadataProvider("account-service")
             .AddCors(configuration)
-            .AddCarter(new DependencyContextAssemblyCatalog(typeof(DependencyInjection).Assembly))
+            .ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(
+                new JsonStringEnumConverter(allowIntegerValues: false)))
+            .AddCarter(
+                new DependencyContextAssemblyCatalog(
+                    typeof(DependencyInjection).Assembly))
             .AddHealthCheckServices()
             .AddLoginRateLimit()
             .AddServiceGrpc(configuration);
@@ -66,18 +71,24 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Validates access tokens with the shared signing settings.
+    /// Validates access tokens with the shared signing settings
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddJwtAuthentication(this IServiceCollection services)
+    private static IServiceCollection AddJwtAuthentication(
+        this IServiceCollection services)
     {
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
-        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+        services
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer();
+        services
+            .AddOptions<JwtBearerOptions>(
+                JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtSettings>>((bearer, jwt) =>
             {
                 var settings = jwt.Value;
-                bearer.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.SecretKey));
+                bearer.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(settings.SecretKey));
                 bearer.TokenValidationParameters.ValidIssuer = settings.Issuer;
                 bearer.TokenValidationParameters.ValidAudience = settings.Audience;
                 bearer.TokenValidationParameters.ValidateIssuerSigningKey = true;
@@ -88,7 +99,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Allows the configured browser origins; none means no cross-origin access.
+    /// Allows the configured browser origins; none means no cross-origin access
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -105,35 +116,40 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Reads the browser origins.
+    /// Reads the browser origins
     /// </summary>
     /// <param name="configuration">Configuration</param>
     /// <returns>A collection of origins</returns>
     internal static string[] GetAllowedOrigins(IConfiguration configuration)
-        => configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        => configuration
+            .GetSection("Cors:AllowedOrigins")
+            .Get<string[]>() ?? [];
 
     /// <summary>
-    /// Slows down password guessing per caller address.
+    /// Slows down password guessing per caller address
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <returns>The same collection</returns>
-    private static IServiceCollection AddLoginRateLimit(this IServiceCollection services)
+    private static IServiceCollection AddLoginRateLimit(
+        this IServiceCollection services)
     {
         return services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(LoginRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
-                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 10,
-                    Window = TimeSpan.FromMinutes(1),
-                }));
+            options.AddPolicy(
+                LoginRateLimit,
+                context => RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(1),
+                    }));
         });
     }
 
     /// <summary>
-    /// Registers gRPC with the caller check.
+    /// Registers gRPC with the caller check
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>

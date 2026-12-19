@@ -7,6 +7,17 @@ public sealed record RefreshTokenRequest(string RefreshToken);
 
 public sealed class RefreshTokenEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Refresh Token API",
+        "",
+        "## User story",
+        "As a user, I exchange my refresh token for a new access token.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- An unknown, expired or revoked refresh token returns 401.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/refresh", async (
@@ -23,6 +34,7 @@ public sealed class RefreshTokenEndpoint : ICarterModule
         .RequireRateLimiting(DependencyInjection.LoginRateLimit)
         .WithSummary("Accounts_RefreshToken")
         .WithDisplayName("Refresh Token API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .Produces<ApiResponse<AuthTokensResult>>();
     }
 }

@@ -1,13 +1,13 @@
 namespace NovaCore.Accounts.Domain.Users.ValueObjects;
 
 /// <summary>
-/// Point on the map.
+/// Point on the map
 /// </summary>
 public sealed class GeoLocation : ValueObject
 {
-    /// <summary>Degrees north, from -90 to 90.</summary>
+    /// <summary>Degrees north, from -90 to 90</summary>
     public decimal Latitude { get; }
-    /// <summary>Degrees east, from -180 to 180.</summary>
+    /// <summary>Degrees east, from -180 to 180</summary>
     public decimal Longitude { get; }
 
     private GeoLocation(
@@ -19,7 +19,7 @@ public sealed class GeoLocation : ValueObject
     }
 
     /// <summary>
-    /// Creates a point.
+    /// Creates a point
     /// </summary>
     /// <param name="latitude">Degrees north</param>
     /// <param name="longitude">Degrees east</param>

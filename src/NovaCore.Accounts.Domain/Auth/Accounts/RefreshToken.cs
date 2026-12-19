@@ -3,26 +3,26 @@ using NovaCore.BuildingBlock.Domain.Attributes;
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Long-lived credential that renews an access token.
+/// Long-lived credential that renews an access token
 /// </summary>
 public sealed class RefreshToken : BaseEntity<Guid>
 {
-    /// <summary>Account the token belongs to.</summary>
+    /// <summary>Account the token belongs to</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Session the token belongs to.</summary>
+    /// <summary>Session the token belongs to</summary>
     public Guid? SessionId { get; private set; }
-    /// <summary>Id of the access token it was issued with.</summary>
+    /// <summary>Id of the access token it was issued with</summary>
     public Guid JwtId { get; private set; }
-    /// <summary>Hash of the token value.</summary>
+    /// <summary>Hash of the token value</summary>
     [AuditIgnore]
     public string TokenHash { get; private set; } = string.Empty;
-    /// <summary>End of validity.</summary>
+    /// <summary>End of validity</summary>
     public DateTime ExpiresAt { get; private set; }
-    /// <summary>Whether it was revoked.</summary>
+    /// <summary>Whether it was revoked</summary>
     public bool IsRevoked { get; private set; }
-    /// <summary>When it was revoked.</summary>
+    /// <summary>When it was revoked</summary>
     public DateTime? RevokedAt { get; private set; }
-    /// <summary>Why it was revoked.</summary>
+    /// <summary>Why it was revoked</summary>
     public RevocationReason? RevokedReason { get; private set; }
 
     private RefreshToken()
@@ -30,12 +30,12 @@ public sealed class RefreshToken : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Whether the token can still be used.
+    /// Whether the token can still be used
     /// </summary>
     public bool IsUsable => !IsRevoked && ExpiresAt > DateTime.UtcNow;
 
     /// <summary>
-    /// Issues a token.
+    /// Issues a token
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="jwtId">Access token id</param>
@@ -64,7 +64,7 @@ public sealed class RefreshToken : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Revokes the token; repeating it changes nothing.
+    /// Revokes the token; repeating it changes nothing
     /// </summary>
     /// <param name="reason">Why it is revoked</param>
     public void Revoke(RevocationReason reason)

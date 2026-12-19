@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.LinkApp;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 
@@ -10,6 +9,19 @@ public sealed record LinkAppRequest(
 
 public sealed class LinkAppEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Link App API",
+        "",
+        "## User story",
+        "As an existing user, I link my account to another app.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- The app client key is required in the headers.",
+        "- `identifier` is the username or email. `appPassword` is the password for the app (8 to 200 characters).",
+        "- Wrong credentials return 401; an account already linked to the app returns 409. A confirmation code is then checked with the confirm endpoint.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/link-app", async (
@@ -33,6 +45,7 @@ public sealed class LinkAppEndpoint : ICarterModule
         .RequireRateLimiting(DependencyInjection.LoginRateLimit)
         .WithSummary("Accounts_LinkApp")
         .WithDisplayName("Link App API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .Produces<ApiResponse<bool>>();
     }
 }

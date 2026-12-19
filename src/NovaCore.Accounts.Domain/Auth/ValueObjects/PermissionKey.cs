@@ -3,11 +3,11 @@ using System.Text.RegularExpressions;
 namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 
 /// <summary>
-/// Key of a permission, e.g. "role:manage".
+/// Key of a permission, e.g. "role:manage"
 /// </summary>
 public sealed partial class PermissionKey : StringValueObject
 {
-    /// <summary>Longest accepted value.</summary>
+    /// <summary>Longest accepted value</summary>
     public const int MaxLength = 200;
 
     private PermissionKey(string value) : base(value)
@@ -15,7 +15,7 @@ public sealed partial class PermissionKey : StringValueObject
     }
 
     /// <summary>
-    /// Creates a normalized value.
+    /// Creates a normalized value
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <returns>The value object</returns>

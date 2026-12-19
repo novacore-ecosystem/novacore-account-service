@@ -1,12 +1,11 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Roles.Read;
 
-public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadService, IPersistenceService
+public sealed class RoleReadService(
+    AccountsDbContext dbContext) : IRoleReadService, IPersistenceService
 {
     public async Task<Guid?> FindIdByCodeAsync(
         string code,
@@ -21,7 +20,8 @@ public sealed class RoleReadService(AccountsDbContext dbContext) : IRoleReadServ
             .FirstOrDefaultAsync(ct);
     }
 
-    public async Task<Guid[]> FindDefaultIdsAsync(CancellationToken ct = default)
+    public async Task<Guid[]> FindDefaultIdsAsync(
+        CancellationToken ct = default)
     {
         return await dbContext.Roles
             .AsNoTracking()

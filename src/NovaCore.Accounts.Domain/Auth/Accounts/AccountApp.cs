@@ -3,33 +3,29 @@ using NovaCore.BuildingBlock.Domain.Attributes;
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Link between an account and an app, with an optional password of its own.
+/// Link between an account and an app, with an optional password of its own
 /// </summary>
 public sealed class AccountApp : BaseEntity<Guid>, IAuditable
 {
-    /// <summary>Linked account.</summary>
+    /// <summary>Linked account</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Linked app.</summary>
+    /// <summary>Linked app</summary>
     public Guid AppId { get; private set; }
-    /// <summary>Client the link was created from.</summary>
+    /// <summary>Client the link was created from</summary>
     public Guid? LinkedByClientId { get; private set; }
-    /// <summary>State of the link.</summary>
+    /// <summary>State of the link</summary>
     public AccountAppStatus Status { get; private set; }
-    /// <summary>Password used for this app; null means the password of the account.</summary>
+    /// <summary>Password used for this app; null means the password of the account</summary>
     [AuditIgnore]
     public string? PasswordHash { get; private set; }
-    /// <summary>Hash of the code sent to the owner of the email.</summary>
+    /// <summary>Hash of the code sent to the owner of the email</summary>
     [AuditIgnore]
     public string? VerificationCodeHash { get; private set; }
-    /// <summary>End of validity of the code.</summary>
+    /// <summary>End of validity of the code</summary>
     public DateTime? VerificationExpiresAt { get; private set; }
-    /// <summary>When the code was last sent.</summary>
-    public DateTime? VerificationSentAt { get; private set; }
-    /// <summary>Wrong codes entered since the last send.</summary>
-    public int VerificationFailedCount { get; private set; }
-    /// <summary>When the link became usable.</summary>
+    /// <summary>When the link became usable</summary>
     public DateTime? ActivatedAt { get; private set; }
-    /// <summary>Data bag for values that depend on the app.</summary>
+    /// <summary>Data bag for values that depend on the app</summary>
     public AccountAppMetadata Metadata { get; private set; } = new();
 
     private AccountApp()
@@ -43,7 +39,7 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     #region Creation
 
     /// <summary>
-    /// Creates a usable link.
+    /// Creates a usable link
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="appId">App id</param>
@@ -68,7 +64,7 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates a link that waits for the owner of the email.
+    /// Creates a link that waits for the owner of the email
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="appId">App id</param>
@@ -107,16 +103,13 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     #region Verification
 
     /// <summary>
-    /// Whether a new code may be sent now.
+    /// Whether a new code may be sent
     /// </summary>
-    /// <param name="minInterval">Least time between two sends</param>
-    /// <returns>True when allowed</returns>
-    public bool CanResend(TimeSpan minInterval)
-        => Status == AccountAppStatus.PendingVerification
-            && (VerificationSentAt is null || DateTime.UtcNow - VerificationSentAt >= minInterval);
+    /// <returns>True when the link waits for confirmation</returns>
+    public bool CanResend() => Status == AccountAppStatus.PendingVerification;
 
     /// <summary>
-    /// Replaces the pending code and the password chosen for the app.
+    /// Replaces the pending code and the password chosen for the app
     /// </summary>
     /// <param name="codeHash">Hash of the new code</param>
     /// <param name="codeExpiresAt">End of validity of the code</param>
@@ -135,35 +128,27 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Checks a code and activates the link when it matches.
+    /// Checks a code and activates the link when it matches
     /// </summary>
     /// <param name="codeHash">Hash of the code entered</param>
-    /// <param name="maxFailures">Wrong codes allowed per sent code</param>
     /// <returns>True when the link became active</returns>
-    public bool TryConfirm(
-        string codeHash,
-        int maxFailures)
+    public bool TryConfirm(string codeHash)
     {
         EnsurePending();
 
-        if (VerificationFailedCount >= maxFailures || IsCodeExpired())
+        if (IsCodeExpired())
             return false;
 
         var isCodeSame = string.Equals(
             VerificationCodeHash,
             codeHash,
             StringComparison.Ordinal);
-        if (!isCodeSame)
-        {
-            VerificationFailedCount++;
-            return false;
-        }
+        if (!isCodeSame) return false;
 
         Status = AccountAppStatus.Active;
         ActivatedAt = DateTime.UtcNow;
         VerificationCodeHash = null;
         VerificationExpiresAt = null;
-        VerificationFailedCount = 0;
 
         return true;
     }
@@ -177,13 +162,13 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     #region State and password
 
     /// <summary>
-    /// Whether the link may sign in now.
+    /// Whether the link may sign in now
     /// </summary>
     /// <returns>True when active</returns>
     public bool CanSignIn() => Status == AccountAppStatus.Active;
 
     /// <summary>
-    /// Switches the link on.
+    /// Switches the link on
     /// </summary>
     public void Enable()
     {
@@ -192,12 +177,12 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Switches the link off.
+    /// Switches the link off
     /// </summary>
     public void Disable() => Status = AccountAppStatus.Disabled;
 
     /// <summary>
-    /// Sets the password used for this app.
+    /// Sets the password used for this app
     /// </summary>
     /// <param name="passwordHash">Hashed password</param>
     public void SetPassword(string passwordHash)
@@ -208,12 +193,12 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Goes back to the password of the account.
+    /// Goes back to the password of the account
     /// </summary>
     public void ClearPassword() => PasswordHash = null;
 
     /// <summary>
-    /// Replaces the data bag.
+    /// Replaces the data bag
     /// </summary>
     /// <param name="metadata">New data bag</param>
     public void SetMetadata(AccountAppMetadata metadata)
@@ -226,7 +211,7 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     #endregion
 
     /// <summary>
-    /// Creates the shared part of a link.
+    /// Creates the shared part of a link
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="appId">App id</param>
@@ -253,7 +238,7 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Stores a freshly sent code and clears the failure count.
+    /// Stores a freshly sent code
     /// </summary>
     /// <param name="codeHash">Hash of the code</param>
     /// <param name="codeExpiresAt">End of validity of the code</param>
@@ -265,18 +250,16 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
 
         VerificationCodeHash = codeHash;
         VerificationExpiresAt = codeExpiresAt;
-        VerificationSentAt = DateTime.UtcNow;
-        VerificationFailedCount = 0;
     }
 
     /// <summary>
-    /// Whether the stored code is past its end.
+    /// Whether the stored code is past its end
     /// </summary>
     /// <returns>True when expired or missing</returns>
     private bool IsCodeExpired() => VerificationExpiresAt is null || VerificationExpiresAt <= DateTime.UtcNow;
 
     /// <summary>
-    /// Fails unless the link waits for confirmation.
+    /// Fails unless the link waits for confirmation
     /// </summary>
     private void EnsurePending()
     {

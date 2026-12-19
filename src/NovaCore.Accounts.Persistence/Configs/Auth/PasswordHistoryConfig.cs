@@ -8,10 +8,12 @@ public sealed class PasswordHistoryConfig : IEntityTypeConfiguration<PasswordHis
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.PasswordHash)
+        builder
+            .Property(x => x.PasswordHash)
             .HasMaxLength(500)
             .IsRequired();
 

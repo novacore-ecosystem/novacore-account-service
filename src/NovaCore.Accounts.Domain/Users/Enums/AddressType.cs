@@ -1,20 +1,20 @@
 namespace NovaCore.Accounts.Domain.Users.Enums;
 
 /// <summary>
-/// Purpose of an address.
+/// Purpose of an address
 /// </summary>
 public enum AddressType : short
 {
-    /// <summary>Home.</summary>
+    /// <summary>Home</summary>
     Home = 1,
-    /// <summary>Office.</summary>
+    /// <summary>Office</summary>
     Office = 2,
-    /// <summary>Warehouse.</summary>
+    /// <summary>Warehouse</summary>
     Warehouse = 3,
-    /// <summary>Invoices.</summary>
+    /// <summary>Invoices</summary>
     Billing = 4,
-    /// <summary>Deliveries.</summary>
+    /// <summary>Deliveries</summary>
     Shipping = 5,
-    /// <summary>Anything else.</summary>
+    /// <summary>Anything else</summary>
     Other = 6,
 }

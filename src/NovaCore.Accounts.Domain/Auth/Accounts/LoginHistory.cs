@@ -1,25 +1,25 @@
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Record of one sign-in attempt.
+/// Record of one sign-in attempt
 /// </summary>
 public sealed class LoginHistory : BaseEntity<Guid>
 {
-    /// <summary>Account that was targeted.</summary>
+    /// <summary>Account that was targeted</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Device used, when known.</summary>
+    /// <summary>Device used, when known</summary>
     public Guid? DeviceId { get; private set; }
-    /// <summary>Address of the caller.</summary>
+    /// <summary>Address of the caller</summary>
     public IpAddress IpAddress { get; private set; } = null!;
-    /// <summary>Client description.</summary>
+    /// <summary>Client description</summary>
     public string? UserAgent { get; private set; }
-    /// <summary>App the session was opened for.</summary>
+    /// <summary>App the session was opened for</summary>
     public Guid? AppId { get; private set; }
-    /// <summary>Client the session was opened from.</summary>
+    /// <summary>Client the session was opened from</summary>
     public Guid? ClientId { get; private set; }
-    /// <summary>Outcome.</summary>
+    /// <summary>Outcome</summary>
     public LoginResult Result { get; private set; }
-    /// <summary>When it happened.</summary>
+    /// <summary>When it happened</summary>
     public DateTime AttemptedAt { get; private set; }
 
     private LoginHistory()
@@ -27,7 +27,7 @@ public sealed class LoginHistory : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Records an attempt.
+    /// Records an attempt
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="ipAddress">Address of the caller</param>

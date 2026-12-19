@@ -6,6 +6,17 @@ public sealed record ResendEmailVerificationRequest(string Identifier);
 
 public sealed class ResendEmailVerificationEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Resend Email Verification API",
+        "",
+        "## User story",
+        "As a new user, I ask for a new email verification code.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- Resending is rate limited.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/resend-email-verification", async (
@@ -22,6 +33,7 @@ public sealed class ResendEmailVerificationEndpoint : ICarterModule
         .RequireRateLimiting(DependencyInjection.LoginRateLimit)
         .WithSummary("Accounts_ResendEmailVerification")
         .WithDisplayName("Resend Email Verification API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .WithDescription("Always succeeds so that the existence of an account is not revealed.")
         .Produces<ApiResponse<bool>>();
     }

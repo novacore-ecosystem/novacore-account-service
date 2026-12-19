@@ -21,7 +21,7 @@ internal static class MessagingExtensions
     private const string _outboxSection = "Outbox";
 
     /// <summary>
-    /// Registers Kafka, the outbox that feeds it and the inbox that retries what it delivers.
+    /// Registers Kafka, the outbox that feeds it and the inbox that retries what it delivers
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -32,30 +32,45 @@ internal static class MessagingExtensions
         IConfiguration configuration,
         string serviceName)
     {
-        var kafka = configuration.GetSection("Kafka").Get<KafkaOptions>() ?? new();
-        var outbox = configuration.GetSection(_outboxSection).Get<OutboxOptions>() ?? new();
-        var mongo = configuration.GetSection(MongoSettings.Section).Get<MongoSettings>() ?? new();
+        var kafka = configuration
+            .GetSection("Kafka")
+            .Get<KafkaOptions>() ?? new();
+        var outbox = configuration
+            .GetSection(_outboxSection)
+            .Get<OutboxOptions>() ?? new();
+        var mongo = configuration
+            .GetSection(MongoSettings.Section)
+            .Get<MongoSettings>() ?? new();
         var mongoConnectionString = configuration.GetConnectionString("MongoDB")
             ?? throw new InvalidOperationException("ConnectionStrings:MongoDB is not configured.");
 
         outbox.TopicPrefix = serviceName;
         var database = new MongoClient(mongoConnectionString).GetDatabase(mongo.Database);
 
-        services.AddOptions<PermissionCatalogConsumerSettings>()
-            .Bind(configuration.GetSection(PermissionCatalogConsumerSettings.Section));
+        services
+            .AddOptions<PermissionCatalogConsumerSettings>()
+            .Bind(
+                configuration.GetSection(
+                    PermissionCatalogConsumerSettings.Section));
         services.AddSingleton<IIntegrationEventConsumer, PermissionCatalogChangedConsumer>();
         services.AddKafkaMessaging(serviceName, kafka);
-        services.AddMongoOutbox(new MongoOutboxOptions { Database = database });
+        services.AddMongoOutbox(new MongoOutboxOptions
+        {
+            Database = database,
+        });
         services.AddOutbox(outbox);
         services.AddAuditOutbox();
-        services.AddMongoInbox(new MongoInboxOptions { Database = database });
+        services.AddMongoInbox(new MongoInboxOptions
+        {
+            Database = database,
+        });
         services.AddInbox(ToInboxOptions(configuration));
 
         return services;
     }
 
     /// <summary>
-    /// Builds inbox options whose retries double from two seconds up to five minutes.
+    /// Builds inbox options whose retries double from two seconds up to five minutes
     /// </summary>
     /// <param name="configuration">Configuration</param>
     /// <returns>Options, overridden by the Inbox section</returns>

@@ -1,7 +1,4 @@
-using Microsoft.Extensions.Options;
-
 using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 
@@ -14,11 +11,9 @@ public sealed class ConfirmEmailChangeHandler(
     IAccountWriteService accountWriteService,
     IEmailVerificationService emailVerificationService,
     IAccountSnapshotCache snapshotCache,
-    IOptions<AuthSettings> options,
+    IAuthAttemptGuard attemptGuard,
     TimeProvider timeProvider) : ICommandHandler<ConfirmEmailChangeCommand>
 {
-    private readonly AuthSettings _settings = options.Value;
-
     public async Task Handle(
         ConfirmEmailChangeCommand request,
         CancellationToken ct = default)
@@ -26,18 +21,34 @@ public sealed class ConfirmEmailChangeHandler(
         var id = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
 
+        var subject = id.ToString();
+        await attemptGuard.EnsureCodeAllowedAsync(
+            AuthCodePurpose.EmailChange,
+            subject,
+            ct);
+
         var codeHash = emailVerificationService.HashCode(request.Code.Trim());
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var changed = await accountWriteService.ConfirmEmailChangeAsync(
             id,
             codeHash,
-            _settings.MaxEmailVerificationFailures,
             now,
             ct);
         if (!changed)
-            throw new ValidationException(nameof(request.Code), "The code is invalid or expired.");
+        {
+            await attemptGuard.RegisterCodeFailureAsync(
+                AuthCodePurpose.EmailChange,
+                subject,
+                ct);
 
+            throw new ValidationException(nameof(request.Code), "The code is invalid or expired.");
+        }
+
+        await attemptGuard.ResetCodeAsync(
+            AuthCodePurpose.EmailChange,
+            subject,
+            ct);
         await snapshotCache.InvalidateAsync(id, ct);
     }
 }

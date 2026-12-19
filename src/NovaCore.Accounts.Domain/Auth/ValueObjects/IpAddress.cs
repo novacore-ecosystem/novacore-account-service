@@ -3,7 +3,7 @@ using System.Net;
 namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 
 /// <summary>
-/// IPv4 or IPv6 address of a caller.
+/// IPv4 or IPv6 address of a caller
 /// </summary>
 public sealed class IpAddress : StringValueObject
 {
@@ -12,7 +12,7 @@ public sealed class IpAddress : StringValueObject
     }
 
     /// <summary>
-    /// Creates a value from a valid address.
+    /// Creates a value from a valid address
     /// </summary>
     /// <param name="value">Address text</param>
     /// <returns>The value object</returns>

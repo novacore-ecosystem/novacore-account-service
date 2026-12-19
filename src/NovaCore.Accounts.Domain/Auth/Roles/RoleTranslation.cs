@@ -1,7 +1,7 @@
 namespace NovaCore.Accounts.Domain.Auth.Roles;
 
 /// <summary>
-/// Display text of a role in one language.
+/// Display text of a role in one language
 /// </summary>
 public sealed class RoleTranslation : TranslationBase
 {
@@ -13,12 +13,16 @@ public sealed class RoleTranslation : TranslationBase
         Guid ownerId,
         LanguageCode languageCode,
         string displayName,
-        string? description) : base(ownerId, languageCode, displayName, description)
+        string? description) : base(
+            ownerId,
+            languageCode,
+            displayName,
+            description)
     {
     }
 
     /// <summary>
-    /// Creates a translation.
+    /// Creates a translation
     /// </summary>
     /// <param name="roleId">Id of the translated role</param>
     /// <param name="languageCode">Language</param>

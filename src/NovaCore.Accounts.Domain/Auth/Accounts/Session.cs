@@ -1,33 +1,33 @@
 namespace NovaCore.Accounts.Domain.Auth.Accounts;
 
 /// <summary>
-/// Period an account stays signed in from one device.
+/// Period an account stays signed in from one device
 /// </summary>
 public sealed class Session : BaseEntity<Guid>
 {
-    /// <summary>Account that signed in.</summary>
+    /// <summary>Account that signed in</summary>
     public Guid AccountId { get; private set; }
-    /// <summary>Device used, when known.</summary>
+    /// <summary>Device used, when known</summary>
     public Guid? DeviceId { get; private set; }
-    /// <summary>Address of the caller.</summary>
+    /// <summary>Address of the caller</summary>
     public IpAddress IpAddress { get; private set; } = null!;
-    /// <summary>Client description.</summary>
+    /// <summary>Client description</summary>
     public string? UserAgent { get; private set; }
-    /// <summary>App the session was opened for.</summary>
+    /// <summary>App the session was opened for</summary>
     public Guid? AppId { get; private set; }
-    /// <summary>Client the session was opened from.</summary>
+    /// <summary>Client the session was opened from</summary>
     public Guid? ClientId { get; private set; }
-    /// <summary>Session state.</summary>
+    /// <summary>Session state</summary>
     public SessionStatus Status { get; private set; }
-    /// <summary>When it started.</summary>
+    /// <summary>When it started</summary>
     public DateTime StartedAt { get; private set; }
-    /// <summary>Last request seen.</summary>
+    /// <summary>Last request seen</summary>
     public DateTime LastActivityAt { get; private set; }
-    /// <summary>End of validity.</summary>
+    /// <summary>End of validity</summary>
     public DateTime ExpiresAt { get; private set; }
-    /// <summary>When it was revoked or ended.</summary>
+    /// <summary>When it was revoked or ended</summary>
     public DateTime? RevokedAt { get; private set; }
-    /// <summary>Why it was revoked or ended.</summary>
+    /// <summary>Why it was revoked or ended</summary>
     public RevocationReason? RevokedReason { get; private set; }
 
     private Session()
@@ -35,7 +35,7 @@ public sealed class Session : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Starts a session.
+    /// Starts a session
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="ipAddress">Address of the caller</param>
@@ -79,7 +79,7 @@ public sealed class Session : BaseEntity<Guid>
     #region Lifecycle
 
     /// <summary>
-    /// Records a request on the session.
+    /// Records a request on the session
     /// </summary>
     public void RefreshActivity()
     {
@@ -90,7 +90,7 @@ public sealed class Session : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Marks the session as past its end.
+    /// Marks the session as past its end
     /// </summary>
     public void Expire()
     {
@@ -99,20 +99,23 @@ public sealed class Session : BaseEntity<Guid>
     }
 
     /// <summary>
-    /// Revokes the session.
+    /// Revokes the session
     /// </summary>
     /// <param name="reason">Why it is revoked</param>
-    public void Revoke(RevocationReason reason) => End(SessionStatus.Revoked, reason);
+    public void Revoke(
+        RevocationReason reason) => End(SessionStatus.Revoked, reason);
 
     /// <summary>
-    /// Ends the session at the user's request.
+    /// Ends the session at the user's request
     /// </summary>
-    public void LogOut() => End(SessionStatus.LoggedOut, RevocationReason.UserLogout);
+    public void LogOut() => End(
+        SessionStatus.LoggedOut,
+        RevocationReason.UserLogout);
 
     #endregion
 
     /// <summary>
-    /// Moves to an ending state unless already ended by revoke or logout.
+    /// Moves to an ending state unless already ended by revoke or logout
     /// </summary>
     /// <param name="status">Ending state</param>
     /// <param name="reason">Why it ends</param>

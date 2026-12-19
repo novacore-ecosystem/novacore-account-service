@@ -8,24 +8,29 @@ public sealed class RefreshTokenConfig : IEntityTypeConfiguration<RefreshToken>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.TokenHash)
+        builder
+            .Property(x => x.TokenHash)
             .HasMaxLength(128)
             .IsRequired();
 
-        builder.HasOne<Account>()
+        builder
+            .HasOne<Account>()
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Session>()
+        builder
+            .HasOne<Session>()
             .WithMany()
             .HasForeignKey(x => x.SessionId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasIndex(x => x.TokenHash)
+        builder
+            .HasIndex(x => x.TokenHash)
             .IsUnique();
         builder.HasIndex(x => x.AccountId);
         builder.HasIndex(x => x.ExpiresAt);

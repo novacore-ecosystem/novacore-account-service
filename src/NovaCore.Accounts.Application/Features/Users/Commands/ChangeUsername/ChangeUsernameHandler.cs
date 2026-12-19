@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 
@@ -29,17 +28,19 @@ public sealed class ChangeUsernameHandler(
         if (isTaken)
             throw new ConflictException("Username is already taken.");
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountWriteService.ChangeUsernameAsync(
-                id,
-                username,
-                ct);
-            await userWriteService.RenameAsync(
-                id,
-                username,
-                ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await accountWriteService.ChangeUsernameAsync(
+                    id,
+                    username,
+                    ct);
+                await userWriteService.RenameAsync(
+                    id,
+                    username,
+                    ct);
+            },
+            ct: ct);
 
         await snapshotCache.InvalidateAsync(id, ct);
     }

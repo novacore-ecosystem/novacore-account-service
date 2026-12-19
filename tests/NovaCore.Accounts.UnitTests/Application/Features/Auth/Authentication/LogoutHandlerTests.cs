@@ -1,6 +1,4 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Logout;
-using NovaCore.Accounts.Domain.Auth.Enums;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
 
@@ -10,7 +8,9 @@ public sealed class LogoutHandlerTests
     public async Task Handle_RevokesTokenByHash()
     {
         var sessions = Substitute.For<ISessionWriteService>();
-        var handler = new LogoutHandler(sessions, AuthTestSupport.CreateFactory());
+        var handler = new LogoutHandler(
+            sessions,
+            AuthTestSupport.CreateFactory());
 
         await handler.Handle(new LogoutCommand("token"));
 

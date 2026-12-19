@@ -21,15 +21,26 @@ public sealed class GetCurrentUserHandler(
     }
 
     /// <summary>
-    /// Narrows the cached snapshot to what the caller may see.
+    /// Narrows the cached snapshot to what every app needs on start
     /// </summary>
     /// <param name="snapshot">Cached snapshot</param>
     /// <returns>The response</returns>
-    private static CurrentUserDto ToResponse(AccountSnapshot snapshot) => new(
-        snapshot.User,
-        snapshot.Email,
-        snapshot.EmailConfirmed,
-        snapshot.IsRoot,
-        snapshot.Roles,
-        snapshot.Permissions);
+    private static CurrentUserDto ToResponse(AccountSnapshot snapshot)
+    {
+        var roleCodes = snapshot.Roles
+            .Select(x => x.Code);
+
+        return new CurrentUserDto(
+            snapshot.Id,
+            snapshot.Username,
+            snapshot.User.DisplayName,
+            snapshot.User.AvatarMediaId,
+            snapshot.Email,
+            snapshot.EmailConfirmed,
+            snapshot.User.Status,
+            snapshot.User.IsProfileCompleted,
+            snapshot.IsRoot,
+            [.. roleCodes],
+            snapshot.Permissions);
+    }
 }

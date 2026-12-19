@@ -3,12 +3,12 @@ using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalo
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
 
 /// <summary>
-/// Checks that the history agrees with the permissions declared in code.
+/// Checks that the history agrees with the permissions declared in code
 /// </summary>
 public static class PermissionCatalogVerifier
 {
     /// <summary>
-    /// Throws when a declared key is missing from the history or the history holds a key that is not declared.
+    /// Throws when a declared key is missing from the history or the history holds a key that is not declared
     /// </summary>
     /// <param name="catalog">Folded history</param>
     /// <param name="declaredKeys">Keys declared in code</param>
@@ -17,8 +17,15 @@ public static class PermissionCatalogVerifier
         IEnumerable<string> declaredKeys)
     {
         var declared = declaredKeys.ToHashSet(StringComparer.Ordinal);
-        var undocumented = declared.Except(catalog.Present.Keys).Order().ToArray();
-        var stale = catalog.Present.Keys.Except(declared).Order().ToArray();
+        var undocumented = declared
+            .Except(catalog.Present.Keys)
+            .Order()
+            .ToArray();
+        var stale = catalog.Present
+            .Keys
+            .Except(declared)
+            .Order()
+            .ToArray();
         if (undocumented.Length == 0 && stale.Length == 0) return;
 
         throw new InvalidOperationException(

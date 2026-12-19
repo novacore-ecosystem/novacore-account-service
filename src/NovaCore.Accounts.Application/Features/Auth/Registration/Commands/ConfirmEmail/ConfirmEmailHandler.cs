@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Options;
-
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Domain.Auth.Accounts;
@@ -13,19 +10,31 @@ public sealed class ConfirmEmailHandler(
     IAccountReadService accountReadService,
     IAccountWriteService accountWriteService,
     IEmailVerificationService emailVerificationService,
-    IOptions<AuthSettings> options,
+    IAuthAttemptGuard attemptGuard,
     TimeProvider timeProvider) : ICommandHandler<ConfirmEmailCommand>
 {
     private const string _invalidCode = "The code is invalid or expired.";
-
-    private readonly AuthSettings _settings = options.Value;
 
     public async Task Handle(
         ConfirmEmailCommand request,
         CancellationToken ct = default)
     {
-        var account = await accountReadService.FindByLoginAsync(Account.NormalizeUsername(request.Identifier), ct)
-            ?? throw new ValidationException(nameof(request.Code), _invalidCode);
+        var username = Account.NormalizeUsername(request.Identifier);
+        await attemptGuard.EnsureCodeAllowedAsync(
+            AuthCodePurpose.EmailConfirmation,
+            username,
+            ct);
+
+        var account = await accountReadService.FindByLoginAsync(username, ct);
+        if (account is null)
+        {
+            await attemptGuard.RegisterCodeFailureAsync(
+                AuthCodePurpose.EmailConfirmation,
+                username,
+                ct);
+
+            throw new ValidationException(nameof(request.Code), _invalidCode);
+        }
 
         var codeHash = emailVerificationService.HashCode(request.Code.Trim());
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -33,10 +42,21 @@ public sealed class ConfirmEmailHandler(
         var confirmed = await accountWriteService.ConfirmEmailAsync(
             account.Id,
             codeHash,
-            _settings.MaxEmailVerificationFailures,
             now,
             ct);
         if (!confirmed)
+        {
+            await attemptGuard.RegisterCodeFailureAsync(
+                AuthCodePurpose.EmailConfirmation,
+                username,
+                ct);
+
             throw new ValidationException(nameof(request.Code), _invalidCode);
+        }
+
+        await attemptGuard.ResetCodeAsync(
+            AuthCodePurpose.EmailConfirmation,
+            username,
+            ct);
     }
 }

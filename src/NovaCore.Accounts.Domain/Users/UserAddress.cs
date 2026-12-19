@@ -1,35 +1,35 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Saved postal address of a user.
+/// Saved postal address of a user
 /// </summary>
 public sealed class UserAddress : BaseEntity<Guid>, IAuditable
 {
-    /// <summary>User the address belongs to.</summary>
+    /// <summary>User the address belongs to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Name given by the user.</summary>
+    /// <summary>Name given by the user</summary>
     public string Label { get; private set; } = string.Empty;
-    /// <summary>Person who receives deliveries.</summary>
+    /// <summary>Person who receives deliveries</summary>
     public Receiver Receiver { get; private set; } = null!;
-    /// <summary>Postal address.</summary>
+    /// <summary>Postal address</summary>
     public Address Address { get; private set; } = null!;
-    /// <summary>Point on the map.</summary>
+    /// <summary>Point on the map</summary>
     public GeoLocation? GeoLocation { get; private set; }
-    /// <summary>Building name.</summary>
+    /// <summary>Building name</summary>
     public string? Building { get; private set; }
-    /// <summary>Apartment number.</summary>
+    /// <summary>Apartment number</summary>
     public string? Apartment { get; private set; }
-    /// <summary>Floor.</summary>
+    /// <summary>Floor</summary>
     public string? Floor { get; private set; }
-    /// <summary>Note for the courier.</summary>
+    /// <summary>Note for the courier</summary>
     public string? DeliveryInstruction { get; private set; }
-    /// <summary>Purpose.</summary>
+    /// <summary>Purpose</summary>
     public AddressType AddressType { get; private set; }
-    /// <summary>Whether deliveries go here by default.</summary>
+    /// <summary>Whether deliveries go here by default</summary>
     public bool IsDefaultShipping { get; private set; }
-    /// <summary>Whether invoices go here by default.</summary>
+    /// <summary>Whether invoices go here by default</summary>
     public bool IsDefaultBilling { get; private set; }
-    /// <summary>Whether the address was checked.</summary>
+    /// <summary>Whether the address was checked</summary>
     public bool IsVerified { get; private set; }
 
     private UserAddress()
@@ -37,7 +37,7 @@ public sealed class UserAddress : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates an unverified address.
+    /// Creates an unverified address
     /// </summary>
     /// <param name="userId">User id</param>
     /// <param name="label">Name given by the user</param>
@@ -72,7 +72,7 @@ public sealed class UserAddress : BaseEntity<Guid>, IAuditable
     #region Details
 
     /// <summary>
-    /// Replaces the content and drops the verification.
+    /// Replaces the content and drops the verification
     /// </summary>
     /// <param name="label">Name given by the user</param>
     /// <param name="receiver">Person who receives deliveries</param>
@@ -109,19 +109,21 @@ public sealed class UserAddress : BaseEntity<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Sets or clears the default for deliveries.
+    /// Sets or clears the default for deliveries
     /// </summary>
     /// <param name="isDefault">Is the default</param>
-    internal void SetDefaultShipping(bool isDefault) => IsDefaultShipping = isDefault;
+    internal void SetDefaultShipping(
+        bool isDefault) => IsDefaultShipping = isDefault;
 
     /// <summary>
-    /// Sets or clears the default for invoices.
+    /// Sets or clears the default for invoices
     /// </summary>
     /// <param name="isDefault">Is the default</param>
-    internal void SetDefaultBilling(bool isDefault) => IsDefaultBilling = isDefault;
+    internal void SetDefaultBilling(
+        bool isDefault) => IsDefaultBilling = isDefault;
 
     /// <summary>
-    /// Marks the address as checked.
+    /// Marks the address as checked
     /// </summary>
     internal void Verify() => IsVerified = true;
 

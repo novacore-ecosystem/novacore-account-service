@@ -1,10 +1,10 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Repositories;
-using NovaCore.BuildingBlock.Persistence;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Write;
 
-public sealed class AccountAppWriteService(IAccountAppRepository repository) : IAccountAppWriteService, IPersistenceService
+public sealed class AccountAppWriteService(
+    IAccountAppRepository repository) : IAccountAppWriteService, IPersistenceService
 {
     public async Task AddAsync(
         AccountApp link,
@@ -16,14 +16,13 @@ public sealed class AccountAppWriteService(IAccountAppRepository repository) : I
     public async Task<bool> ConfirmAsync(
         Guid id,
         string codeHash,
-        int maxFailures,
         CancellationToken ct = default)
     {
         var confirmed = false;
 
         await repository.UpdateAsync(
             id,
-            link => confirmed = link.TryConfirm(codeHash, maxFailures),
+            link => confirmed = link.TryConfirm(codeHash),
             ct);
 
         return confirmed;

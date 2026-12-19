@@ -8,6 +8,17 @@ public sealed record ConfirmEmailRequest(
 
 public sealed class ConfirmEmailEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Confirm Email API",
+        "",
+        "## User story",
+        "As a new user, I confirm my email address with the code sent to me.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- `code` max 20 characters; an invalid or expired code is a validation error on `code`.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/confirm-email", async (
@@ -15,7 +26,9 @@ public sealed class ConfirmEmailEndpoint : ICarterModule
             [FromServices] ISender sender,
             CancellationToken ct = default) =>
         {
-            var command = new ConfirmEmailCommand(request.Identifier, request.Code);
+            var command = new ConfirmEmailCommand(
+                request.Identifier,
+                request.Code);
             await sender.Send(command, ct);
             return ApiResponse<bool>.Ok(true);
         })
@@ -24,6 +37,7 @@ public sealed class ConfirmEmailEndpoint : ICarterModule
         .RequireRateLimiting(DependencyInjection.LoginRateLimit)
         .WithSummary("Accounts_ConfirmEmail")
         .WithDisplayName("Confirm Email API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .Produces<ApiResponse<bool>>();
     }
 }

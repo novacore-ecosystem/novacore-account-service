@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 
@@ -20,7 +19,9 @@ public sealed class ChangeAppPasswordHandler(
         var accountId = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
 
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
         var appId = settings.AppId
             ?? throw new ValidationException("ClientKey", "A client key is required.");
 

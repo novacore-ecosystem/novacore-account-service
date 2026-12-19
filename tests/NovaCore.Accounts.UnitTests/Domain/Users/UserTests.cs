@@ -16,7 +16,10 @@ public sealed class UserTests
     public void SetPrimaryContact_ClearsOtherPrimaryOfSameChannel()
     {
         var user = CreateUser();
-        var first = user.AddContact(ContactType.Email, "a@x.com", isPrimary: true);
+        var first = user.AddContact(
+            ContactType.Email,
+            "a@x.com",
+            isPrimary: true);
         var second = user.AddContact(ContactType.Email, "b@x.com");
 
         user.SetPrimaryContact(second.Id);
@@ -54,7 +57,8 @@ public sealed class UserTests
         var user = CreateUser();
         user.RequestVerification(VerificationType.Email);
 
-        Should.Throw<Exception>(() => user.RequestVerification(VerificationType.Email));
+        Should.Throw<Exception>(() => user.RequestVerification(
+            VerificationType.Email));
     }
 
     [Fact]
@@ -74,7 +78,10 @@ public sealed class UserTests
         var user = CreateUser();
         user.IsProfileCompleted.ShouldBeFalse();
 
-        user.UpdateProfile(PersonalName.Create("Jane", null, "Doe"));
+        user.UpdateProfile(PersonalName.Create(
+            "Jane",
+            null,
+            "Doe"));
 
         user.IsProfileCompleted.ShouldBeTrue();
     }
@@ -93,7 +100,10 @@ public sealed class UserTests
     public void SetPrimaryValue_WithPrimary_ReplacesValueAndDropsProof()
     {
         var user = CreateUser();
-        var contact = user.AddContact(ContactType.Phone, "+84901234567", isPrimary: true);
+        var contact = user.AddContact(
+            ContactType.Phone,
+            "+84901234567",
+            isPrimary: true);
         user.VerifyContact(contact.Id);
 
         user.SetPrimaryValue(ContactType.Phone, "+84907654321");

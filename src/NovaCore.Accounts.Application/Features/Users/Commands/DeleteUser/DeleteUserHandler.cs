@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Abstractions.Caching;
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Abstractions.Security;
 
@@ -18,11 +17,13 @@ public sealed class DeleteUserHandler(
     {
         await privilegeGuard.EnsureCanModifyAccountAsync(request.Id, ct);
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await userWriteService.MarkDeletedAsync(request.Id, ct);
-            await accountWriteService.MarkDeletedAsync(request.Id, ct);
-        }, ct: ct);
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                await userWriteService.MarkDeletedAsync(request.Id, ct);
+                await accountWriteService.MarkDeletedAsync(request.Id, ct);
+            },
+            ct: ct);
 
         await snapshotCache.InvalidateAsync(request.Id, ct);
     }

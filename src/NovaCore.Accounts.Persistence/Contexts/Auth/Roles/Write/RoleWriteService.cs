@@ -1,13 +1,11 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
-using NovaCore.Accounts.Domain.Auth.Roles;
-using NovaCore.Accounts.Persistence.Engine;
 using NovaCore.BuildingBlock.Application.Exceptions;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Roles.Write;
 
-public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteService, IPersistenceService
+public sealed class RoleWriteService(
+    AccountsDbContext dbContext) : IRoleWriteService, IPersistenceService
 {
     public async Task AddAsync(
         Role role,
@@ -64,7 +62,10 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
     {
         await UpdateAsync(
             id,
-            role => role.Translate(language, displayName, description),
+            role => role.Translate(
+                language,
+                displayName,
+                description),
             ct);
     }
 
@@ -76,7 +77,8 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         if (role.IsStatic)
             throw new ConflictException("Static roles cannot be deleted.");
 
-        if (await IsAssignedAsync(id, ct))
+        var isAssigned = await IsAssignedAsync(id, ct);
+        if (isAssigned)
             throw new ConflictException("Role is still assigned to accounts.");
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);
@@ -97,9 +99,13 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
         var definitions = (await dbContext.PermissionDefinitions.ToListAsync(ct))
             .Where(x => keys.Contains(x.Key))
             .ToList();
-        var unknown = keys.Where(k => definitions.All(d => d.Key != k)).ToArray();
+        var unknown = keys
+            .Where(k => definitions.All(d => d.Key != k))
+            .ToArray();
         if (unknown.Length > 0)
-            throw new NotFoundException("Permission", string.Join(", ", unknown.Select(x => x.Value)));
+            throw new NotFoundException(
+                "Permission",
+                string.Join(", ", unknown.Select(x => x.Value)));
 
         var grants = await GetRoleGrants(id).ToListAsync(ct);
         dbContext.PermissionGrants.RemoveRange(grants);
@@ -114,7 +120,7 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
     }
 
     /// <summary>
-    /// Loads a role, applies a change and saves.
+    /// Loads a role, applies a change and saves
     /// </summary>
     /// <param name="id">Role id</param>
     /// <param name="change">Change to apply</param>
@@ -130,7 +136,7 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
     }
 
     /// <summary>
-    /// Loads a role or fails.
+    /// Loads a role or fails
     /// </summary>
     /// <param name="id">Role id</param>
     /// <returns>The tracked role</returns>
@@ -141,7 +147,7 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
             ?? throw new NotFoundException(nameof(Role), id);
 
     /// <summary>
-    /// Selects the grants a role holds.
+    /// Selects the grants a role holds
     /// </summary>
     /// <param name="id">Role id</param>
     /// <returns>A query of grants</returns>
@@ -153,7 +159,7 @@ public sealed class RoleWriteService(AccountsDbContext dbContext) : IRoleWriteSe
     }
 
     /// <summary>
-    /// Whether any account uses the role.
+    /// Whether any account uses the role
     /// </summary>
     /// <param name="id">Role id</param>
     /// <returns>True when in use</returns>

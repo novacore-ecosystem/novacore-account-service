@@ -6,6 +6,17 @@ public sealed record LogoutRequest(string RefreshToken);
 
 public sealed class LogoutEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Logout API",
+        "",
+        "## User story",
+        "As a user, I end my session by revoking my refresh token.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- Send the refresh token to revoke.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/logout", async (
@@ -21,6 +32,7 @@ public sealed class LogoutEndpoint : ICarterModule
         .AllowAnonymous()
         .WithSummary("Accounts_Logout")
         .WithDisplayName("Logout API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .Produces<ApiResponse<object>>();
     }
 }

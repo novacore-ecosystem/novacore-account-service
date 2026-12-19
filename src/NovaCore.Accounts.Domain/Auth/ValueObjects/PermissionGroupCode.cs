@@ -1,7 +1,7 @@
 namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 
 /// <summary>
-/// Unique code of a permission group.
+/// Unique code of a permission group
 /// </summary>
 public sealed class PermissionGroupCode : SnakeCaseCode
 {
@@ -10,9 +10,10 @@ public sealed class PermissionGroupCode : SnakeCaseCode
     }
 
     /// <summary>
-    /// Creates a normalized value.
+    /// Creates a normalized value
     /// </summary>
     /// <param name="value">Raw value</param>
     /// <returns>The value object</returns>
-    public static PermissionGroupCode Create(string value) => new(Validate(value, "Permission group code"));
+    public static PermissionGroupCode Create(
+        string value) => new(Validate(value, "Permission group code"));
 }

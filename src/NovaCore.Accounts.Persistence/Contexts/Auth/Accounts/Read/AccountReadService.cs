@@ -1,13 +1,12 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Enums;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;
 
-public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountReadService, IPersistenceService
+public sealed class AccountReadService(
+    AccountsDbContext dbContext) : IAccountReadService, IPersistenceService
 {
     public async Task<Account?> FindByLoginAsync(
         string identifier,
@@ -16,8 +15,12 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
         var query = dbContext.Accounts.AsNoTracking();
 
         return Email.IsValid(identifier)
-            ? await query.FirstOrDefaultAsync(x => x.Username == identifier || x.Email == Email.Create(identifier), ct)
-            : await query.FirstOrDefaultAsync(x => x.Username == identifier, ct);
+            ? await query.FirstOrDefaultAsync(
+                x => x.Username == identifier || x.Email == Email.Create(identifier),
+                ct)
+            : await query.FirstOrDefaultAsync(
+                x => x.Username == identifier,
+                ct);
     }
 
     public async Task<Account?> FindByIdAsync(
@@ -36,7 +39,9 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
     {
         var normalizedEmail = Email.Create(email.Trim().ToLowerInvariant());
 
-        return await dbContext.Accounts.AnyAsync(x => x.Username == username || x.Email == normalizedEmail, ct);
+        return await dbContext.Accounts.AnyAsync(
+            x => x.Username == username || x.Email == normalizedEmail,
+            ct);
     }
 
     public async Task<bool> IsUsernameTakenAsync(
@@ -44,7 +49,9 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
         Guid exceptAccountId,
         CancellationToken ct = default)
     {
-        return await dbContext.Accounts.AnyAsync(x => x.Username == username && x.Id != exceptAccountId, ct);
+        return await dbContext.Accounts.AnyAsync(
+            x => x.Username == username && x.Id != exceptAccountId,
+            ct);
     }
 
     public async Task<string[]> GetEffectivePermissionsAsync(
@@ -108,7 +115,12 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
             .Select(x => new { x.Id, x.Code, x.Name })
             .ToListAsync(ct);
 
-        return [.. roles.Select(x => new RoleRefDto(x.Id, x.Code.Value, x.Name)).OrderBy(x => x.Code)];
+        return [.. roles
+            .Select(x => new RoleRefDto(
+                x.Id,
+                x.Code.Value,
+                x.Name))
+            .OrderBy(x => x.Code)];
     }
 
     public async Task<Dictionary<Guid, string>> GetEmailsAsync(
@@ -125,13 +137,14 @@ public sealed class AccountReadService(AccountsDbContext dbContext) : IAccountRe
     }
 
     /// <summary>
-    /// Selects the roles an account holds.
+    /// Selects the roles an account holds
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>A query of role ids</returns>
     private IQueryable<Guid> GetRoleIds(Guid accountId)
     {
-        return dbContext.Set<AccountRole>()
+        return dbContext
+            .Set<AccountRole>()
             .Where(x => x.AccountId == accountId)
             .Select(x => x.RoleId);
     }

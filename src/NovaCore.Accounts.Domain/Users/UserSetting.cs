@@ -1,31 +1,31 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Interface and locale preferences of a user.
+/// Interface and locale preferences of a user
 /// </summary>
 public sealed class UserSetting : BaseEntity, IAuditable
 {
-    /// <summary>User the settings belong to.</summary>
+    /// <summary>User the settings belong to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Colour theme.</summary>
+    /// <summary>Colour theme</summary>
     public ThemeMode Theme { get; private set; } = ThemeMode.System;
-    /// <summary>Interface language.</summary>
+    /// <summary>Interface language</summary>
     public LanguageCode? Language { get; private set; }
-    /// <summary>Currency code.</summary>
+    /// <summary>Currency code</summary>
     public string? Currency { get; private set; }
-    /// <summary>Time zone id.</summary>
+    /// <summary>Time zone id</summary>
     public string? TimeZone { get; private set; }
-    /// <summary>Date pattern.</summary>
+    /// <summary>Date pattern</summary>
     public string? DateFormat { get; private set; }
-    /// <summary>Clock style.</summary>
+    /// <summary>Clock style</summary>
     public TimeFormat TimeFormat { get; private set; } = TimeFormat.TwentyFourHours;
-    /// <summary>First day of the week.</summary>
+    /// <summary>First day of the week</summary>
     public WeekDay FirstDayOfWeek { get; private set; } = WeekDay.Monday;
-    /// <summary>Saved dashboard layout.</summary>
+    /// <summary>Saved dashboard layout</summary>
     public string? DashboardLayout { get; private set; }
-    /// <summary>Whether the sidebar starts collapsed.</summary>
+    /// <summary>Whether the sidebar starts collapsed</summary>
     public bool SidebarCollapsed { get; private set; }
-    /// <summary>Rows per page in lists.</summary>
+    /// <summary>Rows per page in lists</summary>
     public int ItemsPerPage { get; private set; } = 20;
 
     private UserSetting()
@@ -33,14 +33,18 @@ public sealed class UserSetting : BaseEntity, IAuditable
     }
 
     /// <summary>
-    /// Creates settings with defaults.
+    /// Creates settings with defaults
     /// </summary>
     /// <param name="userId">User id</param>
     /// <returns>The settings</returns>
-    internal static UserSetting Create(Guid userId) => new() { UserId = userId };
+    internal static UserSetting Create(
+        Guid userId) => new()
+        {
+            UserId = userId,
+        };
 
     /// <summary>
-    /// Replaces every preference.
+    /// Replaces every preference
     /// </summary>
     /// <param name="theme">Colour theme</param>
     /// <param name="language">Interface language</param>

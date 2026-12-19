@@ -1,23 +1,23 @@
 namespace NovaCore.Accounts.Domain.Auth.Roles;
 
 /// <summary>
-/// Named bundle of permissions.
+/// Named bundle of permissions
 /// </summary>
 public sealed class Role : AggregateRoot<Guid>, IAuditable
 {
-    /// <summary>Name.</summary>
+    /// <summary>Name</summary>
     public string Name { get; private set; } = string.Empty;
-    /// <summary>Stable identifier.</summary>
+    /// <summary>Stable identifier</summary>
     public RoleCode Code { get; private set; } = null!;
-    /// <summary>Explanation.</summary>
+    /// <summary>Explanation</summary>
     public string? Description { get; private set; }
-    /// <summary>Whether it is fixed by the platform; only root can delete it or switch this flag, others may still rename and translate it.</summary>
+    /// <summary>Whether it is fixed by the platform; only root can delete it or switch this flag, others may still rename and translate it</summary>
     public bool IsStatic { get; private set; }
-    /// <summary>Whether other tenants can see and use it.</summary>
+    /// <summary>Whether other tenants can see and use it</summary>
     public bool IsPublic { get; private set; }
-    /// <summary>Whether new accounts receive it on registration.</summary>
+    /// <summary>Whether new accounts receive it on registration</summary>
     public bool IsDefault { get; private set; }
-    /// <summary>Texts per language.</summary>
+    /// <summary>Texts per language</summary>
     public ICollection<RoleTranslation> Translations { get; private set; } = [];
 
     private Role()
@@ -25,7 +25,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates a role.
+    /// Creates a role
     /// </summary>
     /// <param name="name">Name</param>
     /// <param name="code">Stable identifier</param>
@@ -63,7 +63,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     #region Details
 
     /// <summary>
-    /// Renames the role.
+    /// Renames the role
     /// </summary>
     /// <param name="name">Name</param>
     public void Rename(string name)
@@ -74,10 +74,11 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Replaces the explanation.
+    /// Replaces the explanation
     /// </summary>
     /// <param name="description">Explanation</param>
-    public void UpdateDescription(string? description) => Description = description;
+    public void UpdateDescription(
+        string? description) => Description = description;
 
     #endregion
 
@@ -88,13 +89,13 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     #region Flags
 
     /// <summary>
-    /// Marks the role as given to new accounts or not.
+    /// Marks the role as given to new accounts or not
     /// </summary>
     /// <param name="isDefault">Is given to new accounts</param>
     public void SetDefault(bool isDefault) => IsDefault = isDefault;
 
     /// <summary>
-    /// Marks the role as fixed by the platform or not.
+    /// Marks the role as fixed by the platform or not
     /// </summary>
     /// <param name="isStatic">Is fixed by the platform</param>
     public void SetStatic(bool isStatic) => IsStatic = isStatic;
@@ -108,7 +109,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     #region Translations
 
     /// <summary>
-    /// Adds or replaces the text of a language.
+    /// Adds or replaces the text of a language
     /// </summary>
     /// <param name="languageCode">Language</param>
     /// <param name="displayName">Name shown to users</param>

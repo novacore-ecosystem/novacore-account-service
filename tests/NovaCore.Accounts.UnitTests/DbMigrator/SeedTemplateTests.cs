@@ -10,7 +10,10 @@ public sealed class SeedTemplateTests
     public static TheoryData<string> Templates()
     {
         var data = new TheoryData<string>();
-        data.Add(Path.Combine(SeedFiles.DirectoryOf(typeof(SeedRootAccountProcessor)), "Seeds"));
+        data.Add(
+            Path.Combine(
+                SeedFiles.DirectoryOf(typeof(SeedRootAccountProcessor)),
+                "Seeds"));
         return data;
     }
 
@@ -19,7 +22,9 @@ public sealed class SeedTemplateTests
     public void PlainSeedFile_HasOnlyEmptyValues(string folder)
     {
         var files = Directory.GetFiles(folder, "*.seed.json")
-            .Where(x => !x.EndsWith(".secret.seed.json", StringComparison.Ordinal));
+            .Where(x => !x.EndsWith(
+                ".secret.seed.json",
+                StringComparison.Ordinal));
 
         foreach (var path in files)
         {
@@ -28,11 +33,14 @@ public sealed class SeedTemplateTests
         }
     }
 
-    private static bool HasOnlyEmptyValues(JsonElement element) => element.ValueKind switch
+    private static bool HasOnlyEmptyValues(
+        JsonElement element) => element.ValueKind switch
     {
-        JsonValueKind.Object => element.EnumerateObject().All(x => HasOnlyEmptyValues(x.Value)),
+        JsonValueKind.Object => element
+            .EnumerateObject()
+            .All(x => HasOnlyEmptyValues(x.Value)),
         JsonValueKind.Array => element.EnumerateArray().All(HasOnlyEmptyValues),
         JsonValueKind.String => element.GetString() is "",
-        _ => false
+        _ => false,
     };
 }

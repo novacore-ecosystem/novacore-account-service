@@ -8,28 +8,34 @@ public sealed class SessionConfig : IEntityTypeConfiguration<Session>
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Id)
+        builder
+            .Property(x => x.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.IpAddress)
+        builder
+            .Property(x => x.IpAddress)
             .HasConversion(
                 x => x.Value,
                 x => IpAddress.Create(x))
             .HasMaxLength(45)
             .IsRequired();
 
-        builder.Property(x => x.UserAgent)
+        builder
+            .Property(x => x.UserAgent)
             .HasMaxLength(500);
 
-        builder.Property(x => x.Status)
+        builder
+            .Property(x => x.Status)
             .IsRequired();
 
-        builder.HasOne<Account>()
+        builder
+            .HasOne<Account>()
             .WithMany()
             .HasForeignKey(x => x.AccountId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Device>()
+        builder
+            .HasOne<Device>()
             .WithMany()
             .HasForeignKey(x => x.DeviceId)
             .OnDelete(DeleteBehavior.SetNull);

@@ -1,6 +1,5 @@
 using Microsoft.Extensions.Options;
 
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Abstractions.Security;
@@ -37,7 +36,9 @@ public sealed class RegisterHandler(
         RegisterCommand request,
         CancellationToken ct = default)
     {
-        var settings = await clientSettingsReader.GetAsync(request.ClientKey, ct);
+        var settings = await clientSettingsReader.GetAsync(
+            request.ClientKey,
+            ct);
         EnsureRequiredFields(request, settings);
 
         var username = Account.NormalizeUsername(request.Username);
@@ -80,8 +81,7 @@ public sealed class RegisterHandler(
 
         account.IssueEmailVerification(
             emailVerificationService.HashCode(code),
-            now.Add(_settings.EmailVerificationLifetime),
-            now);
+            now.Add(_settings.EmailVerificationLifetime));
 
         var user = User.Create(
             id,
@@ -99,22 +99,24 @@ public sealed class RegisterHandler(
         if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
             user.SetPrimaryValue(ContactType.Phone, request.PhoneNumber.Trim());
 
-        await unitOfWork.ExecuteTransactionAsync(async () =>
-        {
-            await accountWriteService.AddAsync(account, ct);
-            await userWriteService.AddAsync(user, ct);
-
-            if (settings.AppId is not null)
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
             {
-                var link = AccountApp.CreateActive(
-                    id,
-                    settings.AppId.Value,
-                    settings.ClientId);
-                await accountAppWriteService.AddAsync(link, ct);
-            }
+                await accountWriteService.AddAsync(account, ct);
+                await userWriteService.AddAsync(user, ct);
 
-            await unitOfWork.SaveChangesAsync(ct);
-        }, ct: ct);
+                if (settings.AppId is not null)
+                {
+                    var link = AccountApp.CreateActive(
+                        id,
+                        settings.AppId.Value,
+                        settings.ClientId);
+                    await accountAppWriteService.AddAsync(link, ct);
+                }
+
+                await unitOfWork.SaveChangesAsync(ct);
+            },
+            ct: ct);
 
         await emailVerificationService.SendAsync(
             account.Email.Value,

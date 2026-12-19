@@ -1,17 +1,14 @@
-using Microsoft.Extensions.Options;
-
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
-using NovaCore.BuildingBlock.Caching;
 using NovaCore.BuildingBlock.Caching.Keys;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
 
 namespace NovaCore.Accounts.Infrastructure.Caching;
 
 /// <summary>
-/// Short-lived cache of the merged account data that most requests need.
+/// Short-lived cache of the merged account data that most requests need
 /// </summary>
 /// <remarks>
 /// Role and permission changes are not pushed to it; they reach callers when the entry expires.
@@ -47,11 +44,13 @@ public sealed class AccountSnapshotCache(
         Guid accountId,
         CancellationToken ct = default)
     {
-        await cacheService.RemoveAsync(CacheKey.Build(AccountCacheKeys.Snapshot, accountId), ct);
+        await cacheService.RemoveAsync(
+            CacheKey.Build(AccountCacheKeys.Snapshot, accountId),
+            ct);
     }
 
     /// <summary>
-    /// Merges user, account, roles and permissions from the database.
+    /// Merges user, account, roles and permissions from the database
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <returns>The snapshot, or null when the account or its user is missing</returns>
@@ -64,7 +63,9 @@ public sealed class AccountSnapshotCache(
         if (user is null || account is null) return null;
 
         var roles = await accountReadService.GetRolesAsync(accountId, ct);
-        var permissions = await accountReadService.GetEffectivePermissionsAsync(accountId, ct);
+        var permissions = await accountReadService.GetEffectivePermissionsAsync(
+            accountId,
+            ct);
 
         return new AccountSnapshot(
             accountId,

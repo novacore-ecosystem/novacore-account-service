@@ -5,6 +5,8 @@ public sealed class ConfirmAppLinkValidator : AbstractValidator<ConfirmAppLinkCo
     public ConfirmAppLinkValidator()
     {
         RuleFor(x => x.Identifier).NotEmpty();
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(20);
+        RuleFor(x => x.Code)
+            .NotEmpty()
+            .MaximumLength(20);
     }
 }

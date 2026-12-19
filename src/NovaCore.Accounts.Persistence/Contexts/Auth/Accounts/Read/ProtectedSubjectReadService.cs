@@ -1,14 +1,14 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
-using NovaCore.Accounts.Persistence.Engine;
-using NovaCore.BuildingBlock.Persistence;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Accounts.Read;
 
-public sealed class ProtectedSubjectReadService(AccountsDbContext dbContext) : IProtectedSubjectReadService, IPersistenceService
+public sealed class ProtectedSubjectReadService(
+    AccountsDbContext dbContext) : IProtectedSubjectReadService, IPersistenceService
 {
-    public async Task<Guid[]> GetRootAccountIdsAsync(CancellationToken ct = default)
+    public async Task<Guid[]> GetRootAccountIdsAsync(
+        CancellationToken ct = default)
     {
         var rootKey = PermissionKey.Create(PlatformPermissions.Root);
         var grants = await dbContext.PermissionGrants
@@ -21,17 +21,22 @@ public sealed class ProtectedSubjectReadService(AccountsDbContext dbContext) : I
             .ToListAsync(ct);
         var directIds = grants
             .Where(x => x.ProviderName == PermissionProviderName.User)
-            .Select(x => Guid.TryParse(x.ProviderKey, out var id) ? id : (Guid?)null)
+            .Select(x => Guid.TryParse(x.ProviderKey, out var id)
+                ? id
+                : (Guid?)null)
             .OfType<Guid>()
             .ToArray();
 
         var roleIds = grants
             .Where(x => x.ProviderName == PermissionProviderName.Role)
-            .Select(x => Guid.TryParse(x.ProviderKey, out var id) ? id : (Guid?)null)
+            .Select(x => Guid.TryParse(x.ProviderKey, out var id)
+                ? id
+                : (Guid?)null)
             .OfType<Guid>()
             .ToArray();
 
-        var throughRoles = await dbContext.Set<AccountRole>()
+        var throughRoles = await dbContext
+            .Set<AccountRole>()
             .AsNoTracking()
             .Where(x => roleIds.Contains(x.RoleId))
             .Select(x => x.AccountId)
@@ -40,7 +45,8 @@ public sealed class ProtectedSubjectReadService(AccountsDbContext dbContext) : I
         return [.. directIds.Concat(throughRoles).Distinct()];
     }
 
-    public async Task<Guid[]> GetStaticRoleIdsAsync(CancellationToken ct = default)
+    public async Task<Guid[]> GetStaticRoleIdsAsync(
+        CancellationToken ct = default)
     {
         return await dbContext.Roles
             .AsNoTracking()

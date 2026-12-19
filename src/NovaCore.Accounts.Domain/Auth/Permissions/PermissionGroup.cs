@@ -1,13 +1,13 @@
 namespace NovaCore.Accounts.Domain.Auth.Permissions;
 
 /// <summary>
-/// Set of related permissions shown together.
+/// Set of related permissions shown together
 /// </summary>
 public sealed class PermissionGroup : AggregateRoot<Guid>, IAuditable
 {
-    /// <summary>Stable identifier.</summary>
+    /// <summary>Stable identifier</summary>
     public PermissionGroupCode Code { get; private set; } = null!;
-    /// <summary>Position among groups.</summary>
+    /// <summary>Position among groups</summary>
     public int SortOrder { get; private set; }
 
     private PermissionGroup()
@@ -15,7 +15,7 @@ public sealed class PermissionGroup : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
-    /// Creates a group.
+    /// Creates a group
     /// </summary>
     /// <param name="code">Stable identifier</param>
     /// <param name="sortOrder">Position among groups</param>
@@ -31,7 +31,7 @@ public sealed class PermissionGroup : AggregateRoot<Guid>, IAuditable
         };
 
     /// <summary>
-    /// Moves the group among its siblings.
+    /// Moves the group among its siblings
     /// </summary>
     /// <param name="sortOrder">Position among groups</param>
     public void Reorder(int sortOrder) => SortOrder = sortOrder;

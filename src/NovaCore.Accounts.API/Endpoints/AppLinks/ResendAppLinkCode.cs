@@ -1,5 +1,4 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.ResendAppLinkCode;
-using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 
@@ -8,6 +7,17 @@ public sealed record ResendAppLinkCodeRequest(
 
 public sealed class ResendAppLinkCodeEndpoint : ICarterModule
 {
+    private readonly string[] API_DESC = [
+        "# Resend App Link Code API",
+        "",
+        "## User story",
+        "As a user, I ask for a new app link code when mine expired or never arrived.",
+        "",
+        "## Notes",
+        "- Public endpoint.",
+        "- Resending is rate limited.",
+    ];
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         app.MapPost("/auth/resend-app-link-code", async (
@@ -27,6 +37,7 @@ public sealed class ResendAppLinkCodeEndpoint : ICarterModule
         .RequireRateLimiting(DependencyInjection.LoginRateLimit)
         .WithSummary("Accounts_ResendAppLinkCode")
         .WithDisplayName("Resend App Link Code API")
+        .WithDescription(API_DESC.JoinToString("\n"))
         .Produces<ApiResponse<bool>>();
     }
 }

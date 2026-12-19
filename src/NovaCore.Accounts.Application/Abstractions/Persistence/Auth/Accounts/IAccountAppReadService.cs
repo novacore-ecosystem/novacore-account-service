@@ -5,7 +5,7 @@ namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 public interface IAccountAppReadService
 {
     /// <summary>
-    /// Finds the link between an account and an app.
+    /// Finds the link between an account and an app
     /// </summary>
     /// <param name="accountId">Account id</param>
     /// <param name="appId">App id</param>

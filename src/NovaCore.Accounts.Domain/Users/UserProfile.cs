@@ -1,31 +1,31 @@
 namespace NovaCore.Accounts.Domain.Users;
 
 /// <summary>
-/// Personal details of a user.
+/// Personal details of a user
 /// </summary>
 public sealed class UserProfile : BaseEntity, IAuditable
 {
-    /// <summary>User the profile belongs to.</summary>
+    /// <summary>User the profile belongs to</summary>
     public Guid UserId { get; private set; }
-    /// <summary>Name of the person.</summary>
+    /// <summary>Name of the person</summary>
     public PersonalName PersonalName { get; private set; } = null!;
-    /// <summary>Date of birth.</summary>
+    /// <summary>Date of birth</summary>
     public DateOnly? Birthday { get; private set; }
-    /// <summary>Gender.</summary>
+    /// <summary>Gender</summary>
     public Gender Gender { get; private set; } = Gender.Unknown;
-    /// <summary>Short self description.</summary>
+    /// <summary>Short self description</summary>
     public string Biography { get; private set; } = string.Empty;
-    /// <summary>Job title.</summary>
+    /// <summary>Job title</summary>
     public string? Occupation { get; private set; }
-    /// <summary>Employer.</summary>
+    /// <summary>Employer</summary>
     public string? Company { get; private set; }
-    /// <summary>Personal website.</summary>
+    /// <summary>Personal website</summary>
     public string? Website { get; private set; }
-    /// <summary>Preferred language.</summary>
+    /// <summary>Preferred language</summary>
     public LanguageCode? Language { get; private set; }
-    /// <summary>Time zone id.</summary>
+    /// <summary>Time zone id</summary>
     public string? TimeZone { get; private set; }
-    /// <summary>Country code.</summary>
+    /// <summary>Country code</summary>
     public string? CountryCode { get; private set; }
 
     private UserProfile()
@@ -33,7 +33,7 @@ public sealed class UserProfile : BaseEntity, IAuditable
     }
 
     /// <summary>
-    /// Creates a profile.
+    /// Creates a profile
     /// </summary>
     /// <param name="userId">User id</param>
     /// <param name="personalName">Name of the person</param>
@@ -48,7 +48,7 @@ public sealed class UserProfile : BaseEntity, IAuditable
         };
 
     /// <summary>
-    /// Replaces every detail.
+    /// Replaces every detail
     /// </summary>
     /// <param name="personalName">Name of the person</param>
     /// <param name="birthday">Date of birth</param>

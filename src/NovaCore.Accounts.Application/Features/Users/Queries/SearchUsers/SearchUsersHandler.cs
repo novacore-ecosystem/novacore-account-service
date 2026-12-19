@@ -1,4 +1,3 @@
-using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 
@@ -19,7 +18,9 @@ public sealed class SearchUsersHandler(
             skip,
             request.PageSize,
             ct);
-        var emails = await accountReadService.GetEmailsAsync([.. found.Items.Select(x => x.Id)], ct);
+        var emails = await accountReadService.GetEmailsAsync(
+            [.. found.Items.Select(x => x.Id)],
+            ct);
         var items = found.Items
             .Select(x => x with { Email = emails.GetValueOrDefault(x.Id) });
 

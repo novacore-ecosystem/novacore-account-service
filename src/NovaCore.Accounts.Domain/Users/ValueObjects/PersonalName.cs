@@ -1,17 +1,17 @@
 namespace NovaCore.Accounts.Domain.Users.ValueObjects;
 
 /// <summary>
-/// Name of a person.
+/// Name of a person
 /// </summary>
 public sealed class PersonalName : ValueObject
 {
-    /// <summary>Given name.</summary>
+    /// <summary>Given name</summary>
     public string FirstName { get; }
-    /// <summary>Middle name.</summary>
+    /// <summary>Middle name</summary>
     public string? MiddleName { get; }
-    /// <summary>Family name.</summary>
+    /// <summary>Family name</summary>
     public string LastName { get; }
-    /// <summary>Complete name as the person writes it.</summary>
+    /// <summary>Complete name as the person writes it</summary>
     public string FullName { get; }
 
     private PersonalName(
@@ -27,7 +27,7 @@ public sealed class PersonalName : ValueObject
     }
 
     /// <summary>
-    /// Creates a name; the full name is composed when not given.
+    /// Creates a name; the full name is composed when not given
     /// </summary>
     /// <param name="firstName">Given name</param>
     /// <param name="middleName">Middle name</param>
@@ -48,7 +48,11 @@ public sealed class PersonalName : ValueObject
             middleName?.Trim(),
             lastName.Trim(),
             string.IsNullOrWhiteSpace(fullName)
-                ? string.Join(' ', new[] { firstName, middleName, lastName }.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!.Trim()))
+                ? string.Join(
+                    ' ',
+                    new[] { firstName, middleName, lastName }
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x!.Trim()))
                 : fullName.Trim());
     }
 
