@@ -36,6 +36,12 @@ public interface IUserReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Counts users by state
+    /// </summary>
+    /// <returns>Counts without deleted users</returns>
+    Task<UserStatsDto> GetStatsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Suggests users for an input box, by prefix of the sign-in or shown name
     /// </summary>
     /// <param name="keyword">Start of the name</param>

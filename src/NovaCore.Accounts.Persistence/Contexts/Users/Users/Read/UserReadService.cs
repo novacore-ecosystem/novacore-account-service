@@ -36,6 +36,24 @@ public sealed class UserReadService(
         return [.. users.Select(ToDetail)];
     }
 
+    public async Task<UserStatsDto> GetStatsAsync(CancellationToken ct = default)
+    {
+        var counts = await dbContext.Users
+            .AsNoTracking()
+            .Where(x => !x.IsDeleted)
+            .GroupBy(x => x.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Status, x => x.Count, ct);
+
+        return new UserStatsDto(
+            counts.Values.Sum(),
+            counts.GetValueOrDefault(UserStatus.Active),
+            counts.GetValueOrDefault(UserStatus.Inactive),
+            counts.GetValueOrDefault(UserStatus.Suspended),
+            counts.GetValueOrDefault(UserStatus.Locked),
+            counts.GetValueOrDefault(UserStatus.PendingVerification));
+    }
+
     public async Task<UserSearchResult> SearchAsync(
         string? keyword,
         int skip,
