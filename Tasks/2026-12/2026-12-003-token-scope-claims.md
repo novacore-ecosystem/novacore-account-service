@@ -1,8 +1,8 @@
 # 2026-12-003 SSO: tenant claim in the access token
-- Status: open
+- Status: done
 - Created: 2026-12-20
-- Done: -
-- Commit: -
+- Done: 2026-12-21
+- Commit: see git log (tenant id claim)
 
 ## Goal
 The issued token carries `tenant_id` (AppClaimTypes.TenantId) of the tenant the request ran in, so every other service switches to that tenant database. A host login (no tenant) carries none. Apps and services only read permissions; nothing else changes in the token.
