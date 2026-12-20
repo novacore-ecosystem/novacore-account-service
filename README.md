@@ -2,6 +2,11 @@
 
 User identity, authentication and account lifecycle for NovaCore: users, roles and permissions, login and tokens, profile and password flows, and the admin user management API.
 
+## Place in NovaCore
+**Serves:** sign-in and token issuing for every NovaCore app; the user, role and permission administration used by `nova-account`; profile and password flows for all users.
+**Does not own:** which tenants exist and which apps and root permission scope they have (tenant service), audit storage (audit service), delivery of emails and notifications (notification service).
+**Used by:** the API gateway (token validation), all frontends, other services that need user lookups.
+
 ## Layout
 `src/NovaCore.Accounts.{Domain,Application,Persistence,Infrastructure,API,DbMigrator}`, tests in `tests/NovaCore.Accounts.UnitTests`.
 
