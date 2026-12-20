@@ -1,17 +1,17 @@
-# 2026-12-004 SSO: host and tenant database resolution
+# 2026-12-004 SSO: host and tenant databases
 - Status: open
 - Created: 2026-12-20
 - Done: -
 - Commit: -
 
 ## Goal
-Accounts of a tenant live in that tenant database; operators live in the host database. Sign-in without a client key (or with the Root client key) uses the host database; with a tenant client key it uses the tenant database.
+Same pattern as the other services: Optional tenant mode. No tenant resolved = host database (connection string from env, operators and root live there). A resolved tenant = the tenant database (same schema), then the normal flow. Tenant mode is off by default (`MultiTenancy:Enabled=false` serves the host only).
 
 ## Where
-Persistence DependencyInjection (TenantDbOptions.HostConnectionString is wired to DefaultConnection only), DbMigrator per tenant, ClientSettingsReader.
+Persistence (AddTenantDbContext), Infrastructure (Tenancy: settings, tenant store, runner), API (AddTenantResolution, middleware when enabled), DbMigrator (run per host and per tenant), appsettings.
 
 ## Reuse check
-BuildingBlock.MultiTenancy.Ef (TenantConnectionResolver, TenantDbOptions) is used by the other services.
+Copy the shape of nova-content-service (Infrastructure/Tenancy, Persistence, API). Block packages MultiTenancy 0.3.0, Ef 0.2.1, Grpc 0.1.0, Web 0.2.0.
 
 ## Notes
-Direction: local-docs/platform/auth-consolidation.md. Large change; needs the tenant service connection catalog. Database design must be confirmed before coding.
+Direction: local-docs/platform/auth-consolidation.md. No schema change: host and tenant databases share one schema.
