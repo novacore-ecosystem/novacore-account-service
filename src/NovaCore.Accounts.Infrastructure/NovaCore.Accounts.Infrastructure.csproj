@@ -12,6 +12,8 @@
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Outbox" />
     <PackageReference Include="NovaCore.BuildingBlock.Persistence.Ef.AuditOutbox" />
     <PackageReference Include="NovaCore.BuildingBlock.Messaging.Mongo" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Grpc" />
     <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>

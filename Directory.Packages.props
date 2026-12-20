@@ -38,6 +38,10 @@
     <PackageVersion Include="NovaCore.BuildingBlock.Persistence.Ef.PostgreSql" Version="0.1.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Outbox" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Messaging.Mongo" Version="0.3.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy" Version="0.3.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Ef" Version="0.2.1" />
+    <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Grpc" Version="0.1.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Web" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Web.Swagger" Version="0.2.0" />
     <PackageVersion Include="Carter" Version="9.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />

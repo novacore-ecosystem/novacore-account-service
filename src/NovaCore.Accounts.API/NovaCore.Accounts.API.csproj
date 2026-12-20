@@ -17,6 +17,7 @@
     <PackageReference Include="Carter" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="NovaCore.BuildingBlock.Web" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Web" />
     <PackageReference Include="NovaCore.BuildingBlock.Vault" />
   </ItemGroup>
 

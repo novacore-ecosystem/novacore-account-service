@@ -4,6 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NovaCore.BuildingBlock.Application.Abstractions.Persistence;
 using NovaCore.BuildingBlock.Application.Extensions;
 using NovaCore.BuildingBlock.Persistence.Audit;
+using NovaCore.BuildingBlock.MultiTenancy.Ef;
+using NovaCore.BuildingBlock.MultiTenancy.Ef.Configuration;
 using NovaCore.BuildingBlock.Persistence.Ef.PostgreSql;
 using NovaCore.Accounts.Persistence.Engine.UnitOfWork;
 
@@ -47,7 +49,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Registers the context of this service
+    /// Registers the context that follows the current tenant
     /// </summary>
     /// <param name="services">Service collection</param>
     /// <param name="configuration">Configuration</param>
@@ -58,7 +60,12 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
-        services.AddPostgreSqlDbContext<AccountsDbContext>(connectionString);
+        var options = new TenantDbOptions
+        {
+            HostConnectionString = connectionString,
+        };
+
+        services.AddTenantDbContext<AccountsDbContext>(options);
 
         return services;
     }

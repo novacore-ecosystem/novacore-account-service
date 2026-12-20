@@ -9,6 +9,7 @@
     <PackageReference Include="NovaCore.BuildingBlock.Persistence.Ef.PostgreSql" />
     <PackageReference Include="NovaCore.BuildingBlock.Persistence" />
     <PackageReference Include="NovaCore.BuildingBlock.Persistence.Ef" />
+    <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Ef" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>

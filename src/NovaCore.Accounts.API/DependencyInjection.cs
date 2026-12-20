@@ -11,6 +11,8 @@ using Microsoft.IdentityModel.Tokens;
 
 using NovaCore.BuildingBlock.Grpc.Interceptors;
 using NovaCore.BuildingBlock.Grpc.Server;
+using NovaCore.Accounts.API.Tenancy;
+using NovaCore.BuildingBlock.MultiTenancy.Web;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.CurrentUser;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
