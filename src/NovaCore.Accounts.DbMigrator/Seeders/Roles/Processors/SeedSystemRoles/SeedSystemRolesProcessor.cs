@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
+using NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;
 using NovaCore.BuildingBlock.Migration.Processors;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedSystemRoles;
@@ -18,6 +19,7 @@ public sealed class SeedSystemRolesProcessor(
     [
         (SystemRoles.SystemAdmin, "System administrator", "Supports the root account across the ecosystem", true, false),
         (SystemRoles.User, "User", "Default role of registered accounts", true, true),
+        (SystemRoles.Operator, "Operator", "Runs the platform: tenant catalog, apps and dead letters, never tenant data", true, false),
     ];
 
     public override string Name => RoleSeederKeys.SeedSystemRoles;
@@ -42,5 +44,6 @@ public sealed class SeedSystemRolesProcessor(
         }
 
         await dbContext.SaveChangesAsync(ct);
+        await OperatorRoleGrants.SyncAsync(dbContext, ct);
     }
 }
