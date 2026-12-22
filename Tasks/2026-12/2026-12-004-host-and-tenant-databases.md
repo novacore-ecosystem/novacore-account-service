@@ -18,3 +18,6 @@ Direction: local-docs/platform/auth-consolidation.md. No schema change: host and
 
 ## Progress 2026-12-21
 Done: packages, AddTenantDbContext, AddTenancy (Optional/HostOnly), ClientKeyTenantContributor (X-Tenant-Client-Key -> ClientSettings.TenantId), conditional UseTenantResolution, appsettings. Left: DbMigrator per host and tenant, run against a real tenant service.
+
+## Progress 2026-12-22
+DbMigrator now migrates the host and every active tenant database (OnBefore loops `ITenantRunner.ListAsync`, runs `ITenantDatabaseInitializer.MigrateAsync` per tenant; tenancy disabled = host only). `MultiTenancy` and `Encryption:DistributionKey` sections added to its appsettings (set `MultiTenancy__Enabled=true`, `TenantServiceAddress`, `ServiceKey`, `Encryption__DistributionKey` by env). Build and unit tests pass (176). Seeders still run on the host database only; a new tenant gets its roles and permission catalog through the tenant-init event (task 005). LEFT: run it once against a real tenant service and tenant databases.
