@@ -8,8 +8,8 @@ namespace NovaCore.Accounts.Application.Common;
 /// </remarks>
 public static class OperatorPermissionPolicy
 {
-    private static readonly string[] _prefixes = ["tenant:", "app:"];
-    private const string _deadLetterMarker = "-dead-letter:";
+    private const string _platformPrefix = "tenant-service:";
+    private const string _deadLetterMarker = ":dead-letters:";
 
     /// <summary>
     /// Whether the operator role holds a permission
@@ -18,7 +18,7 @@ public static class OperatorPermissionPolicy
     /// <returns>True when the operator role holds it</returns>
     public static bool Includes(string key)
     {
-        var isPlatformKey = _prefixes.Any(x => key.StartsWith(x, StringComparison.Ordinal));
+        var isPlatformKey = key.StartsWith(_platformPrefix, StringComparison.Ordinal);
         var isDeadLetterKey = key.Contains(_deadLetterMarker, StringComparison.Ordinal);
 
         return isPlatformKey || isDeadLetterKey;

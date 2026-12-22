@@ -1,0 +1,24 @@
+{
+  "added": [
+    { "key": "account-service:accounts:view", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:accounts:manage", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:view", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:manage", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:set-default", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:permissions:view", "group": "permission", "providers": ["Role", "User"] },
+    { "key": "account-service:permissions:manage", "group": "permission", "providers": ["Role", "User"] },
+    { "key": "account-service:users:view", "group": "user", "providers": ["Role", "User"] },
+    { "key": "account-service:users:manage", "group": "user", "providers": ["Role", "User"] }
+  ],
+  "removed": [
+    "account:view",
+    "account:manage",
+    "role:view",
+    "role:manage",
+    "role:set-default",
+    "permission:view",
+    "permission:manage",
+    "user:view",
+    "user:manage"
+  ]
+}
