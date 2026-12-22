@@ -1,4 +1,5 @@
-using Microsoft.EntityFrameworkCore;
+using NovaCore.Accounts.Application.Abstractions.Tenancy;
+using NovaCore.Accounts.Infrastructure.Tenancy;
 using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.BuildingBlock.Migration;
@@ -9,11 +10,21 @@ var configuration = ConfigurationEngine.BuildConfiguration(environmentName);
 var services = ConfigurationEngine.BuildServices(configuration);
 services.AddMigration(
     new ConfigurationMigrationSettings(configuration),
-    workflow => workflow.OnBefore = (context, ct) =>
-        context.Services
-            .GetRequiredService<AccountsDbContext>()
-            .Database
-            .MigrateAsync(ct),
+    workflow => workflow.OnBefore = async (context, ct) =>
+    {
+        // The host and every tenant database carry the same tables
+        var tenantRunner = context.Services.GetRequiredService<ITenantRunner>();
+        var tenantIds = await tenantRunner.ListAsync(ct);
+        foreach (var tenantId in tenantIds)
+        {
+            await tenantRunner.RunAsync(
+                tenantId,
+                (scope, token) => scope
+                    .GetRequiredService<ITenantDatabaseInitializer>()
+                    .MigrateAsync(token),
+                ct);
+        }
+    },
     typeof(Program).Assembly);
 
 await using var provider = services.BuildServiceProvider();
