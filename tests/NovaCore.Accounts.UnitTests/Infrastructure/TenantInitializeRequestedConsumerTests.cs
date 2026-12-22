@@ -21,7 +21,7 @@ public sealed class TenantInitializeRequestedConsumerTests
     private readonly ITenantDatabaseInitializer _initializer = Substitute.For<ITenantDatabaseInitializer>();
     private readonly ITenantInitHistory _history = Substitute.For<ITenantInitHistory>();
     private readonly TenantInitializeRequestedConsumer _consumer;
-    private readonly PermissionCatalogChange _catalog = new([new("tenant:view", "tenant", ["Role"])], []);
+    private readonly PermissionCatalogChange _catalog = new([new("tenant-service:tenants:view", "tenant", ["Role"])], []);
 
     public TenantInitializeRequestedConsumerTests()
     {

@@ -13,13 +13,13 @@ public sealed class PermissionCatalogChangedConsumerTests
             [],
             [
                 new PermissionChange(
-                    "tenant:view",
+                    "tenant-service:tenants:view",
                     "tenant",
                     ["Role"],
                     CatalogOperation.Upsert,
                     []),
                 new PermissionChange(
-                    "tenant:old",
+                    "tenant-service:tenants:old",
                     null,
                     [],
                     CatalogOperation.Remove,
@@ -28,8 +28,8 @@ public sealed class PermissionCatalogChangedConsumerTests
 
         var change = PermissionCatalogChangedConsumer.ToChange(received);
 
-        change.Present.ShouldHaveSingleItem().Key.ShouldBe("tenant:view");
-        change.Removed.ShouldBe(["tenant:old"]);
+        change.Present.ShouldHaveSingleItem().Key.ShouldBe("tenant-service:tenants:view");
+        change.Removed.ShouldBe(["tenant-service:tenants:old"]);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class PermissionCatalogChangedConsumerTests
             "tenant-service",
             [],
             [new PermissionChange(
-                "tenant:view",
+                "tenant-service:tenants:view",
                 null,
                 ["Role"],
                 CatalogOperation.Upsert,

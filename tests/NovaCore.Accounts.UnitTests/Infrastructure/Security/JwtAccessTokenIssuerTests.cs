@@ -54,7 +54,7 @@ public sealed class JwtAccessTokenIssuerTests
                 "root",
                 Email.Create("root@novacore.local"),
                 "hash"),
-            ["a:b"]);
+            ["a-service:b:c"]);
 
         return new JwtSecurityTokenHandler().ReadJwtToken(token.Value).Claims;
     }
