@@ -4,4 +4,4 @@ Rules: nova-core/local-docs/workflow/tasks.md. Read this file, then the month ch
 
 | Month | Done | Open |
 |---|---|---|
-| 2026-12 | 3 | 2 |
+| 2026-12 | 3 | 3 |
