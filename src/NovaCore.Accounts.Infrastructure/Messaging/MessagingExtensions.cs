@@ -87,9 +87,9 @@ internal static class MessagingExtensions
         var options = new InboxOptions
         {
             PollingInterval = TimeSpan.FromSeconds(2),
-            MaxRetryCount = 8,
-            InitialRetryDelay = TimeSpan.FromSeconds(2),
-            MaximumRetryDelay = TimeSpan.FromMinutes(5),
+            MaxRetryCount = 7,
+            InitialRetryDelay = TimeSpan.FromSeconds(1),
+            MaximumRetryDelay = TimeSpan.FromMinutes(2),
         };
         configuration.GetSection("Inbox").Bind(options);
 
