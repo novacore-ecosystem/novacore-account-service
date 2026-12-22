@@ -22,4 +22,13 @@ public interface ITenantInitHistory
     Task<bool> HasSucceededAsync(
         Guid tenantId,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads the last initialization run of a tenant
+    /// </summary>
+    /// <param name="tenantId">Tenant id</param>
+    /// <returns>The run info, or null when none ran</returns>
+    Task<TenantInitRunInfo?> GetAsync(
+        Guid tenantId,
+        CancellationToken ct = default);
 }

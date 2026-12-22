@@ -42,6 +42,23 @@ public sealed class TenantInitHistory(IMongoDatabase database) : ITenantInitHist
             .Find(x => x.TenantId == tenantId && x.LastSucceededAt != null)
             .AnyAsync(ct);
 
+    public async Task<TenantInitRunInfo?> GetAsync(
+        Guid tenantId,
+        CancellationToken ct = default)
+    {
+        var run = await Runs
+            .Find(x => x.TenantId == tenantId)
+            .FirstOrDefaultAsync(ct);
+        if (run is null) return null;
+
+        return new TenantInitRunInfo(
+            run.LastStatus,
+            run.LastRunAt,
+            run.LastSucceededAt,
+            run.LastError,
+            run.Runs);
+    }
+
     private sealed class TenantInitRun
     {
         [MongoDB.Bson.Serialization.Attributes.BsonId]
