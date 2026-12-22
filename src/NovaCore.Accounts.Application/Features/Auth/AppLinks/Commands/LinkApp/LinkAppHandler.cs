@@ -6,6 +6,7 @@ using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
+using NovaCore.BuildingBlock.Domain.Messages;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
 
@@ -44,7 +45,9 @@ public sealed class LinkAppHandler(
         {
             await attemptGuard.RegisterLoginFailureAsync(username, ct);
 
-            throw new UnauthorizedException("Invalid username or password.");
+            throw new UnauthorizedException(
+                MessageCodes.InvalidCredentials,
+                "Invalid username or password.");
         }
 
         var isPasswordValid = passwordService.Verify(
@@ -62,7 +65,9 @@ public sealed class LinkAppHandler(
                 settings.ClientId,
                 ct);
 
-            throw new UnauthorizedException("Invalid username or password.");
+            throw new UnauthorizedException(
+                MessageCodes.InvalidCredentials,
+                "Invalid username or password.");
         }
 
         await attemptGuard.ResetLoginAsync(username, ct);
