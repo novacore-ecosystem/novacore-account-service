@@ -39,6 +39,7 @@ public static class TenancyExtensions
                 : TenantMode.HostOnly,
         };
         services.AddMultiTenancy(options);
+        services.AddSingleton<ITenantRunner, TenantRunner>();
 
         if (settings.Enabled)
             services.AddTenantStore(configuration, settings);
