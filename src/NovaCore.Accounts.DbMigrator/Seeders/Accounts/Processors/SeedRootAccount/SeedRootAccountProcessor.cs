@@ -37,17 +37,20 @@ public sealed class SeedRootAccountProcessor(
             throw new InvalidOperationException("The root account needs Username, Email and Password in root-account.secret.seed.json.");
 
         var username = Account.NormalizeUsername(seed.Username);
-        if (await dbContext.Accounts.AnyAsync(x => x.Username == username, ct))
-        {
-            logger.LogInformation("Root account already exists");
-            return;
-        }
-
         var rootKey = PermissionKey.Create(Permissions.Root);
         var rootPermission = await dbContext.PermissionDefinitions.FirstOrDefaultAsync(
             x => x.Key == rootKey,
             ct)
             ?? throw new InvalidOperationException("Root permission is missing; seed the permission catalog first.");
+
+        var existing = await dbContext.Accounts.FirstOrDefaultAsync(
+            x => x.Username == username,
+            ct);
+        if (existing is not null)
+        {
+            await EnsureRootGrantAsync(existing.Id, rootPermission, ct);
+            return;
+        }
 
         var id = Guid.TryParse(
             seed.Id,
@@ -74,6 +77,31 @@ public sealed class SeedRootAccountProcessor(
             UserStatus.Active));
 
         await dbContext.SaveChangesAsync(ct);
+    }
+
+    private async Task EnsureRootGrantAsync(
+        Guid accountId,
+        PermissionDefinition rootPermission,
+        CancellationToken ct)
+    {
+        var accountKey = accountId.ToString();
+        var hasGrant = await dbContext.PermissionGrants.AnyAsync(
+            x => x.PermissionDefinitionId == rootPermission.Id
+                && x.ProviderName == PermissionProviderName.User
+                && x.ProviderKey == accountKey,
+            ct);
+        if (hasGrant)
+        {
+            logger.LogInformation("Root account already exists");
+            return;
+        }
+
+        dbContext.PermissionGrants.Add(PermissionGrant.Create(
+            rootPermission,
+            PermissionProviderName.User,
+            accountKey));
+        await dbContext.SaveChangesAsync(ct);
+        logger.LogInformation("Root account grant restored");
     }
 
     private static async Task<RootAccountSeed> ReadSeedAsync(
