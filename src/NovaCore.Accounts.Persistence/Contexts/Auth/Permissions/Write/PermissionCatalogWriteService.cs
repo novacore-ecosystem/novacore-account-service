@@ -12,19 +12,15 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
         PermissionCatalogChange change,
         CancellationToken ct = default)
     {
-        // Publishers name groups in kebab-case; the catalog stores snake_case
-        var present = change.Present
-            .Select(x => x with { Group = ToGroupCode(x.Group) })
-            .ToArray();
         var groups = await EnsureGroupsAsync(
-            present.Select(x => x.Group),
+            change.Present.Select(x => x.Group),
             ct);
         var existing = (await dbContext.PermissionDefinitions.ToListAsync(ct)).ToDictionary(x => x.Key.Value);
 
         var created = 0;
         var activated = 0;
 
-        foreach (var entry in present)
+        foreach (var entry in change.Present)
         {
             if (existing.TryGetValue(entry.Key, out var definition))
             {
@@ -57,14 +53,6 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
             deprecated,
             deleted);
     }
-
-    /// <summary>
-    /// Turns a published group name into a catalog group code
-    /// </summary>
-    /// <param name="group">Published group name</param>
-    /// <returns>The snake_case code</returns>
-    private static string ToGroupCode(string group)
-        => group.Trim().ToLowerInvariant().Replace('-', '_');
 
     /// <summary>
     /// Creates the missing groups
