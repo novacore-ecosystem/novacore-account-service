@@ -6,6 +6,7 @@ using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
+using NovaCore.BuildingBlock.Domain.Messages;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Login;
 
@@ -39,7 +40,9 @@ public sealed class LoginHandler(
         {
             await attemptGuard.RegisterLoginFailureAsync(username, ct);
 
-            throw new UnauthorizedException("Invalid username or password.");
+            throw new UnauthorizedException(
+                MessageCodes.InvalidCredentials,
+                "Invalid username or password.");
         }
 
         var link = settings.AppId is null
@@ -64,7 +67,9 @@ public sealed class LoginHandler(
                 settings.ClientId,
                 ct);
 
-            throw new UnauthorizedException("Invalid username or password.");
+            throw new UnauthorizedException(
+                MessageCodes.InvalidCredentials,
+                "Invalid username or password.");
         }
 
         await attemptGuard.ResetLoginAsync(username, ct);

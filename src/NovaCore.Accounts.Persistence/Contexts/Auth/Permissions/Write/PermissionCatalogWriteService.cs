@@ -45,6 +45,7 @@ public sealed class PermissionCatalogWriteService(AccountsDbContext dbContext)
             ct);
 
         await dbContext.SaveChangesAsync(ct);
+        await OperatorRoleGrants.SyncAsync(dbContext, ct);
 
         return new PermissionCatalogResult(
             created,

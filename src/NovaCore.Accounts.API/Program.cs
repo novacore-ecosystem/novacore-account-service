@@ -14,6 +14,7 @@ using NovaCore.BuildingBlock.Vault.Configuration;
 using NovaCore.Accounts.API;
 using NovaCore.Accounts.Application;
 using NovaCore.Accounts.Infrastructure;
+using NovaCore.Accounts.Infrastructure.Tenancy;
 using NovaCore.Accounts.Persistence;
 
 using Serilog;
@@ -67,6 +68,7 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services
+    .AddTenancy(builder.Configuration)
     .AddPersistence(builder.Configuration)
     .AddApplication()
     .AddInfrastructure(builder.Configuration)

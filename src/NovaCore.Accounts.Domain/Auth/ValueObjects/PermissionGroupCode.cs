@@ -3,7 +3,7 @@ namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 /// <summary>
 /// Unique code of a permission group
 /// </summary>
-public sealed class PermissionGroupCode : SnakeCaseCode
+public sealed class PermissionGroupCode : KebabCaseCode
 {
     private PermissionGroupCode(string value) : base(value)
     {

@@ -17,9 +17,9 @@ public sealed class PrivilegeGuardTests
     {
         _currentUser
             .GetPermissions()
-            .Returns(new HashSet<string> { "role:manage", "user:view" });
+            .Returns(new HashSet<string> { "account-service:roles:manage", "account-service:users:view" });
 
-        Should.NotThrow(() => _guard.EnsureCanGrant(["user:view"]));
+        Should.NotThrow(() => _guard.EnsureCanGrant(["account-service:users:view"]));
     }
 
     [Fact]
@@ -27,11 +27,11 @@ public sealed class PrivilegeGuardTests
     {
         _currentUser
             .GetPermissions()
-            .Returns(new HashSet<string> { "role:manage" });
+            .Returns(new HashSet<string> { "account-service:roles:manage" });
 
         Should.Throw<ForbiddenException>(() => _guard.EnsureCanGrant([
-            "user:view",
-            "role:manage",
+            "account-service:users:view",
+            "account-service:roles:manage",
         ]));
     }
 
@@ -42,7 +42,7 @@ public sealed class PrivilegeGuardTests
             .GetPermissions()
             .Returns(new HashSet<string> { "system:root" });
 
-        Should.NotThrow(() => _guard.EnsureCanGrant(["anything:manage"]));
+        Should.NotThrow(() => _guard.EnsureCanGrant(["any-service:things:manage"]));
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public sealed class PrivilegeGuardTests
             .Returns(true);
         _currentUser
             .GetPermissions()
-            .Returns(new HashSet<string> { "role:manage" });
+            .Returns(new HashSet<string> { "account-service:roles:manage" });
 
         await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureRoleDeletableAsync(id));
     }
@@ -107,9 +107,9 @@ public sealed class PrivilegeGuardTests
     {
         _currentUser
             .GetPermissions()
-            .Returns(new HashSet<string> { "role:manage" });
+            .Returns(new HashSet<string> { "account-service:roles:manage" });
 
-        Should.Throw<ForbiddenException>(() => _guard.EnsureHolds("role:set-default"));
+        Should.Throw<ForbiddenException>(() => _guard.EnsureHolds("account-service:roles:set-default"));
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class PrivilegeGuardTests
     {
         _currentUser
             .GetPermissions()
-            .Returns(new HashSet<string> { "role:manage" });
+            .Returns(new HashSet<string> { "account-service:roles:manage" });
 
         Should.Throw<ForbiddenException>(() => _guard.EnsureRoot("do it"));
     }

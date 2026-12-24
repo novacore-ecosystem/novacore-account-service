@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 using NovaCore.BuildingBlock.Infrastructure.Security;
+using NovaCore.Accounts.Infrastructure.Tenancy;
 using NovaCore.Accounts.Persistence;
 
 namespace NovaCore.Accounts.DbMigrator.Hosting;
@@ -53,6 +54,8 @@ public static class ConfigurationEngine
             .AddConsole()
             .SetMinimumLevel(LogLevel.Information));
         services.AddPasswordService();
+        services.AddSingleton(configuration);
+        services.AddTenancy(configuration);
         services.AddPersistence(configuration);
 
         return services;

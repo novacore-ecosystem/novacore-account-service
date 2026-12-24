@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
 using NovaCore.Accounts.Domain.Auth.Accounts;
+using NovaCore.BuildingBlock.MultiTenancy.Context;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
 
 namespace NovaCore.Accounts.Infrastructure.Security.Jwt;
@@ -13,7 +14,8 @@ namespace NovaCore.Accounts.Infrastructure.Security.Jwt;
 /// Issues signed access tokens that other services validate with the shared settings
 /// </summary>
 public sealed class JwtAccessTokenIssuer(
-    IOptions<JwtSettings> options) : IAccessTokenIssuer
+    IOptions<JwtSettings> options,
+    ICurrentTenant currentTenant) : IAccessTokenIssuer
 {
     private readonly JwtSettings _settings = options.Value;
 
@@ -34,6 +36,7 @@ public sealed class JwtAccessTokenIssuer(
             _settings.Audience,
             BuildClaims(
                 account,
+                currentTenant.Id,
                 jwtId,
                 permissions),
             expires: expiresAt,
@@ -49,11 +52,13 @@ public sealed class JwtAccessTokenIssuer(
     /// Describes the account and its permissions as claims
     /// </summary>
     /// <param name="account">Account</param>
+    /// <param name="tenantId">Current tenant, null for the host</param>
     /// <param name="jwtId">Id of the token</param>
     /// <param name="permissions">Permission keys</param>
     /// <returns>A collection of claims</returns>
     private static List<Claim> BuildClaims(
         Account account,
+        Guid? tenantId,
         Guid jwtId,
         IReadOnlyCollection<string> permissions)
     {
@@ -68,6 +73,9 @@ public sealed class JwtAccessTokenIssuer(
 
         if (permissions.Contains(Permissions.Root))
             claims.Add(new(AppClaimTypes.IsRoot, bool.TrueString));
+
+        if (tenantId is not null)
+            claims.Add(new(AppClaimTypes.TenantId, tenantId.Value.ToString()));
 
         return claims;
     }

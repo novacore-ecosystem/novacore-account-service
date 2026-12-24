@@ -1,4 +1,5 @@
 using NovaCore.Accounts.API.GrpcServices;
+using NovaCore.BuildingBlock.MultiTenancy.Web;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.ExceptionHandling;
 using NovaCore.BuildingBlock.Web.Middleware;

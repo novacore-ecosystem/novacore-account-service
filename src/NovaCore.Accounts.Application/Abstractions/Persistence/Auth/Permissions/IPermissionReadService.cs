@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Features.Auth.Permissions.DTOs;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 
 namespace NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
@@ -9,4 +10,10 @@ public interface IPermissionReadService
     /// </summary>
     /// <returns>A collection of permissions</returns>
     Task<PermissionDto[]> ListAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads every active definition as a catalog change
+    /// </summary>
+    /// <returns>Entries to upsert, nothing to remove</returns>
+    Task<PermissionCatalogChange> GetCatalogAsync(CancellationToken ct = default);
 }

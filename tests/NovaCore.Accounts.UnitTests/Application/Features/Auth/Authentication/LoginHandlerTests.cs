@@ -257,7 +257,7 @@ public sealed class LoginHandlerTests
             .GetEffectivePermissionsAsync(
                 account.Id,
                 Arg.Any<CancellationToken>())
-            .Returns(["role:view"]);
+            .Returns(["account-service:roles:view"]);
         _passwords.Verify("hash", "secret").Returns(true);
 
         var result = await _handler.Handle(Command());

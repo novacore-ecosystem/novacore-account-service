@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Settings;
@@ -70,7 +71,13 @@ public static class DependencyInjection
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenFactory, RefreshTokenFactory>();
-        services.AddScoped<IClientSettingsReader, ClientSettingsReader>();
+        services
+            .AddOptions<RootClientSettings>()
+            .Bind(configuration.GetSection(RootClientSettings.Section));
+        services.AddScoped<ClientSettingsReader>();
+        services.AddScoped<IClientSettingsReader>(sp => new ConfiguredClientSettingsReader(
+            sp.GetRequiredService<ClientSettingsReader>(),
+            sp.GetRequiredService<IOptions<RootClientSettings>>()));
         services.AddPasswordService();
         services.AddSingleton<IAuthAttemptGuard, AuthAttemptGuard>();
 

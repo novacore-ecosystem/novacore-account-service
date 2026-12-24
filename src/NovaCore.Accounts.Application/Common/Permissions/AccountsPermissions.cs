@@ -11,9 +11,9 @@ public static class AccountsPermissions
     public static class Account
     {
         /// <summary>Read accounts</summary>
-        public const string View = "account:view";
+        public const string View = "account-service:accounts:view";
         /// <summary>Change accounts, their roles and rank</summary>
-        public const string Manage = "account:manage";
+        public const string Manage = "account-service:accounts:manage";
     }
 
     /// <summary>
@@ -22,11 +22,11 @@ public static class AccountsPermissions
     public static class Role
     {
         /// <summary>Read roles</summary>
-        public const string View = "role:view";
+        public const string View = "account-service:roles:view";
         /// <summary>Create, rename, translate and delete roles and change their permissions</summary>
-        public const string Manage = "role:manage";
+        public const string Manage = "account-service:roles:manage";
         /// <summary>Choose which roles new accounts receive</summary>
-        public const string SetDefault = "role:set-default";
+        public const string SetDefault = "account-service:roles:set-default";
     }
 
     /// <summary>
@@ -35,9 +35,9 @@ public static class AccountsPermissions
     public static class Permission
     {
         /// <summary>Read permissions</summary>
-        public const string View = "permission:view";
+        public const string View = "account-service:permissions:view";
         /// <summary>Change permissions</summary>
-        public const string Manage = "permission:manage";
+        public const string Manage = "account-service:permissions:manage";
     }
 
     /// <summary>
@@ -46,8 +46,8 @@ public static class AccountsPermissions
     public static class User
     {
         /// <summary>Read any user</summary>
-        public const string View = "user:view";
+        public const string View = "account-service:users:view";
         /// <summary>Change any user</summary>
-        public const string Manage = "user:manage";
+        public const string Manage = "account-service:users:manage";
     }
 }

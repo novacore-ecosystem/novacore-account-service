@@ -82,13 +82,13 @@ public sealed class UserHandlersTests
                 false,
                 Detail(id),
                 roles,
-                ["user:view"]));
+                ["account-service:users:view"]));
         var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
 
         var result = await handler.Handle(new GetCurrentUserQuery());
 
         result.Email.ShouldBe("jane@mail.com");
-        result.Permissions.ShouldBe(["user:view"]);
+        result.Permissions.ShouldBe(["account-service:users:view"]);
         result.Roles.ShouldBe(["user"]);
         result.Username.ShouldBe("jane");
         result.DisplayName.ShouldBe("Jane Doe");

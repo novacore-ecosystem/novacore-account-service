@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace NovaCore.Accounts.Domain.Auth.ValueObjects;
 
 /// <summary>
-/// Key of a permission, e.g. "role:manage"
+/// Key of a permission as service, resource and action, e.g. "account-service:roles:manage"
 /// </summary>
 public sealed partial class PermissionKey : StringValueObject
 {
@@ -28,11 +28,11 @@ public sealed partial class PermissionKey : StringValueObject
             throw ExceptionFactory.ValueTooLarge($"Permission key cannot exceed {MaxLength} characters.");
 
         if (!Format().IsMatch(normalized))
-            throw ExceptionFactory.InvalidFormat("Permission key must look like \"module:action\".");
+            throw ExceptionFactory.InvalidFormat("Permission key must look like \"service:resource:action\".");
 
         return new PermissionKey(normalized);
     }
 
-    [GeneratedRegex(@"^[a-z][a-z0-9_\-]*(:[a-z0-9_\-*]+)+$")]
+    [GeneratedRegex(@"^(system:root|[a-z][a-z0-9]*(-[a-z0-9]+)*:full|[a-z][a-z0-9]*(-[a-z0-9]+)*(:[a-z][a-z0-9]*(-[a-z0-9]+)*){2,})$")]
     private static partial Regex Format();
 }
