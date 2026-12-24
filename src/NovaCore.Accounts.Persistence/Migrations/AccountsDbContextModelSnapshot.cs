@@ -721,6 +721,43 @@ namespace NovaCore.Accounts.Persistence.Migrations
                     b.ToTable("permission_groups", (string)null);
                 });
 
+            modelBuilder.Entity("NovaCore.Accounts.Domain.Auth.Roles.AppRegistrationRole", b =>
+                {
+                    b.Property<Guid>("AppId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("app_id");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("AppId", "RoleId")
+                        .HasName("pk_app_registration_roles");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_app_registration_roles_role_id");
+
+                    b.ToTable("app_registration_roles", (string)null);
+                });
+
             modelBuilder.Entity("NovaCore.Accounts.Domain.Auth.Roles.Role", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1528,6 +1565,16 @@ namespace NovaCore.Accounts.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_permission_grants_permission_definitions_permission_definit");
+                });
+
+            modelBuilder.Entity("NovaCore.Accounts.Domain.Auth.Roles.AppRegistrationRole", b =>
+                {
+                    b.HasOne("NovaCore.Accounts.Domain.Auth.Roles.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_app_registration_roles_roles_role_id");
                 });
 
             modelBuilder.Entity("NovaCore.Accounts.Domain.Auth.Roles.RoleTranslation", b =>

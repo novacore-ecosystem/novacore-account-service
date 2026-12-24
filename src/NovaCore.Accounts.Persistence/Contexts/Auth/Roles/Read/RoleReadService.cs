@@ -30,6 +30,17 @@ public sealed class RoleReadService(
             .ToArrayAsync(ct);
     }
 
+    public async Task<Guid[]> FindAppDefaultIdsAsync(
+        Guid appId,
+        CancellationToken ct = default)
+    {
+        return await dbContext.AppRegistrationRoles
+            .AsNoTracking()
+            .Where(x => x.AppId == appId)
+            .Select(x => x.RoleId)
+            .ToArrayAsync(ct);
+    }
+
     public async Task<RoleDto[]> ListAsync(CancellationToken ct = default)
     {
         return await dbContext.Roles
