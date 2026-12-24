@@ -125,4 +125,49 @@ public sealed class RegisterHandlerTests
             Arg.Is<User>(x => x!.Contacts.Any(c => c.Value == "+84901234567" && c.IsPrimary)),
             Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Handle_AppWithRoles_GivesThoseInsteadOfTheGlobalDefault()
+    {
+        var appId = Guid.CreateVersion7();
+        var appRole = Guid.CreateVersion7();
+        _settings
+            .GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(new ClientSettings("v1", null, appId));
+        _roles
+            .FindAppDefaultIdsAsync(appId, Arg.Any<CancellationToken>())
+            .Returns([appRole]);
+        _roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([Guid.CreateVersion7()]);
+
+        await _handler.Handle(Command());
+
+        await _accountWrites.Received(1).AddAsync(
+            Arg.Is<Account>(x => x!.Roles.Count == 1
+                && x.Roles.Any(r => r.RoleId == appRole)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_AppWithoutRoles_FallsBackToTheGlobalDefault()
+    {
+        var appId = Guid.CreateVersion7();
+        var globalRole = Guid.CreateVersion7();
+        _settings
+            .GetAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(new ClientSettings("v1", null, appId));
+        _roles
+            .FindAppDefaultIdsAsync(appId, Arg.Any<CancellationToken>())
+            .Returns([]);
+        _roles
+            .FindDefaultIdsAsync(Arg.Any<CancellationToken>())
+            .Returns([globalRole]);
+
+        await _handler.Handle(Command());
+
+        await _accountWrites.Received(1).AddAsync(
+            Arg.Is<Account>(x => x!.Roles.Any(r => r.RoleId == globalRole)),
+            Arg.Any<CancellationToken>());
+    }
 }

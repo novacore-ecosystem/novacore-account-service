@@ -36,6 +36,16 @@ public interface IRoleWriteService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Replaces the roles an app gives to users who register through it
+    /// </summary>
+    /// <param name="appId">App id</param>
+    /// <param name="roleIds">Role ids</param>
+    Task ReplaceAppDefaultsAsync(
+        Guid appId,
+        Guid[] roleIds,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Sets whether the role is a system role
     /// </summary>
     /// <param name="id">Role id</param>

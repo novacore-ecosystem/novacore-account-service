@@ -20,6 +20,15 @@ public interface IRoleReadService
     Task<Guid[]> FindDefaultIdsAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Lists the ids of the roles an app gives to users who register through it
+    /// </summary>
+    /// <param name="appId">App id</param>
+    /// <returns>A collection of role ids</returns>
+    Task<Guid[]> FindAppDefaultIdsAsync(
+        Guid appId,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Lists every role
     /// </summary>
     /// <returns>A collection of roles</returns>

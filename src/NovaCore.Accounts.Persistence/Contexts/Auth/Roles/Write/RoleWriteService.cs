@@ -69,6 +69,33 @@ public sealed class RoleWriteService(
             ct);
     }
 
+    public async Task ReplaceAppDefaultsAsync(
+        Guid appId,
+        Guid[] roleIds,
+        CancellationToken ct = default)
+    {
+        var ids = roleIds.Distinct().ToArray();
+        var known = await dbContext.Roles
+            .Where(x => ids.Contains(x.Id))
+            .Select(x => x.Id)
+            .ToArrayAsync(ct);
+        var unknown = ids.Except(known).ToArray();
+        if (unknown.Length > 0)
+            throw new NotFoundException(
+                nameof(Role),
+                string.Join(", ", unknown));
+
+        var current = await dbContext.AppRegistrationRoles
+            .Where(x => x.AppId == appId)
+            .ToListAsync(ct);
+        dbContext.AppRegistrationRoles.RemoveRange(current);
+        await dbContext.AppRegistrationRoles.AddRangeAsync(
+            ids.Select(x => AppRegistrationRole.Create(appId, x)),
+            ct);
+
+        await dbContext.SaveChangesAsync(ct);
+    }
+
     public async Task DeleteAsync(
         Guid id,
         CancellationToken ct = default)

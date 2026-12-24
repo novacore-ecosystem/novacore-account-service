@@ -50,7 +50,7 @@ public sealed class RegisterHandler(
         if (exists)
             throw new ConflictException("Username or email is already registered.");
 
-        var roleIds = await roleReadService.FindDefaultIdsAsync(ct);
+        var roleIds = await FindRoleIdsAsync(settings, ct);
         if (roleIds.Length == 0)
             throw new ConflictException("No default role is configured; registration is unavailable.");
 
@@ -124,6 +124,23 @@ public sealed class RegisterHandler(
             ct);
 
         return id;
+    }
+
+    /// <summary>
+    /// Roles of the app the user registers through; the global default roles while the app has none
+    /// </summary>
+    /// <param name="settings">Settings of the calling client</param>
+    /// <returns>A collection of role ids</returns>
+    private async Task<Guid[]> FindRoleIdsAsync(
+        ClientSettings settings,
+        CancellationToken ct)
+    {
+        var appRoles = settings.AppId is { } appId
+            ? await roleReadService.FindAppDefaultIdsAsync(appId, ct)
+            : [];
+        if (appRoles.Length > 0) return appRoles;
+
+        return await roleReadService.FindDefaultIdsAsync(ct);
     }
 
     private static void EnsureRequiredFields(
