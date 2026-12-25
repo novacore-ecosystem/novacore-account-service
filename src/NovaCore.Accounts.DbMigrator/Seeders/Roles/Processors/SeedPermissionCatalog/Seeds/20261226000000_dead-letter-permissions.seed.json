@@ -1,0 +1,7 @@
+{
+  "added": [
+    { "key": "account-service:dead-letters:view", "group": "account-dead-letter", "providers": ["Role", "User"] },
+    { "key": "account-service:dead-letters:manage", "group": "account-dead-letter", "providers": ["Role", "User"] }
+  ],
+  "removed": []
+}

@@ -1,3 +1,4 @@
+using NovaCore.BuildingBlock.Web.DeadLetters;
 using NovaCore.Accounts.API.GrpcServices;
 using NovaCore.BuildingBlock.MultiTenancy.Web;
 using NovaCore.BuildingBlock.Web.Cors;
@@ -37,6 +38,7 @@ public static class ApplicationPipeline
     private static void MapEndpoints(this WebApplication app)
     {
         app.MapCarter();
+        app.MapDeadLetterEndpoints();
         app.MapGrpcService<AccountGrpcServiceImpl>();
         app.MapGrpcService<UserGrpcServiceImpl>();
         app.MapHealthChecks("/health");

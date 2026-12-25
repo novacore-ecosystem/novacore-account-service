@@ -42,6 +42,7 @@
     <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Ef" Version="0.2.1" />
     <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Grpc" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.MultiTenancy.Web" Version="0.2.0" />
+    <PackageVersion Include="NovaCore.BuildingBlock.Web.DeadLetters" Version="0.2.0" />
     <PackageVersion Include="NovaCore.BuildingBlock.Web.Swagger" Version="0.2.0" />
     <PackageVersion Include="Carter" Version="9.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />

@@ -50,4 +50,15 @@ public static class AccountsPermissions
         /// <summary>Change any user</summary>
         public const string Manage = "account-service:users:manage";
     }
+
+    /// <summary>
+    /// Events that kept failing
+    /// </summary>
+    public static class DeadLetter
+    {
+        /// <summary>Read events that kept failing</summary>
+        public const string View = "account-service:dead-letters:view";
+        /// <summary>Run failed events again</summary>
+        public const string Manage = "account-service:dead-letters:manage";
+    }
 }

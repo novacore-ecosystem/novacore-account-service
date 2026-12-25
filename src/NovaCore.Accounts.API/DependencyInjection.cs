@@ -10,6 +10,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 using NovaCore.BuildingBlock.Grpc.Interceptors;
+using NovaCore.BuildingBlock.Web.DeadLetters;
+using NovaCore.BuildingBlock.Web.DeadLetters.Configuration;
 using NovaCore.BuildingBlock.Grpc.Server;
 using NovaCore.Accounts.API.Tenancy;
 using NovaCore.BuildingBlock.MultiTenancy.Web;
@@ -67,7 +69,40 @@ public static class DependencyInjection
                     typeof(DependencyInjection).Assembly))
             .AddHealthCheckServices()
             .AddLoginRateLimit()
+            .AddDeadLetters()
             .AddServiceGrpc(configuration);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Exposes events that kept failing, to read them and run them again
+    /// </summary>
+    /// <param name="services">Service collection</param>
+    /// <returns>The same collection</returns>
+    private static IServiceCollection AddDeadLetters(
+        this IServiceCollection services)
+    {
+        var read = new DeadLetterEndpoint
+        {
+            Protect = builder => builder.RequirePermissions(
+                AccountsPermissions.DeadLetter.View),
+        };
+        var retry = new DeadLetterEndpoint
+        {
+            Protect = builder => builder.RequirePermissions(
+                AccountsPermissions.DeadLetter.Manage),
+        };
+        var options = new DeadLetterEndpointOptions
+        {
+            Search = read,
+            Count = read,
+            Get = read,
+            Retry = retry,
+            RetryMany = retry,
+            RetryAll = retry,
+        };
+        services.AddDeadLetterEndpoints(options);
 
         return services;
     }
