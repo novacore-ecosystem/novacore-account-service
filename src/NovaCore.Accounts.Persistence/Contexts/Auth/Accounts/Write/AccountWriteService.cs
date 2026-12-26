@@ -88,6 +88,26 @@ public sealed class AccountWriteService(
         return confirmed;
     }
 
+    public async Task<bool> AcceptInvitationAsync(
+        Guid id,
+        string codeHash,
+        string passwordHash,
+        DateTime now,
+        CancellationToken ct = default)
+    {
+        var accepted = false;
+
+        await repository.UpdateAsync(
+            id,
+            account => accepted = account.TryAcceptInvitation(
+                codeHash,
+                passwordHash,
+                now),
+            ct);
+
+        return accepted;
+    }
+
     public async Task RequestEmailChangeAsync(
         Guid id,
         Email newEmail,

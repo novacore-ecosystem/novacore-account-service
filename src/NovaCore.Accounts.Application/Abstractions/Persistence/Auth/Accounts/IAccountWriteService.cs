@@ -100,4 +100,19 @@ public interface IAccountWriteService
         string codeHash,
         DateTime now,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Checks an invitation code and, when it matches, sets the first password and activates the account
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="codeHash">Hash of the code entered</param>
+    /// <param name="passwordHash">Hashed password</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when the invitation was accepted</returns>
+    Task<bool> AcceptInvitationAsync(
+        Guid id,
+        string codeHash,
+        string passwordHash,
+        DateTime now,
+        CancellationToken ct = default);
 }

@@ -13,6 +13,8 @@ public sealed class AuthSettings
     public TimeSpan LoginLockDuration { get; set; } = TimeSpan.FromMinutes(5);
     /// <summary>How long an emailed code stays valid</summary>
     public TimeSpan EmailVerificationLifetime { get; set; } = TimeSpan.FromMinutes(15);
+    /// <summary>How long an invitation code stays valid</summary>
+    public TimeSpan InvitationLifetime { get; set; } = TimeSpan.FromDays(7);
     /// <summary>Least time between two sends of a code to the same subject</summary>
     public TimeSpan CodeResendInterval { get; set; } = TimeSpan.FromMinutes(1);
     /// <summary>Wrong codes allowed before code entry is paused</summary>

@@ -10,4 +10,6 @@ public enum AuthCodePurpose
     EmailChange = 2,
     /// <summary>Authorizes a password reset</summary>
     PasswordReset = 3,
+    /// <summary>Accepts an invitation to join</summary>
+    Invitation = 4,
 }
