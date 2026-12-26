@@ -135,6 +135,7 @@ public static class DependencyInjection
             configuration.GetSection(AccountCacheSettings.Section));
         services.AddScoped<IAccountSnapshotCache, AccountSnapshotCache>();
         services.AddScoped<IProtectedSubjects, ProtectedSubjects>();
+        services.AddScoped<ICurrentApp, CurrentApp>();
         services.AddScoped<ITenantPermissionScope, TenantPermissionScope>();
 
         return services;
