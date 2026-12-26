@@ -11,6 +11,8 @@ using NovaCore.BuildingBlock.Observability.Tracing;
 using NovaCore.BuildingBlock.Observability.Tracing.Configuration;
 using NovaCore.BuildingBlock.Vault;
 using NovaCore.BuildingBlock.Vault.Configuration;
+using NovaCore.BuildingBlock.Web.RequestLogging;
+using NovaCore.BuildingBlock.Web.RequestLogging.Configuration;
 using NovaCore.Accounts.API;
 using NovaCore.Accounts.Application;
 using NovaCore.Accounts.Infrastructure;
@@ -18,7 +20,6 @@ using NovaCore.Accounts.Infrastructure.Tenancy;
 using NovaCore.Accounts.Persistence;
 
 using Serilog;
-using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,10 +45,6 @@ builder.Host.UseSerilog((context, config) => config
         context.Configuration
             .GetSection("Logging:App")
             .Get<AppLoggingOptions>())
-    // Request pipeline, EF commands and HTTP client chatter drown out the service logs
-    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
-    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Warning)
-    .MinimumLevel.Override("System.Net.Http", LogEventLevel.Warning)
     .WriteToSeq(
         context.Configuration
             .GetSection("Logging:Seq")
@@ -93,6 +90,12 @@ builder.Services
         .AddRedisCacheTracing());
 
 var app = builder.Build();
+
+// Request log
+app.UseAppRequestLogging(
+    builder.Configuration
+        .GetSection("RequestLogging")
+        .Get<RequestLoggingOptions>());
 
 // Migrations and seeding run separately, before this service starts
 app.UseRedisTracing();
