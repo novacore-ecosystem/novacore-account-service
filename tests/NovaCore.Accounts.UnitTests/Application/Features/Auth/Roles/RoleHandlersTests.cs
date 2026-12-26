@@ -256,10 +256,11 @@ public sealed class RoleHandlersTests
                     id,
                     ["a-service:items:view", "a-service:items:view", "b-service:items:view"]));
 
-        _guard
+        await _guard
             .Received(1)
-            .EnsureCanGrant(
-                Arg.Is<IReadOnlyCollection<string>>(x => x!.Count == 1 && x.Contains("b-service:items:view")));
+            .EnsureCanGrantAsync(
+                Arg.Is<IReadOnlyCollection<string>>(x => x!.Count == 1 && x.Contains("b-service:items:view")),
+                Arg.Any<CancellationToken>());
         await _writes.Received(1).ReplacePermissionsAsync(
             id,
             Arg.Is<string[]>(x => x!.Length == 2),
@@ -284,8 +285,8 @@ public sealed class RoleHandlersTests
                     [],
                     []));
         _guard
-            .When(x => x.EnsureCanGrant(Arg.Any<IReadOnlyCollection<string>>()))
-            .Do(_ => throw new ForbiddenException("no"));
+            .EnsureCanGrantAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new ForbiddenException("no")));
 
         await Should.ThrowAsync<ForbiddenException>(() => CreateSetPermissionsHandler()
             .Handle(new SetRolePermissionsCommand(id, ["x-service:items:manage"])));

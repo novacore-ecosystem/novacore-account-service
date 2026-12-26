@@ -14,6 +14,7 @@ public sealed class RefreshTokenHandlerTests
         _accounts,
         _sessions,
         AuthTestSupport.CreateIssuer(),
+        new PassThroughTenantScope(),
         AuthTestSupport.CreateFactory(),
         AuthTestSupport.Options());
 

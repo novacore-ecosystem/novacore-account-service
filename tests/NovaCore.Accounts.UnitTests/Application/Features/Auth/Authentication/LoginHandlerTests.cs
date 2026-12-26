@@ -27,6 +27,7 @@ public sealed class LoginHandlerTests
         _passwords,
         _guard,
         AuthTestSupport.CreateIssuer(),
+        new PassThroughTenantScope(),
         AuthTestSupport.CreateFactory(),
         AuthTestSupport.Options());
     }

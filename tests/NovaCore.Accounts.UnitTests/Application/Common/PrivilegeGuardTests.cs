@@ -6,43 +6,64 @@ public sealed class PrivilegeGuardTests
 {
     private readonly ICurrentUserService _currentUser = Substitute.For<ICurrentUserService>();
     private readonly IProtectedSubjects _protected = Substitute.For<IProtectedSubjects>();
+    private readonly ITenantPermissionScope _scope = Substitute.For<ITenantPermissionScope>();
     private readonly PrivilegeGuard _guard;
 
-    public PrivilegeGuardTests() => _guard = new PrivilegeGuard(
-        _currentUser,
-        _protected);
+    public PrivilegeGuardTests()
+    {
+        _scope
+            .FindOutsideAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns([]);
+        _guard = new PrivilegeGuard(
+            _currentUser,
+            _protected,
+            _scope);
+    }
 
     [Fact]
-    public void EnsureCanGrant_HoldingEverything_Passes()
+    public async Task EnsureCanGrant_HoldingEverything_Passes()
     {
         _currentUser
             .GetPermissions()
             .Returns(new HashSet<string> { "account-service:roles:manage", "account-service:users:view" });
 
-        Should.NotThrow(() => _guard.EnsureCanGrant(["account-service:users:view"]));
+        await Should.NotThrowAsync(() => _guard.EnsureCanGrantAsync(["account-service:users:view"]));
     }
 
     [Fact]
-    public void EnsureCanGrant_MissingOne_ThrowsForbidden()
+    public async Task EnsureCanGrant_MissingOne_ThrowsForbidden()
     {
         _currentUser
             .GetPermissions()
             .Returns(new HashSet<string> { "account-service:roles:manage" });
 
-        Should.Throw<ForbiddenException>(() => _guard.EnsureCanGrant([
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanGrantAsync([
             "account-service:users:view",
             "account-service:roles:manage",
         ]));
     }
 
     [Fact]
-    public void EnsureCanGrant_Root_MayGrantAnything()
+    public async Task EnsureCanGrant_Root_MayGrantAnything()
     {
         _currentUser
             .GetPermissions()
             .Returns(new HashSet<string> { "system:root" });
 
-        Should.NotThrow(() => _guard.EnsureCanGrant(["any-service:things:manage"]));
+        await Should.NotThrowAsync(() => _guard.EnsureCanGrantAsync(["any-service:things:manage"]));
+    }
+
+    [Fact]
+    public async Task EnsureCanGrant_OutsideTenantScope_ThrowsForbidden()
+    {
+        _currentUser
+            .GetPermissions()
+            .Returns(new HashSet<string> { "account-service:users:view" });
+        _scope
+            .FindOutsideAsync(Arg.Any<IReadOnlyCollection<string>>(), Arg.Any<CancellationToken>())
+            .Returns(["account-service:users:view"]);
+
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanGrantAsync(["account-service:users:view"]));
     }
 
     [Fact]

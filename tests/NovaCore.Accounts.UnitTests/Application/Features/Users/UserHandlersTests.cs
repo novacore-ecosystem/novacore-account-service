@@ -57,7 +57,7 @@ public sealed class UserHandlersTests
     public async Task GetCurrentUser_NotSignedIn_ThrowsUnauthorized()
     {
         _currentUser.GetUserId().Returns((Guid?)null);
-        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots, new PassThroughTenantScope());
 
         await Should.ThrowAsync<UnauthorizedException>(() => handler.Handle(
             new GetCurrentUserQuery()));
@@ -83,7 +83,7 @@ public sealed class UserHandlersTests
                 Detail(id),
                 roles,
                 ["account-service:users:view"]));
-        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots, new PassThroughTenantScope());
 
         var result = await handler.Handle(new GetCurrentUserQuery());
 
@@ -98,7 +98,7 @@ public sealed class UserHandlersTests
     public async Task GetCurrentUser_MissingSnapshot_ThrowsNotFound()
     {
         _currentUser.GetUserId().Returns(Guid.NewGuid());
-        var handler = new GetCurrentUserHandler(_currentUser, _snapshots);
+        var handler = new GetCurrentUserHandler(_currentUser, _snapshots, new PassThroughTenantScope());
 
         await Should.ThrowAsync<NotFoundException>(() => handler.Handle(
             new GetCurrentUserQuery()));
