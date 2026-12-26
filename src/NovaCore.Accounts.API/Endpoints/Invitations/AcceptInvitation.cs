@@ -1,11 +1,12 @@
 using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.AcceptInvitation;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Invitations;
 
 public sealed record AcceptInvitationRequest(
     string Identifier,
     string Code,
-    string Password);
+    [Sensitive] string Password);
 
 public sealed class AcceptInvitationEndpoint : ICarterModule
 {

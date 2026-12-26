@@ -1,9 +1,10 @@
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.RefreshToken;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 
-public sealed record RefreshTokenRequest(string RefreshToken);
+public sealed record RefreshTokenRequest([Sensitive(visibleTail: 4)] string RefreshToken);
 
 public sealed class RefreshTokenEndpoint : ICarterModule
 {

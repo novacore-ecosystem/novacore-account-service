@@ -1,8 +1,9 @@
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.Logout;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 
-public sealed record LogoutRequest(string RefreshToken);
+public sealed record LogoutRequest([Sensitive(visibleTail: 4)] string RefreshToken);
 
 public sealed class LogoutEndpoint : ICarterModule
 {

@@ -1,11 +1,12 @@
 using NovaCore.Accounts.Application.Features.Auth.Passwords.Commands.ResetPassword;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Passwords;
 
 public sealed record ResetPasswordRequest(
     string Identifier,
     string Code,
-    string NewPassword);
+    [Sensitive] string NewPassword);
 
 public sealed class ResetPasswordEndpoint : ICarterModule
 {

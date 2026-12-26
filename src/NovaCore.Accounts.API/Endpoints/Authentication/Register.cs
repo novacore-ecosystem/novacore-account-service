@@ -1,11 +1,12 @@
 using NovaCore.Accounts.Application.Features.Auth.Registration.Commands.Register;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Authentication;
 
 public sealed record RegisterRequest(
     string Username,
     string Email,
-    string Password,
+    [Sensitive] string Password,
     string? DisplayName,
     string? FirstName,
     string? MiddleName,

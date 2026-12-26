@@ -1,10 +1,11 @@
 using NovaCore.Accounts.Application.Features.Users.Commands.RequestEmailChange;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Me;
 
 public sealed record RequestEmailChangeRequest(
     string NewEmail,
-    string Password);
+    [Sensitive] string Password);
 
 public sealed class RequestMyEmailChangeEndpoint : ICarterModule
 {

@@ -1,9 +1,10 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.ChangeAppPassword;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 
 public sealed record ChangeAppPasswordRequest(
-    string? NewPassword);
+    [Sensitive] string? NewPassword);
 
 public sealed class ChangeAppPasswordEndpoint : ICarterModule
 {

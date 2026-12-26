@@ -1,10 +1,11 @@
 using NovaCore.Accounts.Application.Features.Auth.Passwords.Commands.ChangePassword;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.Me;
 
 public sealed record ChangeMyPasswordRequest(
-    string CurrentPassword,
-    string NewPassword);
+    [Sensitive] string CurrentPassword,
+    [Sensitive] string NewPassword);
 
 public sealed class ChangeMyPasswordEndpoint : ICarterModule
 {

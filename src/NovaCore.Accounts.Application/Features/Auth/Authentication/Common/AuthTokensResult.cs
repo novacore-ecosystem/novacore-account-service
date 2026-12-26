@@ -1,7 +1,9 @@
+using NovaCore.BuildingBlock.SharedKernel.Security;
+
 namespace NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
 
 public sealed record AuthTokensResult(
-    string AccessToken,
+    [Sensitive(visibleTail: 4)] string AccessToken,
     DateTime AccessTokenExpiresAt,
-    string RefreshToken,
+    [Sensitive(visibleTail: 4)] string RefreshToken,
     DateTime RefreshTokenExpiresAt);

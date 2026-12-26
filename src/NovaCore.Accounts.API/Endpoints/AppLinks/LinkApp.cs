@@ -1,11 +1,12 @@
 using NovaCore.Accounts.Application.Features.Auth.AppLinks.Commands.LinkApp;
+using NovaCore.BuildingBlock.SharedKernel.Security;
 
 namespace NovaCore.Accounts.API.Endpoints.AppLinks;
 
 public sealed record LinkAppRequest(
     string Identifier,
-    string Password,
-    string AppPassword);
+    [Sensitive] string Password,
+    [Sensitive] string AppPassword);
 
 public sealed class LinkAppEndpoint : ICarterModule
 {
