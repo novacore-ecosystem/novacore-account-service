@@ -11,6 +11,8 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     public RoleCode Code { get; private set; } = null!;
     /// <summary>Explanation</summary>
     public string? Description { get; private set; }
+    /// <summary>App the role belongs to; null for a role of the platform itself</summary>
+    public Guid? AppId { get; private set; }
     /// <summary>Whether it is fixed by the platform; only root can delete it or switch this flag, others may still rename and translate it</summary>
     public bool IsStatic { get; private set; }
     /// <summary>Whether other tenants can see and use it</summary>
@@ -33,6 +35,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
     /// <param name="isStatic">Is fixed by the platform</param>
     /// <param name="isPublic">Is usable by other tenants</param>
     /// <param name="isDefault">Is given to new accounts</param>
+    /// <param name="appId">App the role belongs to</param>
     /// <returns>The role</returns>
     public static Role Create(
         string name,
@@ -40,7 +43,8 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
         string? description = null,
         bool isStatic = false,
         bool isPublic = false,
-        bool isDefault = false)
+        bool isDefault = false,
+        Guid? appId = null)
     {
         Guard.NotEmpty(name, "Role name");
 
@@ -53,6 +57,7 @@ public sealed class Role : AggregateRoot<Guid>, IAuditable
             IsStatic = isStatic,
             IsPublic = isPublic,
             IsDefault = isDefault,
+            AppId = appId,
         };
     }
 

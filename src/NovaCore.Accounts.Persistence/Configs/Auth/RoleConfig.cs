@@ -42,13 +42,17 @@ public sealed class RoleConfig : IEntityTypeConfiguration<Role>
             .IsRequired();
 
         builder
+            .Property(x => x.AppId);
+
+        builder
             .HasMany(x => x.Translations)
             .WithOne()
             .HasForeignKey(x => x.Id)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder
-            .HasIndex(x => x.Code)
+            .HasIndex(x => new { x.AppId, x.Code })
+            .AreNullsDistinct(false)
             .IsUnique();
 
         builder.ConfigureCommonFields();

@@ -764,6 +764,10 @@ namespace NovaCore.Accounts.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AppId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("app_id");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -814,9 +818,10 @@ namespace NovaCore.Accounts.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_roles");
 
-                    b.HasIndex("Code")
+                    b.HasIndex("AppId", "Code")
                         .IsUnique()
-                        .HasDatabaseName("ix_roles_code");
+                        .HasDatabaseName("ix_roles_app_id_code")
+                        .HasAnnotation("Npgsql:NullsDistinct", false);
 
                     b.ToTable("roles", (string)null);
                 });
