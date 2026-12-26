@@ -46,6 +46,43 @@ public sealed class AccountWriteService(
             ct);
     }
 
+    public async Task SetDisabledAsync(
+        Guid id,
+        bool disabled,
+        CancellationToken ct = default)
+    {
+        await repository.UpdateAsync(
+            id,
+            account =>
+            {
+                if (disabled)
+                    account.Disable();
+                else
+                    account.Enable();
+            },
+            ct);
+    }
+
+    public async Task ChangeRolesAsync(
+        Guid id,
+        Guid[] grant,
+        Guid[] revoke,
+        CancellationToken ct = default)
+    {
+        await repository.UpdateAsync(
+            id,
+            query => query.Include(x => x.Roles),
+            account =>
+            {
+                foreach (var roleId in revoke)
+                    account.RemoveRole(roleId);
+
+                foreach (var roleId in grant.Where(x => account.Roles.All(r => r.RoleId != x)))
+                    account.AssignRole(roleId);
+            },
+            ct);
+    }
+
     public async Task MarkDeletedAsync(
         Guid id,
         CancellationToken ct = default)

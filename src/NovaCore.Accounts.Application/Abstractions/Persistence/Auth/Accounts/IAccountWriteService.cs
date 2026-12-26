@@ -42,6 +42,28 @@ public interface IAccountWriteService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Turns an account off or back on
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="disabled">Is disabled</param>
+    Task SetDisabledAsync(
+        Guid id,
+        bool disabled,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Adds and removes roles of an account
+    /// </summary>
+    /// <param name="id">Account id</param>
+    /// <param name="grant">Role ids to add</param>
+    /// <param name="revoke">Role ids to remove</param>
+    Task ChangeRolesAsync(
+        Guid id,
+        Guid[] grant,
+        Guid[] revoke,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Marks the account as removed
     /// </summary>
     /// <param name="id">Account id</param>
