@@ -17,4 +17,6 @@ public enum AccountStatus : byte
     Deleted = 4,
     /// <summary>Waits for an administrator to approve it</summary>
     PendingApproval = 5,
+    /// <summary>Was invited and has not set a password yet</summary>
+    Invited = 6,
 }

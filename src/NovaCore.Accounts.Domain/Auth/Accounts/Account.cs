@@ -210,6 +210,34 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
+    /// Checks the invitation code, then sets the first password and activates the account
+    /// </summary>
+    /// <param name="codeHash">Hash of the code entered</param>
+    /// <param name="passwordHash">Hashed password</param>
+    /// <param name="now">Current moment</param>
+    /// <returns>True when the invitation was accepted</returns>
+    public bool TryAcceptInvitation(
+        string codeHash,
+        string passwordHash,
+        DateTime now)
+    {
+        if (Status != AccountStatus.Invited) return false;
+
+        var isCodeRight = IsVerificationCodeRight(
+            codeHash,
+            now);
+        if (!isCodeRight) return false;
+
+        Guard.NotEmpty(passwordHash, "Password hash");
+
+        PasswordHash = passwordHash;
+        Status = AccountStatus.Active;
+        ConfirmEmail();
+
+        return true;
+    }
+
+    /// <summary>
     /// Lets an account that waited for approval sign in
     /// </summary>
     public void Approve()
