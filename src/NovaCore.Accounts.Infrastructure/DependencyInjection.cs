@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 using NovaCore.Accounts.Application.Abstractions.Caching;
+using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Infrastructure.Caching;
@@ -10,6 +11,7 @@ using NovaCore.Accounts.Infrastructure.Messaging;
 using NovaCore.Accounts.Infrastructure.Security;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
 using NovaCore.Accounts.Infrastructure.Settings;
+using NovaCore.Accounts.Infrastructure.Tenancy;
 using NovaCore.Accounts.Infrastructure.Verification;
 using NovaCore.BuildingBlock.Caching.Redis.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Extensions;
@@ -127,6 +129,7 @@ public static class DependencyInjection
             configuration.GetSection(AccountCacheSettings.Section));
         services.AddScoped<IAccountSnapshotCache, AccountSnapshotCache>();
         services.AddScoped<IProtectedSubjects, ProtectedSubjects>();
+        services.AddScoped<ITenantPermissionScope, TenantPermissionScope>();
 
         return services;
     }

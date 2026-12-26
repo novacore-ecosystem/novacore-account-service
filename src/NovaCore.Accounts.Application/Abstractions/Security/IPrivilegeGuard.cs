@@ -6,13 +6,15 @@ namespace NovaCore.Accounts.Application.Abstractions.Security;
 public interface IPrivilegeGuard
 {
     /// <summary>
-    /// Fails unless the caller holds every permission it is about to grant
+    /// Fails unless the caller holds every permission it is about to grant and the tenant scope allows it
     /// </summary>
     /// <param name="permissionKeys">Permission keys being granted</param>
     /// <remarks>
     /// Root callers may grant anything.
     /// </remarks>
-    void EnsureCanGrant(IReadOnlyCollection<string> permissionKeys);
+    Task EnsureCanGrantAsync(
+        IReadOnlyCollection<string> permissionKeys,
+        CancellationToken ct = default);
 
     /// <summary>
     /// Fails unless the caller holds a permission; root always passes

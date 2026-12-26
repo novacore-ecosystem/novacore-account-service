@@ -10,6 +10,7 @@ public sealed class RefreshTokenHandler(
     IAccountReadService accountReadService,
     ISessionWriteService sessionWriteService,
     IAccessTokenIssuer accessTokenIssuer,
+    ITenantPermissionScope tenantScope,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<RefreshTokenCommand, AuthTokensResult>
 {
@@ -31,9 +32,10 @@ public sealed class RefreshTokenHandler(
         if (account is null || !account.CanSignIn())
             throw new UnauthorizedException("Invalid refresh token.");
 
-        var permissions = await accountReadService.GetEffectivePermissionsAsync(
+        var effective = await accountReadService.GetEffectivePermissionsAsync(
             account.Id,
             ct);
+        var permissions = await tenantScope.LimitAsync(effective, ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);
         var refreshToken = refreshTokenFactory.Create();
         var refreshExpiresAt = DateTime.UtcNow.Add(

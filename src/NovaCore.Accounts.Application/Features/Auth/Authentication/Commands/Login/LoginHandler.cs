@@ -18,6 +18,7 @@ public sealed class LoginHandler(
     IPasswordService passwordService,
     IAuthAttemptGuard attemptGuard,
     IAccessTokenIssuer accessTokenIssuer,
+    ITenantPermissionScope tenantScope,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<LoginCommand, AuthTokensResult>
 {
@@ -86,9 +87,10 @@ public sealed class LoginHandler(
         if (settings.AppId is not null)
             EnsureLinkAllowsSignIn(link);
 
-        var permissions = await accountReadService.GetEffectivePermissionsAsync(
+        var effective = await accountReadService.GetEffectivePermissionsAsync(
             account.Id,
             ct);
+        var permissions = await tenantScope.LimitAsync(effective, ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);
         var refreshToken = refreshTokenFactory.Create();
         var refreshExpiresAt = DateTime.UtcNow.Add(

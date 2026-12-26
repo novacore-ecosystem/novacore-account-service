@@ -19,7 +19,9 @@ public sealed class SetRolePermissionsHandler(
         var permissions = request.Permissions.Distinct().ToArray();
 
         // Keeping what the role already has is allowed; only new grants must be held by the caller
-        privilegeGuard.EnsureCanGrant([.. permissions.Except(role.Permissions)]);
+        await privilegeGuard.EnsureCanGrantAsync(
+            [.. permissions.Except(role.Permissions)],
+            ct);
 
         await roleWriteService.ReplacePermissionsAsync(
             request.Id,

@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Application.Abstractions.Caching;
+using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Features.Users.DTOs;
 
@@ -6,7 +7,8 @@ namespace NovaCore.Accounts.Application.Features.Users.Queries.GetCurrentUser;
 
 public sealed class GetCurrentUserHandler(
     ICurrentUserService currentUser,
-    IAccountSnapshotCache snapshotCache) : IQueryHandler<GetCurrentUserQuery, CurrentUserDto>
+    IAccountSnapshotCache snapshotCache,
+    ITenantPermissionScope tenantScope) : IQueryHandler<GetCurrentUserQuery, CurrentUserDto>
 {
     public async Task<CurrentUserDto> Handle(
         GetCurrentUserQuery request,
@@ -17,15 +19,20 @@ public sealed class GetCurrentUserHandler(
         var snapshot = await snapshotCache.GetAsync(id, ct)
             ?? throw new NotFoundException("User", id);
 
-        return ToResponse(snapshot);
+        var permissions = await tenantScope.LimitAsync(snapshot.Permissions, ct);
+
+        return ToResponse(snapshot, permissions);
     }
 
     /// <summary>
     /// Narrows the cached snapshot to what every app needs on start
     /// </summary>
     /// <param name="snapshot">Cached snapshot</param>
+    /// <param name="permissions">Permissions inside the tenant scope</param>
     /// <returns>The response</returns>
-    private static CurrentUserDto ToResponse(AccountSnapshot snapshot)
+    private static CurrentUserDto ToResponse(
+        AccountSnapshot snapshot,
+        string[] permissions)
     {
         var roleCodes = snapshot.Roles
             .Select(x => x.Code);
@@ -41,6 +48,6 @@ public sealed class GetCurrentUserHandler(
             snapshot.User.IsProfileCompleted,
             snapshot.IsRoot,
             [.. roleCodes],
-            snapshot.Permissions);
+            permissions);
     }
 }

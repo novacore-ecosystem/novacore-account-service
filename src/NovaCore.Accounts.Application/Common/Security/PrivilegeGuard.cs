@@ -6,9 +6,12 @@ namespace NovaCore.Accounts.Application.Common.Security;
 
 public sealed class PrivilegeGuard(
     ICurrentUserService currentUser,
-    IProtectedSubjects protectedSubjects) : IPrivilegeGuard
+    IProtectedSubjects protectedSubjects,
+    ITenantPermissionScope tenantScope) : IPrivilegeGuard
 {
-    public void EnsureCanGrant(IReadOnlyCollection<string> permissionKeys)
+    public async Task EnsureCanGrantAsync(
+        IReadOnlyCollection<string> permissionKeys,
+        CancellationToken ct = default)
     {
         if (IsRoot()) return;
 
@@ -16,6 +19,10 @@ public sealed class PrivilegeGuard(
         var missing = permissionKeys.Where(x => !held.Contains(x)).ToArray();
         if (missing.Length > 0)
             throw new ForbiddenException($"Cannot grant permissions you do not hold: {string.Join(", ", missing)}.");
+
+        var outside = await tenantScope.FindOutsideAsync(permissionKeys, ct);
+        if (outside.Length > 0)
+            throw new ForbiddenException($"Permissions outside the tenant scope: {string.Join(", ", outside)}.");
     }
 
     public void EnsureHolds(string permissionKey)
