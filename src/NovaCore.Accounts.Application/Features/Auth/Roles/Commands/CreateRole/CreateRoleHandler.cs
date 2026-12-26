@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
@@ -9,7 +10,8 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.CreateRole;
 public sealed class CreateRoleHandler(
     IRoleReadService roleReadService,
     IRoleWriteService roleWriteService,
-    IPrivilegeGuard privilegeGuard) : ICommandHandler<CreateRoleCommand, Guid>
+    IPrivilegeGuard privilegeGuard,
+    ICurrentApp currentApp) : ICommandHandler<CreateRoleCommand, Guid>
 {
     public async Task<Guid> Handle(
         CreateRoleCommand request,
@@ -28,12 +30,14 @@ public sealed class CreateRoleHandler(
         if (existingId is not null)
             throw new ConflictException($"Role \"{code.Value}\" already exists.");
 
+        var appId = await currentApp.GetAppIdAsync(ct);
         var role = Role.Create(
             request.Name,
             code,
             request.Description,
-            request.IsStatic,
-            request.IsDefault);
+            isStatic: request.IsStatic,
+            isDefault: request.IsDefault,
+            appId: appId);
         await roleWriteService.AddAsync(role, ct);
 
         return role.Id;

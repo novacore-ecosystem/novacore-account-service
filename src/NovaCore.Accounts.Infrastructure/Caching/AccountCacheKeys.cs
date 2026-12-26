@@ -2,8 +2,12 @@ namespace NovaCore.Accounts.Infrastructure.Caching;
 
 public static class AccountCacheKeys
 {
-    /// <summary>Key format of an account snapshot; the argument is the account id</summary>
-    public const string Snapshot = "accounts:snapshot:{0}";
+    /// <summary>Key format of an account snapshot; the arguments are the account id and the app</summary>
+    public const string Snapshot = "accounts:snapshot:{0}:{1}";
+    /// <summary>Pattern of every snapshot of an account; the argument is the account id</summary>
+    public const string SnapshotsOfAccount = "accounts:snapshot:{0}:*";
+    /// <summary>App part of a snapshot key when the request belongs to no app</summary>
+    public const string NoApp = "platform";
     /// <summary>Key of the root account ids</summary>
     public const string RootAccounts = "accounts:protected:root-accounts";
     /// <summary>Key of the static role ids</summary>

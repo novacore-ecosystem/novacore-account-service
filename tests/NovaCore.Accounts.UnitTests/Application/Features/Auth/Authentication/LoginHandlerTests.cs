@@ -182,6 +182,7 @@ public sealed class LoginHandlerTests
         _accounts
             .GetEffectivePermissionsAsync(
                 account.Id,
+                Arg.Any<Guid?>(),
                 Arg.Any<CancellationToken>())
             .Returns([]);
         _apps
@@ -257,6 +258,7 @@ public sealed class LoginHandlerTests
         _accounts
             .GetEffectivePermissionsAsync(
                 account.Id,
+                Arg.Any<Guid?>(),
                 Arg.Any<CancellationToken>())
             .Returns(["account-service:roles:view"]);
         _passwords.Verify("hash", "secret").Returns(true);

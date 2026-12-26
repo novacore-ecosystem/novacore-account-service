@@ -1,6 +1,7 @@
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.BuildingBlock.Caching.Keys;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
@@ -17,6 +18,7 @@ public sealed class AccountSnapshotCache(
     ICacheService cacheService,
     IUserReadService userReadService,
     IAccountReadService accountReadService,
+    ICurrentApp currentApp,
     IOptions<AccountCacheSettings> options) : IAccountSnapshotCache
 {
     private readonly TimeSpan _ttl = options.Value.SnapshotTtl;
@@ -25,11 +27,15 @@ public sealed class AccountSnapshotCache(
         Guid accountId,
         CancellationToken ct = default)
     {
-        var key = CacheKey.Build(AccountCacheKeys.Snapshot, accountId);
+        var appId = await currentApp.GetAppIdAsync(ct);
+        var key = CacheKey.Build(
+            AccountCacheKeys.Snapshot,
+            accountId,
+            appId?.ToString("D") ?? AccountCacheKeys.NoApp);
         var cached = await cacheService.GetAsync<AccountSnapshot>(key, ct);
         if (cached is not null) return cached;
 
-        var snapshot = await BuildAsync(accountId, ct);
+        var snapshot = await BuildAsync(accountId, appId, ct);
         if (snapshot is not null)
             await cacheService.SetAsync(
                 key,
@@ -44,8 +50,8 @@ public sealed class AccountSnapshotCache(
         Guid accountId,
         CancellationToken ct = default)
     {
-        await cacheService.RemoveAsync(
-            CacheKey.Build(AccountCacheKeys.Snapshot, accountId),
+        await cacheService.RemoveByPatternAsync(
+            CacheKey.Build(AccountCacheKeys.SnapshotsOfAccount, accountId),
             ct);
     }
 
@@ -53,9 +59,11 @@ public sealed class AccountSnapshotCache(
     /// Merges user, account, roles and permissions from the database
     /// </summary>
     /// <param name="accountId">Account id</param>
+    /// <param name="appId">App whose roles count</param>
     /// <returns>The snapshot, or null when the account or its user is missing</returns>
     private async Task<AccountSnapshot?> BuildAsync(
         Guid accountId,
+        Guid? appId,
         CancellationToken ct)
     {
         var user = await userReadService.GetDetailAsync(accountId, ct);
@@ -65,6 +73,7 @@ public sealed class AccountSnapshotCache(
         var roles = await accountReadService.GetRolesAsync(accountId, ct);
         var permissions = await accountReadService.GetEffectivePermissionsAsync(
             accountId,
+            appId,
             ct);
 
         return new AccountSnapshot(

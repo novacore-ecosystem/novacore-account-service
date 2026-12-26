@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.RefreshToken;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Authentication;
@@ -7,6 +8,7 @@ public sealed class RefreshTokenHandlerTests
     private readonly IRefreshTokenReadService _tokens = Substitute.For<IRefreshTokenReadService>();
     private readonly IAccountReadService _accounts = Substitute.For<IAccountReadService>();
     private readonly ISessionWriteService _sessions = Substitute.For<ISessionWriteService>();
+    private readonly ICurrentApp _app = Substitute.For<ICurrentApp>();
     private readonly RefreshTokenHandler _handler;
 
     public RefreshTokenHandlerTests() => _handler = new RefreshTokenHandler(
@@ -15,6 +17,7 @@ public sealed class RefreshTokenHandlerTests
         _sessions,
         AuthTestSupport.CreateIssuer(),
         new PassThroughTenantScope(),
+        _app,
         AuthTestSupport.CreateFactory(),
         AuthTestSupport.Options());
 
@@ -89,6 +92,7 @@ public sealed class RefreshTokenHandlerTests
         _accounts
             .GetEffectivePermissionsAsync(
                 account.Id,
+                Arg.Any<Guid?>(),
                 Arg.Any<CancellationToken>())
             .Returns([]);
 

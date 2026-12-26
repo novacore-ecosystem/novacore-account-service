@@ -89,6 +89,7 @@ public sealed class LoginHandler(
 
         var effective = await accountReadService.GetEffectivePermissionsAsync(
             account.Id,
+            settings.AppId,
             ct);
         var permissions = await tenantScope.LimitAsync(effective, ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);

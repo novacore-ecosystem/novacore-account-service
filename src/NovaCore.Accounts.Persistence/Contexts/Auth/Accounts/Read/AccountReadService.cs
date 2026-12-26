@@ -56,9 +56,10 @@ public sealed class AccountReadService(
 
     public async Task<string[]> GetEffectivePermissionsAsync(
         Guid accountId,
+        Guid? appId,
         CancellationToken ct = default)
     {
-        var roleKeys = await GetRoleIds(accountId)
+        var roleKeys = await GetRoleIds(accountId, appId)
             .Select(x => x.ToString())
             .ToListAsync(ct);
 
@@ -147,5 +148,25 @@ public sealed class AccountReadService(
             .Set<AccountRole>()
             .Where(x => x.AccountId == accountId)
             .Select(x => x.RoleId);
+    }
+
+    /// <summary>
+    /// Selects the roles of an account that belong to one app
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="appId">App id, null for the platform</param>
+    /// <returns>A query of role ids</returns>
+    private IQueryable<Guid> GetRoleIds(
+        Guid accountId,
+        Guid? appId)
+    {
+        return dbContext
+            .Set<AccountRole>()
+            .Where(x => x.AccountId == accountId)
+            .Join(
+                dbContext.Roles.Where(r => r.AppId == appId),
+                accountRole => accountRole.RoleId,
+                role => role.Id,
+                (accountRole, _) => accountRole.RoleId);
     }
 }

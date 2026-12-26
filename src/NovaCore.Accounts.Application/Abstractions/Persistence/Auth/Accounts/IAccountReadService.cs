@@ -49,9 +49,11 @@ public interface IAccountReadService
     /// Resolves the permissions an account holds through its roles
     /// </summary>
     /// <param name="accountId">Account id</param>
+    /// <param name="appId">App whose roles count, null for the platform</param>
     /// <returns>Distinct permission keys</returns>
     Task<string[]> GetEffectivePermissionsAsync(
         Guid accountId,
+        Guid? appId,
         CancellationToken ct = default);
 
     /// <summary>

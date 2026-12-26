@@ -1,11 +1,13 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.BuildingBlock.Application.Exceptions;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Roles.Write;
 
 public sealed class RoleWriteService(
-    AccountsDbContext dbContext) : IRoleWriteService, IPersistenceService
+    AccountsDbContext dbContext,
+    ICurrentApp currentApp) : IRoleWriteService, IPersistenceService
 {
     public async Task AddAsync(
         Role role,
@@ -76,7 +78,7 @@ public sealed class RoleWriteService(
     {
         var ids = roleIds.Distinct().ToArray();
         var known = await dbContext.Roles
-            .Where(x => ids.Contains(x.Id))
+            .Where(x => ids.Contains(x.Id) && x.AppId == appId)
             .Select(x => x.Id)
             .ToArrayAsync(ct);
         var unknown = ids.Except(known).ToArray();
@@ -163,15 +165,19 @@ public sealed class RoleWriteService(
     }
 
     /// <summary>
-    /// Loads a role or fails
+    /// Loads a role of the current app or fails
     /// </summary>
     /// <param name="id">Role id</param>
     /// <returns>The tracked role</returns>
     private async Task<Role> FindAsync(
         Guid id,
         CancellationToken ct)
-        => await dbContext.Roles.FirstOrDefaultAsync(x => x.Id == id, ct)
+    {
+        var appId = await currentApp.GetAppIdAsync(ct);
+
+        return await dbContext.Roles.FirstOrDefaultAsync(x => x.Id == id && x.AppId == appId, ct)
             ?? throw new NotFoundException(nameof(Role), id);
+    }
 
     /// <summary>
     /// Selects the grants a role holds

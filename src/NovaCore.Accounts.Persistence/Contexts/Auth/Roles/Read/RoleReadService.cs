@@ -1,21 +1,24 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Features.Auth.Roles.DTOs;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 
 namespace NovaCore.Accounts.Persistence.Contexts.Auth.Roles.Read;
 
 public sealed class RoleReadService(
-    AccountsDbContext dbContext) : IRoleReadService, IPersistenceService
+    AccountsDbContext dbContext,
+    ICurrentApp currentApp) : IRoleReadService, IPersistenceService
 {
     public async Task<Guid?> FindIdByCodeAsync(
         string code,
         CancellationToken ct = default)
     {
         var roleCode = RoleCode.Create(code);
+        var appId = await currentApp.GetAppIdAsync(ct);
 
         return await dbContext.Roles
             .AsNoTracking()
-            .Where(x => x.Code == roleCode)
+            .Where(x => x.AppId == appId && x.Code == roleCode)
             .Select(x => (Guid?)x.Id)
             .FirstOrDefaultAsync(ct);
     }
@@ -23,9 +26,11 @@ public sealed class RoleReadService(
     public async Task<Guid[]> FindDefaultIdsAsync(
         CancellationToken ct = default)
     {
+        var appId = await currentApp.GetAppIdAsync(ct);
+
         return await dbContext.Roles
             .AsNoTracking()
-            .Where(x => x.IsDefault)
+            .Where(x => x.AppId == appId && x.IsDefault)
             .Select(x => x.Id)
             .ToArrayAsync(ct);
     }
@@ -43,8 +48,11 @@ public sealed class RoleReadService(
 
     public async Task<RoleDto[]> ListAsync(CancellationToken ct = default)
     {
+        var appId = await currentApp.GetAppIdAsync(ct);
+
         return await dbContext.Roles
             .AsNoTracking()
+            .Where(x => x.AppId == appId)
             .OrderBy(x => x.Name)
             .Select(x => new RoleDto(
                 x.Id,
@@ -62,7 +70,10 @@ public sealed class RoleReadService(
         int pageSize,
         CancellationToken ct = default)
     {
-        var query = dbContext.Roles.AsNoTracking();
+        var appId = await currentApp.GetAppIdAsync(ct);
+        var query = dbContext.Roles
+            .AsNoTracking()
+            .Where(x => x.AppId == appId);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -108,10 +119,11 @@ public sealed class RoleReadService(
         Guid id,
         CancellationToken ct = default)
     {
+        var appId = await currentApp.GetAppIdAsync(ct);
         var role = await dbContext.Roles
             .AsNoTracking()
             .Include(x => x.Translations)
-            .FirstOrDefaultAsync(x => x.Id == id, ct);
+            .FirstOrDefaultAsync(x => x.Id == id && x.AppId == appId, ct);
         if (role is null) return null;
 
         var roleKey = id.ToString();

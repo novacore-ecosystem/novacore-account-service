@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 
 using NovaCore.Accounts.Application.Abstractions.Security;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Features.Auth.Authentication.Common;
 
 namespace NovaCore.Accounts.Application.Features.Auth.Authentication.Commands.RefreshToken;
@@ -11,6 +12,7 @@ public sealed class RefreshTokenHandler(
     ISessionWriteService sessionWriteService,
     IAccessTokenIssuer accessTokenIssuer,
     ITenantPermissionScope tenantScope,
+    ICurrentApp currentApp,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<RefreshTokenCommand, AuthTokensResult>
 {
@@ -32,8 +34,10 @@ public sealed class RefreshTokenHandler(
         if (account is null || !account.CanSignIn())
             throw new UnauthorizedException("Invalid refresh token.");
 
+        var appId = await currentApp.GetAppIdAsync(ct);
         var effective = await accountReadService.GetEffectivePermissionsAsync(
             account.Id,
+            appId,
             ct);
         var permissions = await tenantScope.LimitAsync(effective, ct);
         var accessToken = accessTokenIssuer.Issue(account, permissions);

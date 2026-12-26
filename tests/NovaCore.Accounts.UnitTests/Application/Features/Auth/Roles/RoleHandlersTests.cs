@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Permissions;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Common.Permissions;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.CreateRole;
@@ -23,6 +24,7 @@ public sealed class RoleHandlersTests
     private readonly IRoleWriteService _writes = Substitute.For<IRoleWriteService>();
     private readonly IPrivilegeGuard _guard = Substitute.For<IPrivilegeGuard>();
     private readonly IProtectedSubjects _protected = Substitute.For<IProtectedSubjects>();
+    private readonly ICurrentApp _app = Substitute.For<ICurrentApp>();
 
     private SetRolePermissionsHandler CreateSetPermissionsHandler() => new(
         _reads,
@@ -39,7 +41,8 @@ public sealed class RoleHandlersTests
         var handler = new CreateRoleHandler(
             _reads,
             _writes,
-            _guard);
+            _guard,
+            _app);
 
         await Should.ThrowAsync<ConflictException>(() => handler.Handle(
             new CreateRoleCommand(
@@ -54,7 +57,8 @@ public sealed class RoleHandlersTests
         var handler = new CreateRoleHandler(
             _reads,
             _writes,
-            _guard);
+            _guard,
+            _app);
 
         var id = await handler.Handle(
             new CreateRoleCommand(
@@ -75,7 +79,8 @@ public sealed class RoleHandlersTests
         var handler = new CreateRoleHandler(
             _reads,
             _writes,
-            _guard);
+            _guard,
+            _app);
 
         await handler.Handle(
             new CreateRoleCommand(
@@ -96,7 +101,8 @@ public sealed class RoleHandlersTests
         var handler = new CreateRoleHandler(
             _reads,
             _writes,
-            _guard);
+            _guard,
+            _app);
 
         await Should.ThrowAsync<ForbiddenException>(() => handler.Handle(
             new CreateRoleCommand(
