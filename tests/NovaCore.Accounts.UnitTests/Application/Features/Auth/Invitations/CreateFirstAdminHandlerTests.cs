@@ -1,0 +1,98 @@
+using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
+using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
+using NovaCore.Accounts.Domain.Auth.Constants;
+using NovaCore.BuildingBlock.Application.Abstractions.Security;
+
+namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Invitations;
+
+public sealed class CreateFirstAdminHandlerTests
+{
+    private readonly IAccountReadService _reads = Substitute.For<IAccountReadService>();
+    private readonly IAccountWriteService _writes = Substitute.For<IAccountWriteService>();
+    private readonly IUserWriteService _users = Substitute.For<IUserWriteService>();
+    private readonly IRoleReadService _roles = Substitute.For<IRoleReadService>();
+    private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
+    private readonly IEmailVerificationService _verification = Substitute.For<IEmailVerificationService>();
+    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly Guid _appId = Guid.CreateVersion7();
+
+    public CreateFirstAdminHandlerTests()
+    {
+        _verification.NewCode().Returns("123456");
+        _verification
+            .HashCode(Arg.Any<string>())
+            .Returns(x => "hash-" + x.Arg<string>());
+        _passwords.Hash(Arg.Any<string>()).Returns("password-hash");
+        _unitOfWork
+            .ExecuteTransactionAsync(
+                Arg.Any<Func<Task>>(),
+                Arg.Any<Func<Task>?>(),
+                Arg.Any<CancellationToken>())
+            .Returns(async call =>
+            {
+                await call.ArgAt<Func<Task>>(0)();
+                return true;
+            });
+    }
+
+    private CreateFirstAdminHandler Handler() => new(
+        _reads,
+        _writes,
+        _users,
+        _roles,
+        _passwords,
+        _verification,
+        Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
+        TimeProvider.System,
+        _unitOfWork);
+
+    [Fact]
+    public async Task Handle_RolesSeeded_CreatesInvitedAdminWithTheRole()
+    {
+        var roleId = Guid.CreateVersion7();
+        _roles
+            .FindIdByCodeAsync(_appId, StaticRoleCodes.SystemAdmin, Arg.Any<CancellationToken>())
+            .Returns(roleId);
+
+        var id = await Handler().Handle(
+            new CreateFirstAdminCommand(_appId, "Admin@Mail.com", "Admin"));
+
+        await _writes.Received(1).AddAsync(
+            Arg.Is<Account>(x => x!.Id == id
+                && x.Status == AccountStatus.Invited
+                && x.Email.Value == "admin@mail.com"),
+            Arg.Any<CancellationToken>());
+        await _verification.Received(1).SendAsync(
+            "admin@mail.com",
+            "123456",
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_RolesNotSeeded_ThrowsAndCreatesNothing()
+    {
+        _roles
+            .FindIdByCodeAsync(_appId, StaticRoleCodes.SystemAdmin, Arg.Any<CancellationToken>())
+            .Returns((Guid?)null);
+
+        await Should.ThrowAsync<BadRequestException>(() => Handler()
+            .Handle(new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin")));
+
+        await _writes.DidNotReceive().AddAsync(Arg.Any<Account>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_EmailAlreadyUsed_ThrowsConflict()
+    {
+        _roles
+            .FindIdByCodeAsync(_appId, StaticRoleCodes.SystemAdmin, Arg.Any<CancellationToken>())
+            .Returns(Guid.CreateVersion7());
+        _reads
+            .ExistsAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(true);
+
+        await Should.ThrowAsync<ConflictException>(() => Handler()
+            .Handle(new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin")));
+    }
+}
