@@ -38,4 +38,29 @@ public sealed class AccountTests
             .Select(x => x.RoleId)
             .ShouldBe([kept, added], ignoreOrder: true);
     }
+
+    [Fact]
+    public void Disable_ThenEnable_RestoresSignIn()
+    {
+        var account = Account.Create(Guid.CreateVersion7(), "user", Email.Create("user@novacore.local"), "hash");
+
+        account.Disable();
+        account.CanSignIn().ShouldBeFalse();
+        account.Enable();
+
+        account.CanSignIn().ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Disable_InvitedAccount_Throws()
+    {
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "user",
+            Email.Create("user@novacore.local"),
+            "hash",
+            AccountStatus.Invited);
+
+        Should.Throw<Exception>(() => account.Disable());
+    }
 }
