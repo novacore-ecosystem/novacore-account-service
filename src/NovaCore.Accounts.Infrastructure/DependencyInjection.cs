@@ -16,6 +16,7 @@ using NovaCore.Accounts.Infrastructure.Verification;
 using NovaCore.BuildingBlock.Caching.Redis.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Extensions;
 using NovaCore.BuildingBlock.Infrastructure.Security;
+using NovaCore.BuildingBlock.MultiTenancy.Grpc.ClientSettings;
 
 namespace NovaCore.Accounts.Infrastructure;
 
@@ -76,9 +77,14 @@ public static class DependencyInjection
         services
             .AddOptions<RootClientSettings>()
             .Bind(configuration.GetSection(RootClientSettings.Section));
+        var hasCachedClientSettings = services.Any(
+            d => d.ServiceType == typeof(IClientSettingsReader<ClientSettings>));
         services.AddScoped<ClientSettingsReader>();
+        services.AddScoped<CachedClientSettingsReader>();
         services.AddScoped<IClientSettingsReader>(sp => new ConfiguredClientSettingsReader(
-            sp.GetRequiredService<ClientSettingsReader>(),
+            hasCachedClientSettings
+                ? sp.GetRequiredService<CachedClientSettingsReader>()
+                : sp.GetRequiredService<ClientSettingsReader>(),
             sp.GetRequiredService<IOptions<RootClientSettings>>()));
         services.AddPasswordService();
         services.AddSingleton<IAuthAttemptGuard, AuthAttemptGuard>();

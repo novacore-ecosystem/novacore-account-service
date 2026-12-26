@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NovaCore.BuildingBlock.Infrastructure.Security.Encryption;
 using NovaCore.BuildingBlock.MultiTenancy;
 using NovaCore.BuildingBlock.MultiTenancy.Configuration;
+using NovaCore.Accounts.Application.Abstractions.Settings;
 using NovaCore.BuildingBlock.MultiTenancy.Grpc;
 using NovaCore.BuildingBlock.MultiTenancy.Grpc.Configuration;
 
@@ -67,5 +68,6 @@ public static class TenancyExtensions
             DecryptSecret = cipher => SecretCipher.Decrypt(cipher, key),
         };
         services.AddGrpcTenantStore(options);
+        services.AddCachedClientSettings<ClientSettings>();
     }
 }
