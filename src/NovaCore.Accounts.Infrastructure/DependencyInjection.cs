@@ -136,6 +136,8 @@ public static class DependencyInjection
         services.AddScoped<IAccountSnapshotCache, AccountSnapshotCache>();
         services.AddScoped<IProtectedSubjects, ProtectedSubjects>();
         services.AddScoped<ICurrentApp, CurrentApp>();
+        services.AddScoped<ITokenVersionService, TokenVersionService>();
+        services.AddScoped<TokenVersionValidator>();
         services.AddScoped<ITenantPermissionScope, TenantPermissionScope>();
 
         return services;

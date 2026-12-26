@@ -12,6 +12,7 @@ public sealed class RefreshTokenHandler(
     ISessionWriteService sessionWriteService,
     IAccessTokenIssuer accessTokenIssuer,
     ITenantPermissionScope tenantScope,
+    ITokenVersionService tokenVersions,
     ICurrentApp currentApp,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<RefreshTokenCommand, AuthTokensResult>
@@ -40,7 +41,8 @@ public sealed class RefreshTokenHandler(
             appId,
             ct);
         var permissions = await tenantScope.LimitAsync(effective, ct);
-        var accessToken = accessTokenIssuer.Issue(account, permissions);
+        var versions = await tokenVersions.ForAccountAsync(account, ct);
+        var accessToken = accessTokenIssuer.Issue(account, permissions, versions);
         var refreshToken = refreshTokenFactory.Create();
         var refreshExpiresAt = DateTime.UtcNow.Add(
             _settings.RefreshTokenLifetime);

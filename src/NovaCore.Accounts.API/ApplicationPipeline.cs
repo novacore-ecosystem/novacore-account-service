@@ -1,5 +1,6 @@
 using NovaCore.BuildingBlock.Web.DeadLetters;
 using NovaCore.Accounts.API.GrpcServices;
+using NovaCore.Accounts.API.Tenancy;
 using NovaCore.BuildingBlock.MultiTenancy.Web;
 using NovaCore.BuildingBlock.Web.Cors;
 using NovaCore.BuildingBlock.Web.ExceptionHandling;
@@ -25,6 +26,7 @@ public static class ApplicationPipeline
         app.UseRateLimiter();
         app.UseAuthentication();
         app.UseMiddleware<RequestContextMiddleware>();
+        app.UseMiddleware<TokenVersionMiddleware>();
         app.UseAuthorization();
         app.MapEndpoints();
 

@@ -78,6 +78,17 @@ public sealed class AccountReadService(
         return [.. keys.Select(x => x.Value).Distinct()];
     }
 
+    public async Task<int> GetAuthVersionAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+    {
+        return await dbContext.Accounts
+            .AsNoTracking()
+            .Where(x => x.Id == accountId)
+            .Select(x => x.AuthVersion)
+            .FirstOrDefaultAsync(ct);
+    }
+
     public async Task<Guid?> FindIdByEmailAsync(
         string email,
         CancellationToken ct = default)

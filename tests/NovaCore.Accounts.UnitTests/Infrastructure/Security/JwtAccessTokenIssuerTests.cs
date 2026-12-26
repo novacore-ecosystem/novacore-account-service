@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 
 using Microsoft.Extensions.Options;
 
+using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Infrastructure.Security.Jwt;
 using NovaCore.BuildingBlock.MultiTenancy.Context;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
@@ -12,6 +13,7 @@ public sealed class JwtAccessTokenIssuerTests
 {
     private readonly ICurrentTenant _tenant = Substitute.For<ICurrentTenant>();
     private readonly JwtAccessTokenIssuer _issuer;
+    private TokenVersions _versions = new(null, 0, 0, 1);
 
     public JwtAccessTokenIssuerTests()
     {
@@ -46,6 +48,39 @@ public sealed class JwtAccessTokenIssuerTests
         ReadClaims().ShouldNotContain(c => c.Type == AppClaimTypes.TenantId);
     }
 
+    [Fact]
+    public void Issue_CarriesTheAuthVersion()
+    {
+        _versions = new TokenVersions(null, 0, 0, 7);
+
+        ReadClaims().Single(c => c.Type == TokenClaimTypes.AuthVersion).Value.ShouldBe("7");
+    }
+
+    [Fact]
+    public void Issue_InATenantOnAnApp_CarriesTenantAppAndScopeVersions()
+    {
+        var appId = Guid.NewGuid();
+        _tenant.Id.Returns(Guid.NewGuid());
+        _versions = new TokenVersions(appId, 4, 9, 2);
+
+        var claims = ReadClaims().ToList();
+
+        claims.Single(c => c.Type == TokenClaimTypes.AppId).Value.ShouldBe(appId.ToString());
+        claims.Single(c => c.Type == TokenClaimTypes.TenantConfigVersion).Value.ShouldBe("4");
+        claims.Single(c => c.Type == TokenClaimTypes.AppScopeVersion).Value.ShouldBe("9");
+    }
+
+    [Fact]
+    public void Issue_ForTheHost_OmitsTenantAndScopeVersions()
+    {
+        _tenant.Id.Returns((Guid?)null);
+
+        var claims = ReadClaims().ToList();
+
+        claims.ShouldNotContain(c => c.Type == TokenClaimTypes.TenantConfigVersion);
+        claims.ShouldNotContain(c => c.Type == TokenClaimTypes.AppScopeVersion);
+    }
+
     private IEnumerable<System.Security.Claims.Claim> ReadClaims()
     {
         var token = _issuer.Issue(
@@ -54,7 +89,8 @@ public sealed class JwtAccessTokenIssuerTests
                 "root",
                 Email.Create("root@novacore.local"),
                 "hash"),
-            ["a-service:b:c"]);
+            ["a-service:b:c"],
+            _versions);
 
         return new JwtSecurityTokenHandler().ReadJwtToken(token.Value).Claims;
     }

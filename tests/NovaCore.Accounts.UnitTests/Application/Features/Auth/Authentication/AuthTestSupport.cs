@@ -25,11 +25,24 @@ internal static class AuthTestSupport
         return account;
     }
 
+    internal static ITokenVersionService CreateVersions()
+    {
+        var versions = Substitute.For<ITokenVersionService>();
+        versions
+            .ForAccountAsync(Arg.Any<Account>(), Arg.Any<CancellationToken>())
+            .Returns(new TokenVersions(null, 0, 0, 1));
+
+        return versions;
+    }
+
     internal static IAccessTokenIssuer CreateIssuer()
     {
         var issuer = Substitute.For<IAccessTokenIssuer>();
         issuer
-            .Issue(Arg.Any<Account>(), Arg.Any<IReadOnlyCollection<string>>())
+            .Issue(
+                Arg.Any<Account>(),
+                Arg.Any<IReadOnlyCollection<string>>(),
+                Arg.Any<TokenVersions>())
             .Returns(
                 new AccessToken(
                     "access",

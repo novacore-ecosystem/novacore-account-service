@@ -4,6 +4,7 @@ using System.Text;
 
 using Microsoft.IdentityModel.Tokens;
 
+using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 using NovaCore.BuildingBlock.MultiTenancy.Context;
 using NovaCore.BuildingBlock.SharedKernel.Constants;
@@ -21,7 +22,8 @@ public sealed class JwtAccessTokenIssuer(
 
     public AccessToken Issue(
         Account account,
-        IReadOnlyCollection<string> permissions)
+        IReadOnlyCollection<string> permissions,
+        TokenVersions versions)
     {
         var jwtId = Guid.CreateVersion7();
         var expiresAt = DateTime.UtcNow.AddMinutes(
@@ -38,7 +40,8 @@ public sealed class JwtAccessTokenIssuer(
                 account,
                 currentTenant.Id,
                 jwtId,
-                permissions),
+                permissions,
+                versions),
             expires: expiresAt,
             signingCredentials: credentials);
 
@@ -55,12 +58,14 @@ public sealed class JwtAccessTokenIssuer(
     /// <param name="tenantId">Current tenant, null for the host</param>
     /// <param name="jwtId">Id of the token</param>
     /// <param name="permissions">Permission keys</param>
+    /// <param name="versions">Versions the token carries</param>
     /// <returns>A collection of claims</returns>
     private static List<Claim> BuildClaims(
         Account account,
         Guid? tenantId,
         Guid jwtId,
-        IReadOnlyCollection<string> permissions)
+        IReadOnlyCollection<string> permissions,
+        TokenVersions versions)
     {
         List<Claim> claims =
         [
@@ -74,8 +79,19 @@ public sealed class JwtAccessTokenIssuer(
         if (permissions.Contains(Permissions.Root))
             claims.Add(new(AppClaimTypes.IsRoot, bool.TrueString));
 
+        claims.Add(new(TokenClaimTypes.AuthVersion, versions.Auth.ToString()));
+
         if (tenantId is not null)
+        {
             claims.Add(new(AppClaimTypes.TenantId, tenantId.Value.ToString()));
+            claims.Add(new(TokenClaimTypes.TenantConfigVersion, versions.TenantConfig.ToString()));
+        }
+
+        if (versions.AppId is not null)
+            claims.Add(new(TokenClaimTypes.AppId, versions.AppId.Value.ToString()));
+
+        if (tenantId is not null && versions.AppId is not null)
+            claims.Add(new(TokenClaimTypes.AppScopeVersion, versions.AppScope.ToString()));
 
         return claims;
     }

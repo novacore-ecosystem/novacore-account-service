@@ -19,6 +19,7 @@ public sealed class LoginHandler(
     IAuthAttemptGuard attemptGuard,
     IAccessTokenIssuer accessTokenIssuer,
     ITenantPermissionScope tenantScope,
+    ITokenVersionService tokenVersions,
     IRefreshTokenFactory refreshTokenFactory,
     IOptions<AuthSettings> options) : ICommandHandler<LoginCommand, AuthTokensResult>
 {
@@ -92,7 +93,8 @@ public sealed class LoginHandler(
             settings.AppId,
             ct);
         var permissions = await tenantScope.LimitAsync(effective, ct);
-        var accessToken = accessTokenIssuer.Issue(account, permissions);
+        var versions = await tokenVersions.ForAccountAsync(account, ct);
+        var accessToken = accessTokenIssuer.Issue(account, permissions, versions);
         var refreshToken = refreshTokenFactory.Create();
         var refreshExpiresAt = DateTime.UtcNow.Add(
             _settings.RefreshTokenLifetime);

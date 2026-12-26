@@ -53,11 +53,11 @@ public sealed class TenantPermissionScope(
         if (tenantKey is null || reader is null || appId is null) return null;
 
         var settings = await reader.GetAsync(tenantKey, ct);
-        var isEnabled = settings.TryGetValue($"Permissions:{appId:D}:Boundary:Enabled", out var enabled)
+        var isEnabled = settings.TryGetValue(PermissionSettingKeys.BoundaryEnabled(appId.Value), out var enabled)
             && enabled == "true";
         if (!isEnabled) return null;
 
-        settings.TryGetValue($"Permissions:{appId:D}:Boundary:Keys", out var json);
+        settings.TryGetValue(PermissionSettingKeys.BoundaryKeys(appId.Value), out var json);
         var keys = string.IsNullOrWhiteSpace(json)
             ? []
             : JsonSerializer.Deserialize<string[]>(json) ?? [];

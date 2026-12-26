@@ -57,6 +57,15 @@ public interface IAccountReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Reads the current auth version of an account
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>The version, or 0 when the account does not exist</returns>
+    Task<int> GetAuthVersionAsync(
+        Guid accountId,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Finds the id of the account that owns an email
     /// </summary>
     /// <param name="email">Email</param>
