@@ -146,6 +146,16 @@ public sealed class RoleWriteService(
             ct);
 
         await dbContext.SaveChangesAsync(ct);
+
+        // Holders must sign in again to see the new permissions
+        var holderIds = dbContext.Set<AccountRole>()
+            .Where(x => x.RoleId == id)
+            .Select(x => x.AccountId);
+        await dbContext.Accounts
+            .Where(x => holderIds.Contains(x.Id))
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(x => x.AuthVersion, x => x.AuthVersion + 1),
+                ct);
     }
 
     /// <summary>

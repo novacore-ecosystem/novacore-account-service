@@ -56,6 +56,10 @@ public sealed class AccountConfig : IEntityTypeConfiguration<Account>
             .IsRequired();
 
         builder
+            .Property(x => x.AuthVersion)
+            .IsRequired();
+
+        builder
             .HasMany(x => x.Roles)
             .WithOne()
             .HasForeignKey(x => x.AccountId)

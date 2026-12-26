@@ -28,6 +28,10 @@ namespace NovaCore.Accounts.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("AuthVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("auth_version");
+
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")

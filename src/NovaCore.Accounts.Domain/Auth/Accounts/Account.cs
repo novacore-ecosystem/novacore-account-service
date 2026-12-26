@@ -27,6 +27,8 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     public AccountStatus Status { get; private set; }
     /// <summary>Administrative rank; a higher level outranks a lower one</summary>
     public int Level { get; private set; }
+    /// <summary>Counter raised whenever what the account may do changes; tokens carry it</summary>
+    public int AuthVersion { get; private set; } = 1;
     /// <summary>Last successful sign in</summary>
     public DateTime? LastLoginAt { get; private set; }
     /// <summary>Roles granted directly</summary>
@@ -255,6 +257,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
             throw ExceptionFactory.InvalidState("Only an active account can be disabled.");
 
         Status = AccountStatus.Inactive;
+        AuthVersion++;
     }
 
     /// <summary>
@@ -354,6 +357,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
             throw ExceptionFactory.Duplicate("Account already has this role.");
 
         Roles.Add(AccountRole.Create(Id, roleId));
+        AuthVersion++;
     }
 
     /// <summary>
@@ -366,6 +370,7 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         if (role is null) return;
 
         Roles.Remove(role);
+        AuthVersion++;
     }
 
     /// <summary>
@@ -379,9 +384,14 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
         foreach (var role in removedRoles)
             Roles.Remove(role);
 
-        var addedRoleIds = roleIds.Where(id => Roles.All(x => x.RoleId != id));
+        var addedRoleIds = roleIds
+            .Where(id => Roles.All(x => x.RoleId != id))
+            .ToList();
         foreach (var roleId in addedRoleIds)
             Roles.Add(AccountRole.Create(Id, roleId));
+
+        if (removedRoles.Count > 0 || addedRoleIds.Count > 0)
+            AuthVersion++;
     }
 
     #endregion
