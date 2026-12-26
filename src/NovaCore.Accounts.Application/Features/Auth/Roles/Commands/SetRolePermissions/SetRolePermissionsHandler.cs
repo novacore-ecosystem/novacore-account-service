@@ -16,6 +16,7 @@ public sealed class SetRolePermissionsHandler(
     {
         var role = await roleReadService.GetDetailAsync(request.Id, ct)
             ?? throw new NotFoundException("Role", request.Id);
+        await privilegeGuard.EnsureCanChangeRoleAsync(request.Id, ct);
         var permissions = request.Permissions.Distinct().ToArray();
 
         // Keeping what the role already has is allowed; only new grants must be held by the caller

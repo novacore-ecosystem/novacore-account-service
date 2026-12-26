@@ -42,6 +42,7 @@ public sealed class InviteMemberHandler(
             throw new ConflictException("This email is already in the team.");
 
         var roleIds = request.RoleIds.Distinct().ToArray();
+        await privilegeGuard.EnsureCanAssignRolesAsync(roleIds, ct);
         await EnsureRolesGrantableAsync(roleIds, ct);
 
         var id = Guid.CreateVersion7();

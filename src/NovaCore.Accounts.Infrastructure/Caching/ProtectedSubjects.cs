@@ -37,6 +37,21 @@ public sealed class ProtectedSubjects(
         return ids.Contains(roleId);
     }
 
+    public Task<bool> IsSystemAdminRoleAsync(
+        Guid roleId,
+        CancellationToken ct = default)
+        => readService.IsSystemAdminRoleAsync(roleId, ct);
+
+    public Task<bool> HoldsSystemAdminAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+        => readService.HoldsSystemAdminAsync(accountId, ct);
+
+    public Task<bool> HoldsStaticRoleAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+        => readService.HoldsStaticRoleAsync(accountId, ct);
+
     public async Task RefreshAsync(CancellationToken ct = default)
     {
         await cacheService.RemoveManyAsync(

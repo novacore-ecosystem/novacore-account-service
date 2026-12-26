@@ -51,6 +51,10 @@ public sealed class PrivilegeGuard(
 
         if (isRoot)
             throw new ForbiddenException("Root accounts cannot be changed.");
+
+        var isSystemAdmin = await protectedSubjects.HoldsSystemAdminAsync(targetId, ct);
+        if (isSystemAdmin)
+            EnsureRoot("change a system administrator");
     }
 
     public async Task EnsureRoleDeletableAsync(
@@ -62,6 +66,36 @@ public sealed class PrivilegeGuard(
             ct);
         if (isStaticRole)
             EnsureRoot("delete a static role");
+    }
+
+    public async Task EnsureCanChangeRoleAsync(
+        Guid roleId,
+        CancellationToken ct = default)
+    {
+        var isSystemAdminRole = await protectedSubjects.IsSystemAdminRoleAsync(roleId, ct);
+        if (isSystemAdminRole)
+            EnsureRoot("change the system-admin role");
+
+        var isStaticRole = await protectedSubjects.IsStaticRoleAsync(roleId, ct);
+        if (!isStaticRole || IsRoot()) return;
+
+        var actorId = currentUser.GetUserId()
+            ?? throw new UnauthorizedException();
+        var holdsStaticRole = await protectedSubjects.HoldsStaticRoleAsync(actorId, ct);
+        if (!holdsStaticRole)
+            throw new ForbiddenException("Only holders of a static role can change a static role.");
+    }
+
+    public async Task EnsureCanAssignRolesAsync(
+        IReadOnlyCollection<Guid> roleIds,
+        CancellationToken ct = default)
+    {
+        foreach (var roleId in roleIds)
+        {
+            var isSystemAdminRole = await protectedSubjects.IsSystemAdminRoleAsync(roleId, ct);
+            if (isSystemAdminRole)
+                EnsureRoot("give or take the system-admin role");
+        }
     }
 
     /// <summary>

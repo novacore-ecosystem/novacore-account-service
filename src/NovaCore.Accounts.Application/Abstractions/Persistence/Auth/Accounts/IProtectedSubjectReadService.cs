@@ -13,4 +13,31 @@ public interface IProtectedSubjectReadService
     /// </summary>
     /// <returns>A collection of role ids</returns>
     Task<Guid[]> GetStaticRoleIdsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Whether a role is the static system administrator role of an app
+    /// </summary>
+    /// <param name="roleId">Role id</param>
+    /// <returns>True for a system-admin role</returns>
+    Task<bool> IsSystemAdminRoleAsync(
+        Guid roleId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Whether an account holds a system-admin role
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>True for system administrators</returns>
+    Task<bool> HoldsSystemAdminAsync(
+        Guid accountId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Whether an account holds any static role
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>True when a static role is held</returns>
+    Task<bool> HoldsStaticRoleAsync(
+        Guid accountId,
+        CancellationToken ct = default);
 }

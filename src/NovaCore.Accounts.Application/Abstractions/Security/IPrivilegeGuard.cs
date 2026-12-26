@@ -43,4 +43,26 @@ public interface IPrivilegeGuard
     Task EnsureRoleDeletableAsync(
         Guid roleId,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Fails unless the caller may change the permissions of a role
+    /// </summary>
+    /// <remarks>
+    /// The system-admin role is changed by root only; any other static role by root or a holder of a static role
+    /// </remarks>
+    /// <param name="roleId">Role id</param>
+    Task EnsureCanChangeRoleAsync(
+        Guid roleId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Fails unless the caller may give or take the given roles
+    /// </summary>
+    /// <remarks>
+    /// Only root gives or takes the system-admin role
+    /// </remarks>
+    /// <param name="roleIds">Role ids being given or taken</param>
+    Task EnsureCanAssignRolesAsync(
+        IReadOnlyCollection<Guid> roleIds,
+        CancellationToken ct = default);
 }

@@ -20,6 +20,7 @@ public sealed class ChangeMemberRolesHandler(
         await privilegeGuard.EnsureCanModifyAccountAsync(request.Id, ct);
 
         var grant = request.Grant.Distinct().ToArray();
+        await privilegeGuard.EnsureCanAssignRolesAsync([.. grant, .. request.Revoke], ct);
         await EnsureRolesGrantableAsync(grant, ct);
 
         await accountWriteService.ChangeRolesAsync(

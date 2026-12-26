@@ -1,4 +1,5 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.Accounts.Domain.Auth.Constants;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
 using PlatformPermissions = NovaCore.BuildingBlock.SharedKernel.Constants.Permissions;
 
@@ -53,5 +54,52 @@ public sealed class ProtectedSubjectReadService(
             .Where(x => x.IsStatic)
             .Select(x => x.Id)
             .ToArrayAsync(ct);
+    }
+
+    public async Task<bool> IsSystemAdminRoleAsync(
+        Guid roleId,
+        CancellationToken ct = default)
+    {
+        var code = RoleCode.Create(StaticRoleCodes.SystemAdmin);
+
+        return await dbContext.Roles
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == roleId && x.IsStatic && x.Code == code, ct);
+    }
+
+    public async Task<bool> HoldsSystemAdminAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+    {
+        var code = RoleCode.Create(StaticRoleCodes.SystemAdmin);
+
+        return await HoldsAsync(accountId, role => role.IsStatic && role.Code == code, ct);
+    }
+
+    public async Task<bool> HoldsStaticRoleAsync(
+        Guid accountId,
+        CancellationToken ct = default)
+        => await HoldsAsync(accountId, role => role.IsStatic, ct);
+
+    /// <summary>
+    /// Whether an account holds a role that matches a condition
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="match">Condition on the role</param>
+    /// <returns>True when one role matches</returns>
+    private async Task<bool> HoldsAsync(
+        Guid accountId,
+        System.Linq.Expressions.Expression<Func<Role, bool>> match,
+        CancellationToken ct)
+    {
+        var roleIds = dbContext.Set<AccountRole>()
+            .AsNoTracking()
+            .Where(x => x.AccountId == accountId)
+            .Select(x => x.RoleId);
+
+        return await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => roleIds.Contains(x.Id))
+            .AnyAsync(match, ct);
     }
 }
