@@ -59,6 +59,10 @@ internal static class MessagingExtensions
             .AddOptions<TenantInitializeConsumerSettings>()
             .Bind(configuration.GetSection(TenantInitializeConsumerSettings.Section));
         services.AddSingleton<IIntegrationEventConsumer, TenantInitializeRequestedConsumer>();
+        services
+            .AddOptions<TenantAppLinkedConsumerSettings>()
+            .Bind(configuration.GetSection(TenantAppLinkedConsumerSettings.Section));
+        services.AddSingleton<IIntegrationEventConsumer, TenantAppLinkedConsumer>();
         services.AddSingleton(database);
         services.AddSingleton<ITenantInitHistory, TenantInitHistory>();
         services.AddKafkaMessaging(serviceName, kafka);
