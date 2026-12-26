@@ -247,6 +247,28 @@ public sealed class Account : AggregateRoot<Guid>, IAuditable
     }
 
     /// <summary>
+    /// Turns an active account off until it is enabled again
+    /// </summary>
+    public void Disable()
+    {
+        if (Status != AccountStatus.Active)
+            throw ExceptionFactory.InvalidState("Only an active account can be disabled.");
+
+        Status = AccountStatus.Inactive;
+    }
+
+    /// <summary>
+    /// Turns a disabled account back on
+    /// </summary>
+    public void Enable()
+    {
+        if (Status != AccountStatus.Inactive)
+            throw ExceptionFactory.InvalidState("Only a disabled account can be enabled.");
+
+        Status = AccountStatus.Active;
+    }
+
+    /// <summary>
     /// Allows sign in
     /// </summary>
     public void Activate() => Status = AccountStatus.Active;
