@@ -56,6 +56,54 @@ public sealed class RoleReadService(
             .ToArrayAsync(ct);
     }
 
+    public async Task<RoleRowPageDto> SearchRowsAsync(
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var query = dbContext.Roles.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search}%";
+            query = query.Where(x => EF.Functions.ILike(x.Name, pattern));
+        }
+
+        var total = await query.CountAsync(ct);
+        var page = await query
+            .OrderBy(x => x.Name)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new { x.Id, x.Name, x.Description, x.IsStatic })
+            .ToListAsync(ct);
+
+        var ids = page.Select(x => x.Id).ToArray();
+        var keys = ids.Select(x => x.ToString()).ToArray();
+        var permissionCounts = await dbContext.PermissionGrants
+            .Where(g => g.ProviderName == PermissionProviderName.Role && keys.Contains(g.ProviderKey))
+            .GroupBy(g => g.ProviderKey)
+            .Select(g => new { Key = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        var memberCounts = await dbContext.Accounts
+            .AsNoTracking()
+            .SelectMany(x => x.Roles)
+            .Where(r => ids.Contains(r.RoleId))
+            .GroupBy(r => r.RoleId)
+            .Select(g => new { Id = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Id, x => x.Count, ct);
+
+        var items = page.Select(x => new RoleRowDto(
+            x.Id,
+            x.Name,
+            x.Description,
+            x.IsStatic,
+            permissionCounts.GetValueOrDefault(x.Id.ToString()),
+            memberCounts.GetValueOrDefault(x.Id)));
+
+        return new RoleRowPageDto([.. items], total, pageNumber, pageSize);
+    }
+
     public async Task<RoleDetailDto?> GetDetailAsync(
         Guid id,
         CancellationToken ct = default)

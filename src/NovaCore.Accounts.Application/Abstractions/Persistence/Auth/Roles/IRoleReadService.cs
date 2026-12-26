@@ -35,6 +35,19 @@ public interface IRoleReadService
     Task<RoleDto[]> ListAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Pages through roles with their permission and member counts
+    /// </summary>
+    /// <param name="search">Part of the name or code</param>
+    /// <param name="pageNumber">Page number</param>
+    /// <param name="pageSize">Page size</param>
+    /// <returns>A page of rows</returns>
+    Task<RoleRowPageDto> SearchRowsAsync(
+        string? search,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Reads a role with the permissions it grants
     /// </summary>
     /// <param name="id">Role id</param>
