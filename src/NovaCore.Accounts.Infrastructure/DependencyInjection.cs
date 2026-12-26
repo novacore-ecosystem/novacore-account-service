@@ -80,7 +80,9 @@ public static class DependencyInjection
         var hasCachedClientSettings = services.Any(
             d => d.ServiceType == typeof(IClientSettingsReader<ClientSettings>));
         services.AddScoped<ClientSettingsReader>();
-        services.AddScoped<CachedClientSettingsReader>();
+        if (hasCachedClientSettings)
+            services.AddScoped<CachedClientSettingsReader>();
+
         services.AddScoped<IClientSettingsReader>(sp => new ConfiguredClientSettingsReader(
             hasCachedClientSettings
                 ? sp.GetRequiredService<CachedClientSettingsReader>()
