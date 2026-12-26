@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+option csharp_namespace = "NovaCore.Accounts.API.GrpcServices.Provisioning";
+
+package novacore.accounts.provisioning.v1;
+
+// Calls the tenant service makes to prepare the accounts of a tenant app
+service AccountProvisioningGrpcService {
+  // Gives an app of a tenant its static roles. Safe to call again.
+  rpc SeedAppRoles (SeedAppRolesRequest) returns (SeedAppRolesResponse);
+  // Creates the first system-admin account of a tenant app. Fails until the roles are seeded.
+  rpc CreateFirstAdmin (CreateFirstAdminRequest) returns (CreateFirstAdminResponse);
+}
+
+message SeedAppRolesRequest {
+  string tenant_id = 1;
+  string app_id = 2;
+}
+
+message SeedAppRolesResponse {
+}
+
+message CreateFirstAdminRequest {
+  string tenant_id = 1;
+  string app_id = 2;
+  string email = 3;
+  string name = 4;
+}
+
+message CreateFirstAdminResponse {
+  string account_id = 1;
+}

@@ -14,6 +14,17 @@ public interface IRoleReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Finds the id of a role of an app by its code
+    /// </summary>
+    /// <param name="appId">App id</param>
+    /// <param name="code">Role code</param>
+    /// <returns>The id, or null</returns>
+    Task<Guid?> FindIdByCodeAsync(
+        Guid appId,
+        string code,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Lists the ids of the roles given to new accounts
     /// </summary>
     /// <returns>A collection of role ids</returns>

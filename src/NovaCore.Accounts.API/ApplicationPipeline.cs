@@ -43,6 +43,7 @@ public static class ApplicationPipeline
         app.MapDeadLetterEndpoints();
         app.MapGrpcService<AccountGrpcServiceImpl>();
         app.MapGrpcService<UserGrpcServiceImpl>();
+        app.MapGrpcService<AccountProvisioningGrpcServiceImpl>();
         app.MapHealthChecks("/health");
     }
 }

@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="All" />
     <PackageReference Include="NovaCore.BuildingBlock.Contract.Grpc" />
     <PackageReference Include="NovaCore.BuildingBlock.Grpc" />
     <PackageReference Include="NovaCore.BuildingBlock.Observability.Logging" />
@@ -21,6 +23,10 @@
     <PackageReference Include="NovaCore.BuildingBlock.Web" />
     <PackageReference Include="NovaCore.BuildingBlock.MultiTenancy.Web" />
     <PackageReference Include="NovaCore.BuildingBlock.Vault" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Protos\account_provisioning.proto" GrpcServices="Server" />
   </ItemGroup>
 
 </Project>

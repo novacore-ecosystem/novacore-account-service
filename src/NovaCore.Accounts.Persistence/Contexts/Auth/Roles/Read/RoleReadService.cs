@@ -23,6 +23,20 @@ public sealed class RoleReadService(
             .FirstOrDefaultAsync(ct);
     }
 
+    public async Task<Guid?> FindIdByCodeAsync(
+        Guid appId,
+        string code,
+        CancellationToken ct = default)
+    {
+        var roleCode = RoleCode.Create(code);
+
+        return await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => x.AppId == appId && x.Code == roleCode)
+            .Select(x => (Guid?)x.Id)
+            .FirstOrDefaultAsync(ct);
+    }
+
     public async Task<Guid[]> FindDefaultIdsAsync(
         CancellationToken ct = default)
     {

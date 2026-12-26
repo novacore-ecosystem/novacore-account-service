@@ -6,7 +6,9 @@
 
   <ItemGroup>
     <!-- gRPC / Protobuf -->
+    <PackageVersion Include="Google.Protobuf" Version="3.35.1" />
     <PackageVersion Include="Grpc.AspNetCore" Version="2.70.0" />
+    <PackageVersion Include="Grpc.Tools" Version="2.70.0" />
 
     <!-- Security -->
     <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.1.2" />
