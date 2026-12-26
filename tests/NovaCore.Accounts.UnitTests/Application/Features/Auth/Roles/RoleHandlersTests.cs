@@ -52,6 +52,29 @@ public sealed class RoleHandlersTests
     }
 
     [Fact]
+    public async Task CreateRole_BelongsToTheAppOfTheRequest()
+    {
+        var appId = Guid.NewGuid();
+        _app.GetAppIdAsync(Arg.Any<CancellationToken>()).Returns(appId);
+        var handler = new CreateRoleHandler(
+            _reads,
+            _writes,
+            _guard,
+            _app);
+
+        await handler.Handle(
+            new CreateRoleCommand(
+                "editor",
+                "Editor",
+                null,
+                IsDefault: true));
+
+        await _writes.Received(1).AddAsync(
+            Arg.Is<Role>(x => x!.AppId == appId && x.IsDefault && !x.IsPublic),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task CreateRole_PlainRole_NeedsNoSpecialPermission()
     {
         var handler = new CreateRoleHandler(
