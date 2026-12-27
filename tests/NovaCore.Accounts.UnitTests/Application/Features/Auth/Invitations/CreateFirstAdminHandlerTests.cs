@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
 using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
@@ -94,5 +95,39 @@ public sealed class CreateFirstAdminHandlerTests
 
         await Should.ThrowAsync<ConflictException>(() => Handler()
             .Handle(new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin")));
+    }
+
+    [Fact]
+    public async Task Handle_AdminStillInvited_SendsANewCode()
+    {
+        var roleId = Guid.CreateVersion7();
+        var account = Account.Create(
+            Guid.CreateVersion7(),
+            "admin@mail.com",
+            Email.Create("admin@mail.com"),
+            "password-hash",
+            AccountStatus.Invited);
+        _roles
+            .FindIdByCodeAsync(_appId, StaticRoleCodes.SystemAdmin, Arg.Any<CancellationToken>())
+            .Returns(roleId);
+        _reads
+            .ExistsAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(true);
+        _reads
+            .FindByLoginAsync("admin@mail.com", Arg.Any<CancellationToken>())
+            .Returns(account);
+        _reads
+            .GetRolesAsync(account.Id, Arg.Any<CancellationToken>())
+            .Returns([new RoleRefDto(roleId, StaticRoleCodes.SystemAdmin, "System administrator")]);
+
+        var id = await Handler().Handle(
+            new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin"));
+
+        id.ShouldBe(account.Id);
+        await _verification.Received(1).SendAsync(
+            "admin@mail.com",
+            "123456",
+            Arg.Any<CancellationToken>());
+        await _writes.DidNotReceive().AddAsync(Arg.Any<Account>(), Arg.Any<CancellationToken>());
     }
 }
