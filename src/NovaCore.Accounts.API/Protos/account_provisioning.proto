@@ -8,8 +8,12 @@ package novacore.accounts.provisioning.v1;
 service AccountProvisioningGrpcService {
   // Gives an app of a tenant its static roles. Safe to call again.
   rpc SeedAppRoles (SeedAppRolesRequest) returns (SeedAppRolesResponse);
-  // Creates the first system-admin account of a tenant app. Fails until the roles are seeded.
-  rpc CreateFirstAdmin (CreateFirstAdminRequest) returns (CreateFirstAdminResponse);
+  // Invites a system admin of a tenant app. Fails until the roles are seeded.
+  rpc CreateAdmin (CreateAdminRequest) returns (CreateAdminResponse);
+  // Lists the system admins of a tenant app
+  rpc ListAdmins (ListAdminsRequest) returns (ListAdminsResponse);
+  // Tells whether an email can become a system admin of a tenant app
+  rpc CheckAdminEmail (CheckAdminEmailRequest) returns (CheckAdminEmailResponse);
 }
 
 message SeedAppRolesRequest {
@@ -20,13 +24,39 @@ message SeedAppRolesRequest {
 message SeedAppRolesResponse {
 }
 
-message CreateFirstAdminRequest {
+message CreateAdminRequest {
   string tenant_id = 1;
   string app_id = 2;
   string email = 3;
   string name = 4;
 }
 
-message CreateFirstAdminResponse {
+message CreateAdminResponse {
   string account_id = 1;
+}
+
+message ListAdminsRequest {
+  string tenant_id = 1;
+  string app_id = 2;
+}
+
+message ListAdminsResponse {
+  repeated AdminAccount admins = 1;
+}
+
+message AdminAccount {
+  string account_id = 1;
+  string email = 2;
+  string name = 3;
+  string status = 4;
+}
+
+message CheckAdminEmailRequest {
+  string tenant_id = 1;
+  string app_id = 2;
+  string email = 3;
+}
+
+message CheckAdminEmailResponse {
+  string state = 1;
 }

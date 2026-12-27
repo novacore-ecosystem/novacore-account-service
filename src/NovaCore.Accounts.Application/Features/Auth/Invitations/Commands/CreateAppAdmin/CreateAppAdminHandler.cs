@@ -12,9 +12,9 @@ using NovaCore.Accounts.Domain.Users.Enums;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 using NovaCore.BuildingBlock.Domain.ValueObjects;
 
-namespace NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
+namespace NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateAppAdmin;
 
-public sealed class CreateFirstAdminHandler(
+public sealed class CreateAppAdminHandler(
     IAccountReadService accountReadService,
     IAccountWriteService accountWriteService,
     IUserWriteService userWriteService,
@@ -23,12 +23,12 @@ public sealed class CreateFirstAdminHandler(
     IEmailVerificationService emailVerificationService,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider,
-    IUnitOfWork unitOfWork) : ICommandHandler<CreateFirstAdminCommand, Guid>
+    IUnitOfWork unitOfWork) : ICommandHandler<CreateAppAdminCommand, Guid>
 {
     private readonly AuthSettings _settings = options.Value;
 
     public async Task<Guid> Handle(
-        CreateFirstAdminCommand request,
+        CreateAppAdminCommand request,
         CancellationToken ct = default)
     {
         // Roles of the app must be seeded first

@@ -1,8 +1,8 @@
-namespace NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
+namespace NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateAppAdmin;
 
-public sealed class CreateFirstAdminValidator : AbstractValidator<CreateFirstAdminCommand>
+public sealed class CreateAppAdminValidator : AbstractValidator<CreateAppAdminCommand>
 {
-    public CreateFirstAdminValidator()
+    public CreateAppAdminValidator()
     {
         RuleFor(x => x.AppId)
             .NotEmpty();

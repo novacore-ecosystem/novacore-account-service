@@ -1,13 +1,13 @@
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
-using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateAppAdmin;
 using NovaCore.Accounts.Domain.Auth.Constants;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 
 namespace NovaCore.Accounts.UnitTests.Application.Features.Auth.Invitations;
 
-public sealed class CreateFirstAdminHandlerTests
+public sealed class CreateAppAdminHandlerTests
 {
     private readonly IAccountReadService _reads = Substitute.For<IAccountReadService>();
     private readonly IAccountWriteService _writes = Substitute.For<IAccountWriteService>();
@@ -18,7 +18,7 @@ public sealed class CreateFirstAdminHandlerTests
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
     private readonly Guid _appId = Guid.CreateVersion7();
 
-    public CreateFirstAdminHandlerTests()
+    public CreateAppAdminHandlerTests()
     {
         _verification.NewCode().Returns("123456");
         _verification
@@ -37,7 +37,7 @@ public sealed class CreateFirstAdminHandlerTests
             });
     }
 
-    private CreateFirstAdminHandler Handler() => new(
+    private CreateAppAdminHandler Handler() => new(
         _reads,
         _writes,
         _users,
@@ -57,7 +57,7 @@ public sealed class CreateFirstAdminHandlerTests
             .Returns(roleId);
 
         var id = await Handler().Handle(
-            new CreateFirstAdminCommand(_appId, "Admin@Mail.com", "Admin"));
+            new CreateAppAdminCommand(_appId, "Admin@Mail.com", "Admin"));
 
         await _writes.Received(1).AddAsync(
             Arg.Is<Account>(x => x!.Id == id
@@ -78,7 +78,7 @@ public sealed class CreateFirstAdminHandlerTests
             .Returns((Guid?)null);
 
         await Should.ThrowAsync<BadRequestException>(() => Handler()
-            .Handle(new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin")));
+            .Handle(new CreateAppAdminCommand(_appId, "admin@mail.com", "Admin")));
 
         await _writes.DidNotReceive().AddAsync(Arg.Any<Account>(), Arg.Any<CancellationToken>());
     }
@@ -94,7 +94,7 @@ public sealed class CreateFirstAdminHandlerTests
             .Returns(true);
 
         await Should.ThrowAsync<ConflictException>(() => Handler()
-            .Handle(new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin")));
+            .Handle(new CreateAppAdminCommand(_appId, "admin@mail.com", "Admin")));
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class CreateFirstAdminHandlerTests
             .Returns([new RoleRefDto(roleId, StaticRoleCodes.SystemAdmin, "System administrator")]);
 
         var id = await Handler().Handle(
-            new CreateFirstAdminCommand(_appId, "admin@mail.com", "Admin"));
+            new CreateAppAdminCommand(_appId, "admin@mail.com", "Admin"));
 
         id.ShouldBe(account.Id);
         await _verification.Received(1).SendAsync(

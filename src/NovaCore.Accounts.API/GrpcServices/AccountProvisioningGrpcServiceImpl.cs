@@ -1,14 +1,17 @@
 using Grpc.Core;
 
 using NovaCore.Accounts.API.GrpcServices.Provisioning;
-using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateFirstAdmin;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.CreateAppAdmin;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.DTOs;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.Queries.CheckAdminEmail;
+using NovaCore.Accounts.Application.Features.Auth.Invitations.Queries.ListAppAdmins;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SeedAppRoles;
 using NovaCore.Accounts.Infrastructure.Tenancy;
 
 namespace NovaCore.Accounts.API.GrpcServices;
 
 /// <summary>
-/// Lets the tenant service prepare the roles and the first admin account of a tenant app
+/// Lets the tenant service prepare the roles and the admin accounts of a tenant app
 /// </summary>
 public sealed class AccountProvisioningGrpcServiceImpl(
     ITenantRunner tenantRunner) : AccountProvisioningGrpcService.AccountProvisioningGrpcServiceBase
@@ -31,14 +34,14 @@ public sealed class AccountProvisioningGrpcServiceImpl(
         return new SeedAppRolesResponse();
     }
 
-    public override async Task<CreateFirstAdminResponse> CreateFirstAdmin(
-        CreateFirstAdminRequest request,
+    public override async Task<CreateAdminResponse> CreateAdmin(
+        CreateAdminRequest request,
         ServerCallContext context)
     {
         var tenantId = ParseId(request.TenantId, nameof(request.TenantId));
         var appId = ParseId(request.AppId, nameof(request.AppId));
 
-        var command = new CreateFirstAdminCommand(
+        var command = new CreateAppAdminCommand(
             appId,
             request.Email,
             request.Name);
@@ -50,7 +53,55 @@ public sealed class AccountProvisioningGrpcServiceImpl(
                 .Send(command, token),
             context.CancellationToken);
 
-        return new CreateFirstAdminResponse { AccountId = accountId.ToString() };
+        return new CreateAdminResponse { AccountId = accountId.ToString() };
+    }
+
+    public override async Task<ListAdminsResponse> ListAdmins(
+        ListAdminsRequest request,
+        ServerCallContext context)
+    {
+        var tenantId = ParseId(request.TenantId, nameof(request.TenantId));
+        var appId = ParseId(request.AppId, nameof(request.AppId));
+
+        var query = new ListAppAdminsQuery(appId);
+        AppAdminDto[] admins = [];
+        await tenantRunner.RunAsync(
+            tenantId,
+            async (services, token) => admins = await services
+                .GetRequiredService<ISender>()
+                .Send(query, token),
+            context.CancellationToken);
+
+        var items = admins.Select(x => new AdminAccount
+        {
+            AccountId = x.Id.ToString(),
+            Email = x.Email,
+            Name = x.Name,
+            Status = x.Status.ToString(),
+        });
+        var response = new ListAdminsResponse();
+        response.Admins.AddRange(items);
+
+        return response;
+    }
+
+    public override async Task<CheckAdminEmailResponse> CheckAdminEmail(
+        CheckAdminEmailRequest request,
+        ServerCallContext context)
+    {
+        var tenantId = ParseId(request.TenantId, nameof(request.TenantId));
+        var appId = ParseId(request.AppId, nameof(request.AppId));
+
+        var query = new CheckAdminEmailQuery(appId, request.Email);
+        var state = AdminEmailState.Available;
+        await tenantRunner.RunAsync(
+            tenantId,
+            async (services, token) => state = await services
+                .GetRequiredService<ISender>()
+                .Send(query, token),
+            context.CancellationToken);
+
+        return new CheckAdminEmailResponse { State = state.ToString() };
     }
 
     private static Guid ParseId(
