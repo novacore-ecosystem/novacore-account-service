@@ -58,6 +58,7 @@ public static class DependencyInjection
             .AddExceptionHandling()
             .AddCurrentUser()
             .AddJwtAuthentication()
+            .AddAccountTenantResolution(configuration)
             .AddBuildingBlockAuthorization()
             .AddSwaggerDocumentation(SwaggerOptions)
             .AddHttpAuditMetadataProvider("account-service")

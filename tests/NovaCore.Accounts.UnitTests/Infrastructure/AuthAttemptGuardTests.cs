@@ -22,6 +22,7 @@ public sealed class AuthAttemptGuardTests
             _limiter,
             _cache,
             TimeProvider.System,
+            Substitute.For<NovaCore.BuildingBlock.MultiTenancy.Context.ICurrentTenant>(),
             Options.Create(_settings));
     }
 

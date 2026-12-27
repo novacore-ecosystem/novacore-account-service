@@ -20,4 +20,15 @@ public static class AccountCacheKeys
     public const string CodeResend = "accounts:resend:{0}:{1}";
     /// <summary>Key format of a pending password reset code; the argument is the account id</summary>
     public const string PasswordResetCode = "accounts:password-reset:{0}";
+
+    /// <summary>
+    /// Keeps the entries of one tenant apart from those of another
+    /// </summary>
+    /// <param name="key">Cache key</param>
+    /// <param name="tenantId">Tenant id, or null for the host</param>
+    /// <returns>The key of that tenant</returns>
+    public static string ForTenant(
+        string key,
+        Guid? tenantId)
+        => $"{key}:tenant:{tenantId?.ToString("N") ?? "host"}";
 }

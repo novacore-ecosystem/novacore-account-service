@@ -2,6 +2,7 @@ using NovaCore.Accounts.Infrastructure.Caching;
 using NovaCore.BuildingBlock.Application.Exceptions;
 using NovaCore.BuildingBlock.Caching.Attempts;
 using NovaCore.BuildingBlock.Caching.Keys;
+using NovaCore.BuildingBlock.MultiTenancy.Context;
 
 namespace NovaCore.Accounts.Infrastructure.Security;
 
@@ -12,6 +13,7 @@ public sealed class AuthAttemptGuard(
     IAttemptLimiter attemptLimiter,
     ICacheService cacheService,
     TimeProvider timeProvider,
+    ICurrentTenant currentTenant,
     IOptions<AuthSettings> options) : IAuthAttemptGuard
 {
     private readonly AuthSettings _settings = options.Value;
@@ -88,10 +90,10 @@ public sealed class AuthAttemptGuard(
         string subject,
         CancellationToken ct = default)
     {
-        var key = CacheKey.Build(
+        var key = Scope(CacheKey.Build(
             AccountCacheKeys.CodeResend,
             (int)purpose,
-            Normalize(subject));
+            Normalize(subject)));
         var now = timeProvider.GetUtcNow().UtcDateTime;
 
         var allowedAt = await cacheService.GetAsync<DateTime?>(key, ct);
@@ -120,16 +122,19 @@ public sealed class AuthAttemptGuard(
             throw new TooManyRequestsException(wait, "Too many wrong attempts. Try again later.");
     }
 
-    private static string LoginKey(string subject)
-        => CacheKey.Build(AccountCacheKeys.LoginAttempts, Normalize(subject));
+    private string LoginKey(string subject)
+        => Scope(CacheKey.Build(AccountCacheKeys.LoginAttempts, Normalize(subject)));
 
-    private static string CodeKey(
+    private string CodeKey(
         AuthCodePurpose purpose,
         string subject)
-        => CacheKey.Build(
+        => Scope(CacheKey.Build(
             AccountCacheKeys.CodeAttempts,
             (int)purpose,
-            Normalize(subject));
+            Normalize(subject)));
+
+    private string Scope(string key)
+        => AccountCacheKeys.ForTenant(key, currentTenant.Id);
 
     private static string Normalize(
         string subject) => subject.Trim().ToLowerInvariant();

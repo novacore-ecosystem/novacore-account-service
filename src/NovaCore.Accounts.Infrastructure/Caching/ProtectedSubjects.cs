@@ -1,5 +1,6 @@
 using NovaCore.Accounts.Application.Abstractions.Caching;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
+using NovaCore.BuildingBlock.MultiTenancy.Context;
 
 namespace NovaCore.Accounts.Infrastructure.Caching;
 
@@ -9,6 +10,7 @@ namespace NovaCore.Accounts.Infrastructure.Caching;
 public sealed class ProtectedSubjects(
     ICacheService cacheService,
     IProtectedSubjectReadService readService,
+    ICurrentTenant currentTenant,
     IOptions<AccountCacheSettings> options) : IProtectedSubjects
 {
     private readonly TimeSpan _ttl = options.Value.ProtectedTtl;
@@ -18,7 +20,7 @@ public sealed class ProtectedSubjects(
         CancellationToken ct = default)
     {
         var ids = await GetOrLoadAsync(
-            AccountCacheKeys.RootAccounts,
+            Scope(AccountCacheKeys.RootAccounts),
             readService.GetRootAccountIdsAsync,
             ct);
 
@@ -30,7 +32,7 @@ public sealed class ProtectedSubjects(
         CancellationToken ct = default)
     {
         var ids = await GetOrLoadAsync(
-            AccountCacheKeys.StaticRoles,
+            Scope(AccountCacheKeys.StaticRoles),
             readService.GetStaticRoleIdsAsync,
             ct);
 
@@ -55,7 +57,10 @@ public sealed class ProtectedSubjects(
     public async Task RefreshAsync(CancellationToken ct = default)
     {
         await cacheService.RemoveManyAsync(
-            [AccountCacheKeys.RootAccounts, AccountCacheKeys.StaticRoles],
+            [
+                Scope(AccountCacheKeys.RootAccounts),
+                Scope(AccountCacheKeys.StaticRoles),
+            ],
             ct);
     }
 
@@ -83,4 +88,7 @@ public sealed class ProtectedSubjects(
 
         return [.. ids];
     }
+
+    private string Scope(string key)
+        => AccountCacheKeys.ForTenant(key, currentTenant.Id);
 }

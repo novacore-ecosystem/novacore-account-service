@@ -15,6 +15,17 @@ public static class TenancyExtensions
     private const string _serviceName = "account-service";
 
     /// <summary>
+    /// Is tenant mode switched on
+    /// </summary>
+    /// <param name="configuration">Configuration</param>
+    /// <returns>True when tenant databases are served</returns>
+    public static bool IsTenancyEnabled(
+        this IConfiguration configuration)
+        => configuration
+            .GetSection(TenancySettings.Section)
+            .Get<TenancySettings>()?.Enabled == true;
+
+    /// <summary>
     /// Registers multi-tenancy; call it before anything that opens a tenant database
     /// </summary>
     /// <remarks>
