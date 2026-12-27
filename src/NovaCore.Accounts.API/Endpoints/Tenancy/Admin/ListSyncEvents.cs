@@ -11,7 +11,7 @@ public sealed class ListSyncEventsEndpoint : ICarterModule
         "As a root administrator, I see the sync events this service runs for a tenant and how the last run ended.",
         "",
         "## Notes",
-        "- Requires permission `permission:manage`.",
+        "- Requires permission `account-service:permissions:view`.",
         "- Route values: `tenantId`.",
         "- A service with no events returns an empty list.",
     ];
@@ -28,7 +28,7 @@ public sealed class ListSyncEventsEndpoint : ICarterModule
             return ApiResponse<SyncEventDto[]>.Ok(result);
         })
         .WithTags("Tenancy (Admin)")
-        .RequirePermissions(AccountsPermissions.Permission.Manage)
+        .RequirePermissions(AccountsPermissions.Permission.View)
         .WithSummary("Accounts_ListSyncEvents")
         .WithDisplayName("List Sync Events API")
         .WithDescription(API_DESC.JoinToString("\n"))

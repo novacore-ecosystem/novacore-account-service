@@ -19,9 +19,15 @@ public static class StaticRoleSeeds
             false,
             [
                 AccountsPermissions.Account.View,
-                AccountsPermissions.Account.Manage,
+                AccountsPermissions.Account.Invite,
+                AccountsPermissions.Account.Approve,
+                AccountsPermissions.Account.Update,
+                AccountsPermissions.Account.AssignRole,
                 AccountsPermissions.Role.View,
-                AccountsPermissions.Role.Manage,
+                AccountsPermissions.Role.Create,
+                AccountsPermissions.Role.Update,
+                AccountsPermissions.Role.Delete,
+                AccountsPermissions.Role.AssignPermission,
             ]),
         new(
             StaticRoleCodes.User,

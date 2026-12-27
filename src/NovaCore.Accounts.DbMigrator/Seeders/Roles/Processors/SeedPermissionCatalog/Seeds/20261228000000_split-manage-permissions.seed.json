@@ -1,0 +1,21 @@
+{
+  "added": [
+    { "key": "account-service:accounts:invite", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:accounts:approve", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:accounts:update", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:accounts:assign-role", "group": "account", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:create", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:update", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:delete", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:roles:assign-permission", "group": "role", "providers": ["Role", "User"] },
+    { "key": "account-service:users:delete", "group": "user", "providers": ["Role", "User"] },
+    { "key": "account-service:dead-letters:retry", "group": "account-dead-letter", "providers": ["Role", "User"] }
+  ],
+  "removed": [
+    "account-service:accounts:manage",
+    "account-service:roles:manage",
+    "account-service:permissions:manage",
+    "account-service:users:manage",
+    "account-service:dead-letters:manage"
+  ]
+}

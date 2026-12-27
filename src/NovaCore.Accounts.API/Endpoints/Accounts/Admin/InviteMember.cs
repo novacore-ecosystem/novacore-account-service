@@ -16,7 +16,7 @@ public sealed class InviteMemberEndpoint : ICarterModule
         "As a team admin, I invite a person by email and choose the roles they get.",
         "",
         "## Notes",
-        "- Requires permission `account-service:accounts:manage`.",
+        "- Requires permission `account-service:accounts:invite`.",
         "- Creates an account in status `Invited` and emails a code; the person sets a password with `POST /auth/accept-invitation`.",
         "- The caller must hold every permission of the chosen roles and each must be inside the tenant scope, otherwise 403.",
         "- The code stays valid for 7 days. Returns 409 when the email is already used.",
@@ -37,7 +37,7 @@ public sealed class InviteMemberEndpoint : ICarterModule
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Accounts (Admin)")
-        .RequirePermissions(AccountsPermissions.Account.Manage)
+        .RequirePermissions(AccountsPermissions.Account.Invite)
         .WithSummary("Accounts_InviteMember")
         .WithDisplayName("Invite Member API")
         .WithDescription(API_DESC.JoinToString("\n"))

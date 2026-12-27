@@ -11,7 +11,7 @@ public sealed class ResendInvitationEndpoint : ICarterModule
         "As a team admin, I send a new code to a member who has not accepted yet.",
         "",
         "## Notes",
-        "- Requires permission `account-service:accounts:manage`.",
+        "- Requires permission `account-service:accounts:invite`.",
         "- Route values: `id`.",
         "- Replaces the old code. Returns 409 unless the account is `Invited`.",
     ];
@@ -28,7 +28,7 @@ public sealed class ResendInvitationEndpoint : ICarterModule
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Accounts (Admin)")
-        .RequirePermissions(AccountsPermissions.Account.Manage)
+        .RequirePermissions(AccountsPermissions.Account.Invite)
         .WithSummary("Accounts_ResendInvitation")
         .WithDisplayName("Resend Invitation API")
         .WithDescription(API_DESC.JoinToString("\n"))

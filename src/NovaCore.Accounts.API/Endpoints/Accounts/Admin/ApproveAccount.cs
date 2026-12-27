@@ -11,7 +11,7 @@ public sealed class ApproveAccountEndpoint : ICarterModule
         "As an administrator, I approve an account that is waiting for approval so its owner can sign in.",
         "",
         "## Notes",
-        "- Requires permission `account:manage`.",
+        "- Requires permission `account-service:accounts:approve`.",
         "- Route values: `id`.",
         "- Returns 404 when the account does not exist.",
     ];
@@ -28,7 +28,7 @@ public sealed class ApproveAccountEndpoint : ICarterModule
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Accounts (Admin)")
-        .RequirePermissions(AccountsPermissions.Account.Manage)
+        .RequirePermissions(AccountsPermissions.Account.Approve)
         .WithSummary("Accounts_ApproveAccount")
         .WithDisplayName("Approve Account API")
         .WithDescription(API_DESC.JoinToString("\n"))

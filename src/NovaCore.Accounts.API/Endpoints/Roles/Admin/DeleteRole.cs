@@ -11,7 +11,7 @@ public sealed class DeleteRoleEndpoint : ICarterModule
         "As an administrator, I delete a role.",
         "",
         "## Notes",
-        "- Requires permission `role:manage`.",
+        "- Requires permission `account-service:roles:delete`.",
         "- Route values: `id`.",
         "- The last default role cannot be deleted (409).",
     ];
@@ -28,7 +28,7 @@ public sealed class DeleteRoleEndpoint : ICarterModule
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .RequirePermissions(AccountsPermissions.Role.Delete)
         .WithSummary("Accounts_DeleteRole")
         .WithDisplayName("Delete Role API")
         .WithDescription(API_DESC.JoinToString("\n"))

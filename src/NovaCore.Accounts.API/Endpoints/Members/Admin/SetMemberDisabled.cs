@@ -13,7 +13,7 @@ public sealed class SetMemberDisabledEndpoint : ICarterModule
         "As a team admin, I turn a member off or back on.",
         "",
         "## Notes",
-        "- Requires permission `account-service:accounts:manage`.",
+        "- Requires permission `account-service:accounts:update`.",
         "- Route values: `id`. You cannot change your own account or a root account.",
         "- Only an active member can be disabled and only a disabled one enabled (409 otherwise).",
     ];
@@ -31,7 +31,7 @@ public sealed class SetMemberDisabledEndpoint : ICarterModule
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Members (Admin)")
-        .RequirePermissions(AccountsPermissions.Account.Manage)
+        .RequirePermissions(AccountsPermissions.Account.Update)
         .WithSummary("Accounts_SetMemberDisabled")
         .WithDisplayName("Set Member Disabled API")
         .WithDescription(API_DESC.JoinToString("\n"))

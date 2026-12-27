@@ -15,7 +15,7 @@ public sealed class UpdateRoleEndpoint : ICarterModule
         "As an administrator, I change the name and description of a role.",
         "",
         "## Notes",
-        "- Requires permission `role:manage`.",
+        "- Requires permission `account-service:roles:update`.",
         "- Route values: `id`.",
         "- `name` max 100, `description` max 500. The role code cannot change.",
     ];
@@ -36,7 +36,7 @@ public sealed class UpdateRoleEndpoint : ICarterModule
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .RequirePermissions(AccountsPermissions.Role.Update)
         .WithSummary("Accounts_UpdateRole")
         .WithDisplayName("Update Role API")
         .WithDescription(API_DESC.JoinToString("\n"))

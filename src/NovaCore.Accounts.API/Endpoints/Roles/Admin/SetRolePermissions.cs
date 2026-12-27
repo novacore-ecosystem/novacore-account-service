@@ -13,7 +13,7 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
         "As an administrator, I replace the permissions of a role.",
         "",
         "## Notes",
-        "- Requires permission `role:manage`.",
+        "- Requires permission `account-service:roles:assign-permission`.",
         "- Route values: `id`.",
         "- `permissions` is the full list of permission keys (see the permission list endpoint). Send an empty array to clear.",
     ];
@@ -33,7 +33,7 @@ public sealed class SetRolePermissionsEndpoint : ICarterModule
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .RequirePermissions(AccountsPermissions.Role.AssignPermission)
         .WithSummary("Accounts_SetRolePermissions")
         .WithDisplayName("Set Role Permissions API")
         .WithDescription(API_DESC.JoinToString("\n"))

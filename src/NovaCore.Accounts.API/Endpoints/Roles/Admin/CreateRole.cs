@@ -18,7 +18,7 @@ public sealed class CreateRoleEndpoint : ICarterModule
         "As an administrator, I create a role.",
         "",
         "## Notes",
-        "- Requires permission `role:manage`.",
+        "- Requires permission `account-service:roles:create`.",
         "- `code` max 100 and unique (409 when taken), `name` max 100, `description` max 500.",
         "- `isDefault` roles are given to new accounts. `isStatic` marks a built-in role (changed only with the static endpoint).",
     ];
@@ -40,7 +40,7 @@ public sealed class CreateRoleEndpoint : ICarterModule
             return ApiResponse<Guid>.Ok(id);
         })
         .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .RequirePermissions(AccountsPermissions.Role.Create)
         .WithSummary("Accounts_CreateRole")
         .WithDisplayName("Create Role API")
         .WithDescription(API_DESC.JoinToString("\n"))

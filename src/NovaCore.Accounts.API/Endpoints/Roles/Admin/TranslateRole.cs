@@ -15,7 +15,7 @@ public sealed class TranslateRoleEndpoint : ICarterModule
         "As an administrator, I set the display name and description of a role for one language.",
         "",
         "## Notes",
-        "- Requires permission `role:manage`.",
+        "- Requires permission `account-service:roles:update`.",
         "- Route values: `id`, `languageCode`.",
         "- `languageCode` max 10 (e.g. `en`, `vi`). `displayName` max 100, `description` max 500.",
     ];
@@ -38,7 +38,7 @@ public sealed class TranslateRoleEndpoint : ICarterModule
             return ApiResponse<object>.Ok();
         })
         .WithTags("Roles (Admin)")
-        .RequirePermissions(AccountsPermissions.Role.Manage)
+        .RequirePermissions(AccountsPermissions.Role.Update)
         .WithSummary("Accounts_TranslateRole")
         .WithDisplayName("Translate Role API")
         .WithDescription(API_DESC.JoinToString("\n"))

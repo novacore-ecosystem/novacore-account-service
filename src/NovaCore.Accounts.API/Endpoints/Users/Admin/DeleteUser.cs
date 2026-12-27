@@ -11,7 +11,7 @@ public sealed class DeleteUserEndpoint : ICarterModule
         "As an administrator, I delete a user.",
         "",
         "## Notes",
-        "- Requires permission `user:manage`.",
+        "- Requires permission `account-service:users:delete`.",
         "- Route values: `id`.",
     ];
 
@@ -27,7 +27,7 @@ public sealed class DeleteUserEndpoint : ICarterModule
             return ApiResponse<object>.Ok();
         })
         .WithTags("Users (Admin)")
-        .RequirePermissions(AccountsPermissions.User.Manage)
+        .RequirePermissions(AccountsPermissions.User.Delete)
         .WithSummary("Accounts_DeleteUser")
         .WithDisplayName("Delete User API")
         .WithDescription(API_DESC.JoinToString("\n"))
