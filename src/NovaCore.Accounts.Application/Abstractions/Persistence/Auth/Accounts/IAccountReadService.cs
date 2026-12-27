@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Application.Features.Auth.Invitations.DTOs;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Accounts;
 
@@ -99,5 +100,14 @@ public interface IAccountReadService
     /// <returns>A collection of role references</returns>
     Task<RoleRefDto[]> GetRolesAsync(
         Guid accountId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Lists the accounts holding a role
+    /// </summary>
+    /// <param name="roleId">Role id</param>
+    /// <returns>A collection of accounts, by email</returns>
+    Task<AppAdminDto[]> GetRoleMembersAsync(
+        Guid roleId,
         CancellationToken ct = default);
 }

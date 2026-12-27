@@ -1,3 +1,5 @@
+using NovaCore.Accounts.Application.Features.Auth.Invitations.DTOs;
+using NovaCore.Accounts.Domain.Users;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Accounts;
 using NovaCore.Accounts.Application.Features.Auth.Accounts.DTOs;
 using NovaCore.Accounts.Domain.Auth.Enums;
@@ -133,6 +135,37 @@ public sealed class AccountReadService(
                 x.Code.Value,
                 x.Name))
             .OrderBy(x => x.Code)];
+    }
+
+    public async Task<AppAdminDto[]> GetRoleMembersAsync(
+        Guid roleId,
+        CancellationToken ct = default)
+    {
+        var accountIds = dbContext
+            .Set<AccountRole>()
+            .Where(x => x.RoleId == roleId)
+            .Select(x => x.AccountId);
+        var accounts = await dbContext.Accounts
+            .AsNoTracking()
+            .Where(x => accountIds.Contains(x.Id))
+            .Select(x => new { x.Id, x.Email, x.Status })
+            .ToListAsync(ct);
+        var names = await dbContext
+            .Set<User>()
+            .AsNoTracking()
+            .Where(x => accountIds.Contains(x.Id))
+            .ToDictionaryAsync(
+                x => x.Id,
+                x => x.DisplayName,
+                ct);
+
+        return [.. accounts
+            .Select(x => new AppAdminDto(
+                x.Id,
+                x.Email.Value,
+                names.GetValueOrDefault(x.Id, string.Empty),
+                x.Status))
+            .OrderBy(x => x.Email)];
     }
 
     public async Task<Dictionary<Guid, string>> GetEmailsAsync(
