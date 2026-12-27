@@ -10,7 +10,7 @@ public sealed class SeedAppRolesEndpoint : ICarterModule
         "# Seed App Roles API",
         "",
         "## User story",
-        "As a root administrator, I give an app that already exists its static roles `system-admin` and `user`.",
+        "As a root administrator, I give an app that already exists its static roles `system_admin` and `user`.",
         "",
         "## Notes",
         "- Requires permission `Permissions.Root`.",
