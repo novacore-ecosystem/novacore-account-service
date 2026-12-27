@@ -49,11 +49,6 @@ public sealed class ProtectedSubjects(
         CancellationToken ct = default)
         => readService.HoldsSystemAdminAsync(accountId, ct);
 
-    public Task<bool> HoldsStaticRoleAsync(
-        Guid accountId,
-        CancellationToken ct = default)
-        => readService.HoldsStaticRoleAsync(accountId, ct);
-
     public async Task RefreshAsync(CancellationToken ct = default)
     {
         await cacheService.RemoveManyAsync(

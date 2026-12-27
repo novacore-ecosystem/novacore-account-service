@@ -76,11 +76,6 @@ public sealed class ProtectedSubjectReadService(
         return await HoldsAsync(accountId, role => role.IsStatic && role.Code == code, ct);
     }
 
-    public async Task<bool> HoldsStaticRoleAsync(
-        Guid accountId,
-        CancellationToken ct = default)
-        => await HoldsAsync(accountId, role => role.IsStatic, ct);
-
     /// <summary>
     /// Whether an account holds a role that matches a condition
     /// </summary>

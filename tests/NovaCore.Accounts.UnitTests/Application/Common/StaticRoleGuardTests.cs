@@ -25,7 +25,7 @@ public sealed class StaticRoleGuardTests
         => _currentUser.GetPermissions().Returns(new HashSet<string> { PlatformPermissions.Root });
 
     [Fact]
-    public async Task ChangeRole_SystemAdminRole_NeedsRoot()
+    public async Task ChangeRole_SystemAdminRole_NobodyMay()
     {
         _protected.IsSystemAdminRoleAsync(_roleId, Arg.Any<CancellationToken>()).Returns(true);
 
@@ -33,23 +33,23 @@ public sealed class StaticRoleGuardTests
     }
 
     [Fact]
-    public async Task ChangeRole_SystemAdminRole_RootPasses()
+    public async Task ChangeRole_SystemAdminRole_RootIsRefused()
     {
         _protected.IsSystemAdminRoleAsync(_roleId, Arg.Any<CancellationToken>()).Returns(true);
         _protected.IsStaticRoleAsync(_roleId, Arg.Any<CancellationToken>()).Returns(true);
         ActAsRoot();
 
-        await Should.NotThrowAsync(() => _guard.EnsureCanChangeRoleAsync(_roleId));
+        await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanChangeRoleAsync(_roleId));
     }
 
     [Fact]
-    public async Task ChangeRole_StaticRole_NeedsAStaticRoleHolder()
+    public async Task ChangeRole_StaticRole_NeedsASystemAdmin()
     {
         _protected.IsStaticRoleAsync(_roleId, Arg.Any<CancellationToken>()).Returns(true);
 
         await Should.ThrowAsync<ForbiddenException>(() => _guard.EnsureCanChangeRoleAsync(_roleId));
 
-        _protected.HoldsStaticRoleAsync(_actorId, Arg.Any<CancellationToken>()).Returns(true);
+        _protected.HoldsSystemAdminAsync(_actorId, Arg.Any<CancellationToken>()).Returns(true);
 
         await Should.NotThrowAsync(() => _guard.EnsureCanChangeRoleAsync(_roleId));
     }

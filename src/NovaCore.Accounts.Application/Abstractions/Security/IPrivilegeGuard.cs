@@ -37,7 +37,7 @@ public interface IPrivilegeGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Fails when a static role is deleted by someone other than root
+    /// Fails when the role is the system-admin role, or static and the caller is not root
     /// </summary>
     /// <param name="roleId">Role id being deleted</param>
     Task EnsureRoleDeletableAsync(
@@ -45,10 +45,10 @@ public interface IPrivilegeGuard
         CancellationToken ct = default);
 
     /// <summary>
-    /// Fails unless the caller may change the permissions of a role
+    /// Fails unless the caller may change a role
     /// </summary>
     /// <remarks>
-    /// The system-admin role is changed by root only; any other static role by root or a holder of a static role
+    /// Nobody changes the system-admin role; any other static role is changed by root or a system administrator
     /// </remarks>
     /// <param name="roleId">Role id</param>
     Task EnsureCanChangeRoleAsync(

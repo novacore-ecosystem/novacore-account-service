@@ -138,13 +138,16 @@ public sealed class RoleHandlersTests
     }
 
     [Fact]
-    public async Task UpdateRole_RenamesRole_EvenWhenStatic()
+    public async Task UpdateRole_ChecksTheRoleThenRenames()
     {
         var id = Guid.NewGuid();
 
-        await new UpdateRoleHandler(_writes).Handle(
+        await new UpdateRoleHandler(_writes, _guard).Handle(
             new UpdateRoleCommand(id, "New", "Text"));
 
+        await _guard
+            .Received(1)
+            .EnsureCanChangeRoleAsync(id, Arg.Any<CancellationToken>());
         await _writes
             .Received(1)
             .RenameAsync(

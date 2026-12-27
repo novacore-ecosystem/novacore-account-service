@@ -61,6 +61,8 @@ public sealed class PrivilegeGuard(
         Guid roleId,
         CancellationToken ct = default)
     {
+        await EnsureNotSystemAdminRoleAsync(roleId, ct);
+
         var isStaticRole = await protectedSubjects.IsStaticRoleAsync(
             roleId,
             ct);
@@ -72,18 +74,16 @@ public sealed class PrivilegeGuard(
         Guid roleId,
         CancellationToken ct = default)
     {
-        var isSystemAdminRole = await protectedSubjects.IsSystemAdminRoleAsync(roleId, ct);
-        if (isSystemAdminRole)
-            EnsureRoot("change the system-admin role");
+        await EnsureNotSystemAdminRoleAsync(roleId, ct);
 
         var isStaticRole = await protectedSubjects.IsStaticRoleAsync(roleId, ct);
         if (!isStaticRole || IsRoot()) return;
 
         var actorId = currentUser.GetUserId()
             ?? throw new UnauthorizedException();
-        var holdsStaticRole = await protectedSubjects.HoldsStaticRoleAsync(actorId, ct);
-        if (!holdsStaticRole)
-            throw new ForbiddenException("Only holders of a static role can change a static role.");
+        var isSystemAdmin = await protectedSubjects.HoldsSystemAdminAsync(actorId, ct);
+        if (!isSystemAdmin)
+            throw new ForbiddenException("Only a system administrator can change a static role.");
     }
 
     public async Task EnsureCanAssignRolesAsync(
@@ -96,6 +96,19 @@ public sealed class PrivilegeGuard(
             if (isSystemAdminRole)
                 EnsureRoot("give or take the system-admin role");
         }
+    }
+
+    /// <summary>
+    /// Fails for the system-admin role, which nobody changes
+    /// </summary>
+    /// <param name="roleId">Role id</param>
+    private async Task EnsureNotSystemAdminRoleAsync(
+        Guid roleId,
+        CancellationToken ct)
+    {
+        var isSystemAdminRole = await protectedSubjects.IsSystemAdminRoleAsync(roleId, ct);
+        if (isSystemAdminRole)
+            throw new ForbiddenException("The system-admin role cannot be changed.");
     }
 
     /// <summary>
