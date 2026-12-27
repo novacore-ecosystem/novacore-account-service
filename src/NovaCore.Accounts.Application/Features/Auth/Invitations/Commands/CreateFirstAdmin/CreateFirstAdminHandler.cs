@@ -46,7 +46,7 @@ public sealed class CreateFirstAdminHandler(
             email.Value,
             ct);
         if (exists)
-            throw new ConflictException("This email already has an account.");
+            return await InviteAgainAsync(username, roleId, ct);
 
         var id = Guid.CreateVersion7();
         var now = timeProvider.GetUtcNow().UtcDateTime;
@@ -90,5 +90,40 @@ public sealed class CreateFirstAdminHandler(
             ct);
 
         return id;
+    }
+
+    /// <summary>
+    /// Sends a new code to an admin who has not accepted the invitation yet
+    /// </summary>
+    /// <param name="username">Normalized name of the existing account</param>
+    /// <param name="roleId">Admin role of the app</param>
+    /// <returns>Id of the account</returns>
+    private async Task<Guid> InviteAgainAsync(
+        string username,
+        Guid roleId,
+        CancellationToken ct)
+    {
+        var account = await accountReadService.FindByLoginAsync(username, ct);
+        var roles = account?.Status == AccountStatus.Invited
+            ? await accountReadService.GetRolesAsync(account.Id, ct)
+            : [];
+        var isPendingAdmin = roles.Any(x => x.Id == roleId);
+        if (!isPendingAdmin)
+            throw new ConflictException("This email already has an account.");
+
+        var code = emailVerificationService.NewCode();
+        var expiresAt = timeProvider.GetUtcNow().UtcDateTime.Add(_settings.InvitationLifetime);
+
+        await accountWriteService.IssueEmailVerificationAsync(
+            account!.Id,
+            emailVerificationService.HashCode(code),
+            expiresAt,
+            ct);
+        await emailVerificationService.SendAsync(
+            account.Email.Value,
+            code,
+            ct);
+
+        return account.Id;
     }
 }
