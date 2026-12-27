@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Common.Security;
+using NovaCore.Accounts.Application.Features.Auth.Invitations;
 using NovaCore.BuildingBlock.Application;
 
 namespace NovaCore.Accounts.Application;
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(assembly);
         services.AddApplicationBehaviors();
         services.AddScoped<IPrivilegeGuard, PrivilegeGuard>();
+        services.AddScoped<AppInvitations>();
         services.TryAddSingleton(TimeProvider.System);
 
         return services;

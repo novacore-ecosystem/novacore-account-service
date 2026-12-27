@@ -21,6 +21,8 @@ public sealed class CreateAppAdminHandler(
     IRoleReadService roleReadService,
     IPasswordService passwordService,
     IEmailVerificationService emailVerificationService,
+    IInvitationSender invitationSender,
+    AppInvitations appInvitations,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider,
     IUnitOfWork unitOfWork) : ICommandHandler<CreateAppAdminCommand, Guid>
@@ -46,11 +48,40 @@ public sealed class CreateAppAdminHandler(
             email.Value,
             ct);
         if (exists)
-            return await InviteAgainAsync(username, roleId, ct);
+            return await InviteExistingAsync(
+                username,
+                request.AppId,
+                roleId,
+                ct);
 
+        return await InviteNewAsync(
+            email,
+            request.Name,
+            request.AppId,
+            roleId,
+            ct);
+    }
+
+    /// <summary>
+    /// Creates the account of an invited admin
+    /// </summary>
+    /// <param name="email">Email of the admin</param>
+    /// <param name="name">Display name, may be empty</param>
+    /// <param name="appId">App the admin manages</param>
+    /// <param name="roleId">Admin role of the app</param>
+    /// <returns>Id of the account</returns>
+    private async Task<Guid> InviteNewAsync(
+        Email email,
+        string name,
+        Guid appId,
+        Guid roleId,
+        CancellationToken ct)
+    {
+        var username = Account.NormalizeUsername(email.Value);
         var id = Guid.CreateVersion7();
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var code = emailVerificationService.NewCode();
+        var token = invitationSender.NewToken();
+        var tokenHash = emailVerificationService.HashCode(token);
+        var expiresAt = GetExpiry();
 
         // The admin sets the real password when accepting the invitation
         var placeholderPassword = passwordService.Hash($"{Guid.NewGuid():N}{Guid.NewGuid():N}");
@@ -60,14 +91,12 @@ public sealed class CreateAppAdminHandler(
             email,
             placeholderPassword,
             AccountStatus.Invited);
-        account.IssueEmailVerification(
-            emailVerificationService.HashCode(code),
-            now.Add(_settings.InvitationLifetime));
+        account.IssueEmailVerification(tokenHash, expiresAt);
         account.AssignRole(roleId);
 
-        var displayName = string.IsNullOrWhiteSpace(request.Name)
+        var displayName = string.IsNullOrWhiteSpace(name)
             ? username.Split('@')[0]
-            : request.Name.Trim();
+            : name.Trim();
         var user = User.Create(
             id,
             username,
@@ -80,50 +109,108 @@ public sealed class CreateAppAdminHandler(
             {
                 await accountWriteService.AddAsync(account, ct);
                 await userWriteService.AddAsync(user, ct);
+                await appInvitations.LinkAsync(
+                    id,
+                    [appId],
+                    tokenHash,
+                    expiresAt,
+                    ct);
                 await unitOfWork.SaveChangesAsync(ct);
             },
             ct: ct);
 
-        await emailVerificationService.SendAsync(
+        var message = new InvitationMessage(
+            id,
             email.Value,
-            code,
-            ct);
+            token,
+            appId,
+            HasAccount: false);
+        await invitationSender.SendAsync(message, ct);
 
         return id;
     }
 
     /// <summary>
-    /// Sends a new code to an admin who has not accepted the invitation yet
+    /// Makes an existing account an admin of the app and invites it when needed
     /// </summary>
+    /// <remarks>
+    /// An invitation not accepted yet is sent again. An active account is only
+    /// invited when it cannot use the app yet.
+    /// </remarks>
     /// <param name="username">Normalized name of the existing account</param>
+    /// <param name="appId">App the admin manages</param>
     /// <param name="roleId">Admin role of the app</param>
     /// <returns>Id of the account</returns>
-    private async Task<Guid> InviteAgainAsync(
+    private async Task<Guid> InviteExistingAsync(
         string username,
+        Guid appId,
         Guid roleId,
         CancellationToken ct)
     {
         var account = await accountReadService.FindByLoginAsync(username, ct);
-        var roles = account?.Status == AccountStatus.Invited
-            ? await accountReadService.GetRolesAsync(account.Id, ct)
-            : [];
-        var isPendingAdmin = roles.Any(x => x.Id == roleId);
-        if (!isPendingAdmin)
-            throw new ConflictException("This email already has an account.");
+        if (account?.Status is not (AccountStatus.Invited or AccountStatus.Active))
+            throw new ConflictException("This account cannot be invited.");
 
-        var code = emailVerificationService.NewCode();
-        var expiresAt = timeProvider.GetUtcNow().UtcDateTime.Add(_settings.InvitationLifetime);
+        var roles = await accountReadService.GetRolesAsync(account.Id, ct);
+        var isAdmin = roles.Any(x => x.Id == roleId);
+        var token = invitationSender.NewToken();
+        var tokenHash = emailVerificationService.HashCode(token);
+        var expiresAt = GetExpiry();
+        var count = 0;
 
-        await accountWriteService.IssueEmailVerificationAsync(
-            account!.Id,
-            emailVerificationService.HashCode(code),
-            expiresAt,
-            ct);
-        await emailVerificationService.SendAsync(
+        await unitOfWork.ExecuteTransactionAsync(
+            async () =>
+            {
+                count = await appInvitations.LinkAsync(
+                    account.Id,
+                    [appId],
+                    tokenHash,
+                    expiresAt,
+                    ct);
+                await unitOfWork.SaveChangesAsync(ct);
+            },
+            ct: ct);
+
+        var isInvited = account.Status == AccountStatus.Invited;
+        var isAlreadyAdmin = !isInvited && isAdmin && count == 0;
+        if (isAlreadyAdmin)
+            throw new ConflictException("This email is already an admin of this app.");
+
+        if (!isAdmin)
+            await accountWriteService.ChangeRolesAsync(
+                account.Id,
+                [roleId],
+                [],
+                ct);
+
+        // One token has to open everything that is still waiting
+        if (isInvited)
+        {
+            await accountWriteService.IssueEmailVerificationAsync(
+                account.Id,
+                tokenHash,
+                expiresAt,
+                ct);
+            await appInvitations.ReissueAsync(
+                account.Id,
+                tokenHash,
+                expiresAt,
+                ct);
+        }
+
+        if (!isInvited && count == 0) return account.Id;
+
+        var message = new InvitationMessage(
+            account.Id,
             account.Email.Value,
-            code,
-            ct);
+            token,
+            appId,
+            HasAccount: !isInvited);
+        await invitationSender.SendAsync(message, ct);
 
         return account.Id;
     }
+
+    private DateTime GetExpiry()
+        => timeProvider.GetUtcNow().UtcDateTime.Add(_settings.InvitationLifetime);
 }

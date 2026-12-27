@@ -10,6 +10,8 @@ public sealed class ResendInvitationHandler(
     IAccountReadService accountReadService,
     IAccountWriteService accountWriteService,
     IEmailVerificationService emailVerificationService,
+    IInvitationSender invitationSender,
+    AppInvitations appInvitations,
     IOptions<AuthSettings> options,
     TimeProvider timeProvider) : ICommandHandler<ResendInvitationCommand>
 {
@@ -24,17 +26,27 @@ public sealed class ResendInvitationHandler(
         if (account.Status != AccountStatus.Invited)
             throw new ConflictException("Only invited members can get a new invitation.");
 
-        var now = timeProvider.GetUtcNow().UtcDateTime;
-        var code = emailVerificationService.NewCode();
+        var token = invitationSender.NewToken();
+        var tokenHash = emailVerificationService.HashCode(token);
+        var expiresAt = timeProvider.GetUtcNow().UtcDateTime.Add(_settings.InvitationLifetime);
 
         await accountWriteService.IssueEmailVerificationAsync(
             account.Id,
-            emailVerificationService.HashCode(code),
-            now.Add(_settings.InvitationLifetime),
+            tokenHash,
+            expiresAt,
             ct);
-        await emailVerificationService.SendAsync(
+        var appId = await appInvitations.ReissueAsync(
+            account.Id,
+            tokenHash,
+            expiresAt,
+            ct);
+
+        var message = new InvitationMessage(
+            account.Id,
             account.Email.Value,
-            code,
-            ct);
+            token,
+            appId,
+            HasAccount: false);
+        await invitationSender.SendAsync(message, ct);
     }
 }

@@ -25,6 +25,15 @@ public interface IRoleReadService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Lists the apps that the roles belong to
+    /// </summary>
+    /// <param name="roleIds">Role ids</param>
+    /// <returns>A collection of app ids</returns>
+    Task<Guid[]> GetAppIdsAsync(
+        IReadOnlyCollection<Guid> roleIds,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Lists the ids of the roles given to new accounts
     /// </summary>
     /// <returns>A collection of role ids</returns>

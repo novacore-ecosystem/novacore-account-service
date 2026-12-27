@@ -111,11 +111,19 @@ public static class DependencyInjection
         {
             services
                 .AddHttpContextAccessor()
-                .AddScoped<IEmailVerificationService, NotificationEmailVerificationService>();
+                .AddScoped<IEmailVerificationService, NotificationEmailVerificationService>()
+                .AddScoped<IInvitationSender, NotificationInvitationSender>()
+                .AddOptions<InvitationSettings>()
+                .Bind(configuration.GetSection(InvitationSettings.Section))
+                .Validate(
+                    x => Uri.IsWellFormedUriString(x.AcceptUrl, UriKind.Absolute),
+                    "Invitations:AcceptUrl must be the address of the accept page while notifications are on")
+                .ValidateOnStart();
         }
         else
         {
             services.AddSingleton<IEmailVerificationService, LoggingEmailVerificationService>();
+            services.AddSingleton<IInvitationSender, LoggingInvitationSender>();
         }
 
         services.AddSingleton<IPasswordResetCodes, PasswordResetCodes>();

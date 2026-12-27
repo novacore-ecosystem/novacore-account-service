@@ -6,7 +6,7 @@ namespace NovaCore.Accounts.API.Endpoints.Invitations;
 public sealed record AcceptInvitationRequest(
     string Identifier,
     string Code,
-    [Sensitive] string Password);
+    [Sensitive] string? Password);
 
 public sealed class AcceptInvitationEndpoint : ICarterModule
 {
@@ -14,11 +14,12 @@ public sealed class AcceptInvitationEndpoint : ICarterModule
         "# Accept Invitation API",
         "",
         "## User story",
-        "As an invited person, I set my password with the code I received and can then sign in.",
+        "As an invited person, I accept the link I received and can then sign in to the invited app.",
         "",
         "## Notes",
         "- Public endpoint. `identifier` is the invited email.",
-        "- `code` max 20 characters; `password` is 8 to 200 characters.",
+        "- `code` is the token of the invitation link, max 100 characters.",
+        "- `password` is 8 to 200 characters. Required for a new account; an existing account may leave it empty and keep its own.",
         "- Three wrong codes pause entry for one minute.",
     ];
 

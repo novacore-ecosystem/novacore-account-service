@@ -94,6 +94,31 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
         return link;
     }
 
+    /// <summary>
+    /// Creates a link that waits for the invited person to accept
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="appId">App id</param>
+    /// <param name="codeHash">Hash of the invitation token</param>
+    /// <param name="codeExpiresAt">End of validity of the token</param>
+    /// <returns>The link</returns>
+    public static AccountApp CreateInvited(
+        Guid accountId,
+        Guid appId,
+        string codeHash,
+        DateTime codeExpiresAt)
+    {
+        var link = Create(
+            accountId,
+            appId,
+            linkedByClientId: null,
+            passwordHash: null);
+        link.Status = AccountAppStatus.PendingVerification;
+        link.StoreCode(codeHash, codeExpiresAt);
+
+        return link;
+    }
+
     #endregion
 
     // ============================================================================
@@ -149,6 +174,24 @@ public sealed class AccountApp : BaseEntity<Guid>, IAuditable
         ActivatedAt = DateTime.UtcNow;
         VerificationCodeHash = null;
         VerificationExpiresAt = null;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Accepts an invitation and optionally sets a password for the app
+    /// </summary>
+    /// <param name="codeHash">Hash of the invitation token</param>
+    /// <param name="passwordHash">Password for this app; null keeps the current one</param>
+    /// <returns>True when the link became active</returns>
+    public bool TryAccept(
+        string codeHash,
+        string? passwordHash)
+    {
+        if (!TryConfirm(codeHash)) return false;
+
+        if (passwordHash is not null)
+            PasswordHash = passwordHash;
 
         return true;
     }

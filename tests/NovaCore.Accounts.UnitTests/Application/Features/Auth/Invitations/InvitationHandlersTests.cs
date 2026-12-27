@@ -1,5 +1,8 @@
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Users;
+using NovaCore.Accounts.Application.Abstractions.Settings;
+using NovaCore.Accounts.Application.Abstractions.Verification;
+using NovaCore.Accounts.Application.Features.Auth.Invitations;
 using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.AcceptInvitation;
 using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.InviteMember;
 using NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.ResendInvitation;
@@ -19,16 +22,25 @@ public sealed class InvitationHandlersTests
     private readonly IPrivilegeGuard _privileges = Substitute.For<IPrivilegeGuard>();
     private readonly IPasswordService _passwords = Substitute.For<IPasswordService>();
     private readonly IEmailVerificationService _verification = Substitute.For<IEmailVerificationService>();
+    private readonly IInvitationSender _sender = Substitute.For<IInvitationSender>();
+    private readonly IAccountAppReadService _linkReads = Substitute.For<IAccountAppReadService>();
+    private readonly IAccountAppWriteService _linkWrites = Substitute.For<IAccountAppWriteService>();
     private readonly IAuthAttemptGuard _guard = Substitute.For<IAuthAttemptGuard>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
 
     public InvitationHandlersTests()
     {
-        _verification.NewCode().Returns("123456");
+        _sender.NewToken().Returns("123456");
+        _linkReads
+            .ListPendingAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
+            .Returns([]);
         _verification
             .HashCode(Arg.Any<string>())
             .Returns(x => "hash-" + x.Arg<string>());
         _passwords.Hash(Arg.Any<string>()).Returns("password-hash");
+        _roles
+            .GetAppIdsAsync(Arg.Any<IReadOnlyCollection<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns([]);
         _unitOfWork
             .ExecuteTransactionAsync(
                 Arg.Any<Func<Task>>(),
@@ -41,6 +53,8 @@ public sealed class InvitationHandlersTests
             });
     }
 
+    private AppInvitations Links() => new(_linkReads, _linkWrites);
+
     private InviteMemberHandler InviteHandler() => new(
         _reads,
         _writes,
@@ -49,6 +63,9 @@ public sealed class InvitationHandlersTests
         _privileges,
         _passwords,
         _verification,
+        _sender,
+        Links(),
+        Substitute.For<ICurrentApp>(),
         Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
         TimeProvider.System,
         _unitOfWork);
@@ -73,9 +90,8 @@ public sealed class InvitationHandlersTests
         await _privileges.Received(1).EnsureCanGrantAsync(
             Arg.Is<IReadOnlyCollection<string>>(x => x!.Contains("a:b:view")),
             Arg.Any<CancellationToken>());
-        await _verification.Received(1).SendAsync(
-            "mina@mail.com",
-            "123456",
+        await _sender.Received(1).SendAsync(
+            Arg.Is<InvitationMessage>(x => x!.Email == "mina@mail.com" && x.Token == "123456"),
             Arg.Any<CancellationToken>());
     }
 
@@ -123,6 +139,8 @@ public sealed class InvitationHandlersTests
             _reads,
             _writes,
             _verification,
+            _sender,
+            Links(),
             Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
             TimeProvider.System);
 
@@ -133,9 +151,8 @@ public sealed class InvitationHandlersTests
             "hash-123456",
             Arg.Any<DateTime>(),
             Arg.Any<CancellationToken>());
-        await _verification.Received(1).SendAsync(
-            "mina@mail.com",
-            "123456",
+        await _sender.Received(1).SendAsync(
+            Arg.Is<InvitationMessage>(x => x!.Email == "mina@mail.com" && x.Token == "123456"),
             Arg.Any<CancellationToken>());
     }
 
@@ -152,6 +169,8 @@ public sealed class InvitationHandlersTests
             _reads,
             _writes,
             _verification,
+            _sender,
+            Links(),
             Microsoft.Extensions.Options.Options.Create(new AuthSettings()),
             TimeProvider.System);
 
@@ -164,6 +183,7 @@ public sealed class InvitationHandlersTests
         _verification,
         _passwords,
         _guard,
+        Links(),
         TimeProvider.System);
 
     [Fact]

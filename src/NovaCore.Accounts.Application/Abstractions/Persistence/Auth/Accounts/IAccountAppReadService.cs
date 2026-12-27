@@ -14,4 +14,13 @@ public interface IAccountAppReadService
         Guid accountId,
         Guid appId,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Reads the links of an account that still wait for confirmation
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <returns>A collection of links</returns>
+    Task<AccountApp[]> ListPendingAsync(
+        Guid accountId,
+        CancellationToken ct = default);
 }

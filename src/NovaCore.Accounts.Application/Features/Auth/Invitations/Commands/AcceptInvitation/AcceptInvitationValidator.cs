@@ -10,11 +10,11 @@ public sealed class AcceptInvitationValidator : AbstractValidator<AcceptInvitati
 
         RuleFor(x => x.Code)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(100);
 
         RuleFor(x => x.Password)
-            .NotEmpty()
             .MinimumLength(8)
-            .MaximumLength(200);
+            .MaximumLength(200)
+            .When(x => !string.IsNullOrEmpty(x.Password));
     }
 }

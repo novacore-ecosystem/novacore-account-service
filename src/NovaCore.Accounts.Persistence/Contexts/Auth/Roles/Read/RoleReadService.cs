@@ -9,6 +9,18 @@ public sealed class RoleReadService(
     AccountsDbContext dbContext,
     ICurrentApp currentApp) : IRoleReadService, IPersistenceService
 {
+    public async Task<Guid[]> GetAppIdsAsync(
+        IReadOnlyCollection<Guid> roleIds,
+        CancellationToken ct = default)
+    {
+        return await dbContext.Roles
+            .AsNoTracking()
+            .Where(x => roleIds.Contains(x.Id) && x.AppId != null)
+            .Select(x => x.AppId!.Value)
+            .Distinct()
+            .ToArrayAsync(ct);
+    }
+
     public async Task<Guid?> FindIdByCodeAsync(
         string code,
         CancellationToken ct = default)

@@ -3,4 +3,4 @@ namespace NovaCore.Accounts.Application.Features.Auth.Invitations.Commands.Accep
 public sealed record AcceptInvitationCommand(
     string Identifier,
     string Code,
-    string Password) : ICommand;
+    string? Password) : ICommand;

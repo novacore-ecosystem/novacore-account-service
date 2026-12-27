@@ -1,6 +1,7 @@
 using NovaCore.Accounts.Application.Abstractions.Security;
 using NovaCore.Accounts.Application.Abstractions.Verification;
 using NovaCore.Accounts.Domain.Auth.Accounts;
+using NovaCore.Accounts.Domain.Auth.Enums;
 using NovaCore.BuildingBlock.Application.Abstractions.Security;
 
 using ValidationException = NovaCore.BuildingBlock.Application.Exceptions.ValidationException;
@@ -13,6 +14,7 @@ public sealed class AcceptInvitationHandler(
     IEmailVerificationService emailVerificationService,
     IPasswordService passwordService,
     IAuthAttemptGuard attemptGuard,
+    AppInvitations appInvitations,
     TimeProvider timeProvider) : ICommandHandler<AcceptInvitationCommand>
 {
     private const string _invalidCode = "The code is invalid or expired.";
@@ -29,15 +31,24 @@ public sealed class AcceptInvitationHandler(
 
         var account = await accountReadService.FindByLoginAsync(username, ct);
         var codeHash = emailVerificationService.HashCode(request.Code.Trim());
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var passwordHash = string.IsNullOrEmpty(request.Password)
+            ? null
+            : passwordService.Hash(request.Password);
 
-        var isAccepted = account is not null
-            && await accountWriteService.AcceptInvitationAsync(
+        var isAccepted = account?.Status switch
+        {
+            AccountStatus.Invited => await AcceptNewAsync(
                 account.Id,
                 codeHash,
-                passwordService.Hash(request.Password),
-                now,
-                ct);
+                passwordHash,
+                ct),
+            AccountStatus.Active => await appInvitations.AcceptAsync(
+                account.Id,
+                codeHash,
+                passwordHash,
+                ct) > 0,
+            _ => false,
+        };
         if (!isAccepted)
         {
             await attemptGuard.RegisterCodeFailureAsync(
@@ -52,5 +63,39 @@ public sealed class AcceptInvitationHandler(
             AuthCodePurpose.Invitation,
             username,
             ct);
+    }
+
+    /// <summary>
+    /// Sets the first password of a new account and opens its invited apps
+    /// </summary>
+    /// <param name="accountId">Account id</param>
+    /// <param name="codeHash">Hash of the token entered</param>
+    /// <param name="passwordHash">Hash of the chosen password</param>
+    /// <returns>True when the invitation was accepted</returns>
+    private async Task<bool> AcceptNewAsync(
+        Guid accountId,
+        string codeHash,
+        string? passwordHash,
+        CancellationToken ct)
+    {
+        if (passwordHash is null)
+            throw new ValidationException(nameof(AcceptInvitationCommand.Password), "A password is required.");
+
+        var isAccepted = await accountWriteService.AcceptInvitationAsync(
+            accountId,
+            codeHash,
+            passwordHash,
+            timeProvider.GetUtcNow().UtcDateTime,
+            ct);
+        if (!isAccepted) return false;
+
+        // The account password serves these apps too
+        await appInvitations.AcceptAsync(
+            accountId,
+            codeHash,
+            passwordHash: null,
+            ct);
+
+        return true;
     }
 }

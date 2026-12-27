@@ -60,4 +60,20 @@ public sealed class AccountAppWriteService(
             link => link.ClearPassword(),
             ct);
     }
+
+    public async Task<bool> AcceptInvitationAsync(
+        Guid id,
+        string codeHash,
+        string? passwordHash,
+        CancellationToken ct = default)
+    {
+        var accepted = false;
+
+        await repository.UpdateAsync(
+            id,
+            link => accepted = link.TryAccept(codeHash, passwordHash),
+            ct);
+
+        return accepted;
+    }
 }

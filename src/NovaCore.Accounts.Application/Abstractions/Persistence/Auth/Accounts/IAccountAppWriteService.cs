@@ -52,4 +52,17 @@ public interface IAccountAppWriteService
     Task ClearPasswordAsync(
         Guid id,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Activates an invited link when the token matches
+    /// </summary>
+    /// <param name="id">Link id</param>
+    /// <param name="codeHash">Hash of the invitation token</param>
+    /// <param name="passwordHash">Password for the app; null keeps the current one</param>
+    /// <returns>True when the link became active</returns>
+    Task<bool> AcceptInvitationAsync(
+        Guid id,
+        string codeHash,
+        string? passwordHash,
+        CancellationToken ct = default);
 }
