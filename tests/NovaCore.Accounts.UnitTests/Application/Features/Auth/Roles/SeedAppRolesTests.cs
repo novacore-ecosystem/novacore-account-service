@@ -1,3 +1,4 @@
+using NovaCore.Accounts.Domain.Auth.ValueObjects;
 using NovaCore.Accounts.Application.Abstractions.Persistence.Auth.Roles;
 using NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SeedAppRoles;
 using NovaCore.Accounts.Domain.Auth.Constants;
@@ -30,5 +31,14 @@ public sealed class SeedAppRolesTests
         admin.Permissions.ShouldNotBeEmpty();
         user.IsDefault.ShouldBeTrue();
         user.Permissions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Seeds_HaveCodesTheRoleAccepts()
+    {
+        var codes = StaticRoleSeeds.All.Select(x => x.Code).ToArray();
+
+        foreach (var code in codes)
+            RoleCode.Create(code).Value.ShouldBe(code);
     }
 }
