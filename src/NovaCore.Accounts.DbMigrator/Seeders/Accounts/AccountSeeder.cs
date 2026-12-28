@@ -15,12 +15,15 @@ public sealed class AccountSeeder(
 {
     public override string Name => AccountSeederKeys.Name;
 
-    protected override Task SeedAsync(
+    protected override async Task SeedAsync(
         SeedExecution execution,
-        CancellationToken ct) => RunProcessorAsync(
+        CancellationToken ct)
+    {
+        await RunProcessorAsync(
             new SeedRootAccountProcessor(
                 dbContext,
                 passwordService,
                 loggerFactory.CreateLogger<SeedRootAccountProcessor>()),
             ct);
+    }
 }

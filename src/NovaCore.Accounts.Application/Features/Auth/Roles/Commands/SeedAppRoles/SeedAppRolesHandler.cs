@@ -5,11 +5,13 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Commands.SeedAppRole
 public sealed class SeedAppRolesHandler(
     IAppRoleSeeder appRoleSeeder) : ICommandHandler<SeedAppRolesCommand>
 {
-    public Task Handle(
+    public async Task Handle(
         SeedAppRolesCommand request,
         CancellationToken ct = default)
-        => appRoleSeeder.SeedAsync(
+    {
+        await appRoleSeeder.SeedAsync(
             request.AppId,
             StaticRoleSeeds.All,
             ct);
+    }
 }

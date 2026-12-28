@@ -6,12 +6,14 @@ namespace NovaCore.Accounts.Application.Features.Auth.Roles.Queries.SearchRoleRo
 public sealed class SearchRoleRowsHandler(IRoleReadService roleReadService)
     : IQueryHandler<SearchRoleRowsQuery, RoleRowPageDto>
 {
-    public Task<RoleRowPageDto> Handle(
+    public async Task<RoleRowPageDto> Handle(
         SearchRoleRowsQuery request,
         CancellationToken ct = default)
-        => roleReadService.SearchRowsAsync(
+    {
+        return await roleReadService.SearchRowsAsync(
             request.Search?.Trim(),
             request.PageNumber,
             request.PageSize,
             ct);
+    }
 }

@@ -6,7 +6,7 @@ using NovaCore.Accounts.Application.Features.Auth.Permissions.DTOs;
 using NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedPermissionCatalog.History;
 using NovaCore.Accounts.Domain.Auth.Permissions;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
-using NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;
+using NovaCore.Accounts.DbMigrator.Seeders.Roles.Factories;
 using NovaCore.BuildingBlock.Migration;
 using NovaCore.BuildingBlock.Migration.Processors;
 using NovaCore.BuildingBlock.SharedKernel.Authorization;
@@ -42,9 +42,9 @@ public sealed class SeedPermissionCatalogProcessor(
         var change = new PermissionCatalogChange(
             [.. present],
             [.. catalog.Removed]);
-        var result = await new PermissionCatalogWriteService(dbContext).ApplyAsync(
-            change,
-            ct);
+        var result = await PermissionServiceFactory
+            .CreateCatalogWriteService(dbContext)
+            .ApplyAsync(change, ct);
 
         logger.LogInformation(
             "Permission catalog applied: {Created} created, {Activated} activated, {Deprecated} deprecated, {Deleted} deleted",

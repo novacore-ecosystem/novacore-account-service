@@ -31,7 +31,9 @@ public sealed class TokenVersionService(
     public async Task<TokenVersions> ForAccountAsync(
         Account account,
         CancellationToken ct = default)
-        => await BuildAsync(account.AuthVersion, ct);
+    {
+        return await BuildAsync(account.AuthVersion, ct);
+    }
 
     public async Task<TokenVersions> CurrentAsync(
         Guid accountId,

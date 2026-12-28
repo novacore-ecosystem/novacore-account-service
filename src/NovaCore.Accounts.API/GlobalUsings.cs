@@ -6,3 +6,8 @@ global using NovaCore.BuildingBlock.Application.Abstractions.Common;
 global using NovaCore.BuildingBlock.SharedKernel.Constants;
 global using NovaCore.BuildingBlock.SharedKernel.Extensions;
 global using NovaCore.BuildingBlock.Web.Authorization;
+global using NovaCore.Accounts.Application.Features.Auth.Accounts.Services;
+global using NovaCore.Accounts.Application.Features.Auth.Permissions.Services;
+global using NovaCore.Accounts.Application.Features.Auth.Roles.Services;
+global using NovaCore.Accounts.Application.Features.Members.Services;
+global using NovaCore.Accounts.Application.Features.Users.Services;

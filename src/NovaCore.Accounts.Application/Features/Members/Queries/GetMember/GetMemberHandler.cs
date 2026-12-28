@@ -9,6 +9,8 @@ public sealed class GetMemberHandler(IMemberReadService memberReadService)
     public async Task<MemberDto> Handle(
         GetMemberQuery request,
         CancellationToken ct = default)
-        => await memberReadService.GetAsync(request.Id, ct)
+    {
+        return await memberReadService.GetAsync(request.Id, ct)
             ?? throw new NotFoundException("Member", request.Id);
+    }
 }

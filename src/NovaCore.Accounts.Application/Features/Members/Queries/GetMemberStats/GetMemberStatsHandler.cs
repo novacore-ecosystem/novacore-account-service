@@ -6,8 +6,10 @@ namespace NovaCore.Accounts.Application.Features.Members.Queries.GetMemberStats;
 public sealed class GetMemberStatsHandler(IMemberReadService memberReadService)
     : IQueryHandler<GetMemberStatsQuery, MemberStatsDto>
 {
-    public Task<MemberStatsDto> Handle(
+    public async Task<MemberStatsDto> Handle(
         GetMemberStatsQuery request,
         CancellationToken ct = default)
-        => memberReadService.GetStatsAsync(ct);
+    {
+        return await memberReadService.GetStatsAsync(ct);
+    }
 }

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using NovaCore.Accounts.Application.Common;
 using NovaCore.Accounts.Domain.Auth.Roles;
 using NovaCore.Accounts.Domain.Auth.ValueObjects;
-using NovaCore.Accounts.Persistence.Contexts.Auth.Permissions.Write;
+using NovaCore.Accounts.DbMigrator.Seeders.Roles.Factories;
 using NovaCore.BuildingBlock.Migration.Processors;
 
 namespace NovaCore.Accounts.DbMigrator.Seeders.Roles.Processors.SeedSystemRoles;
@@ -44,6 +44,7 @@ public sealed class SeedSystemRolesProcessor(
         }
 
         await dbContext.SaveChangesAsync(ct);
-        await OperatorRoleGrants.SyncAsync(dbContext, ct);
+        var operatorRoleGrants = PermissionServiceFactory.CreateOperatorRoleGrants(dbContext);
+        await operatorRoleGrants.SyncAsync(ct);
     }
 }

@@ -6,5 +6,7 @@ public sealed class TenantDatabaseInitializer(AccountsDbContext dbContext)
     : ITenantDatabaseInitializer, IPersistenceService
 {
     public async Task MigrateAsync(CancellationToken ct = default)
-        => await dbContext.Database.MigrateAsync(ct);
+    {
+        await dbContext.Database.MigrateAsync(ct);
+    }
 }

@@ -39,15 +39,19 @@ public sealed class ProtectedSubjects(
         return ids.Contains(roleId);
     }
 
-    public Task<bool> IsSystemAdminRoleAsync(
+    public async Task<bool> IsSystemAdminRoleAsync(
         Guid roleId,
         CancellationToken ct = default)
-        => readService.IsSystemAdminRoleAsync(roleId, ct);
+    {
+        return await readService.IsSystemAdminRoleAsync(roleId, ct);
+    }
 
-    public Task<bool> HoldsSystemAdminAsync(
+    public async Task<bool> HoldsSystemAdminAsync(
         Guid accountId,
         CancellationToken ct = default)
-        => readService.HoldsSystemAdminAsync(accountId, ct);
+    {
+        return await readService.HoldsSystemAdminAsync(accountId, ct);
+    }
 
     public async Task RefreshAsync(CancellationToken ct = default)
     {

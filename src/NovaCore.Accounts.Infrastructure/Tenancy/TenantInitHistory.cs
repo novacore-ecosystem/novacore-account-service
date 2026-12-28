@@ -38,9 +38,11 @@ public sealed class TenantInitHistory(IMongoDatabase database) : ITenantInitHist
     public async Task<bool> HasSucceededAsync(
         Guid tenantId,
         CancellationToken ct = default)
-        => await Runs
+    {
+        return await Runs
             .Find(x => x.TenantId == tenantId && x.LastSucceededAt != null)
             .AnyAsync(ct);
+    }
 
     public async Task<TenantInitRunInfo?> GetAsync(
         Guid tenantId,
