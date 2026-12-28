@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using System.Text;
 using System.Threading.RateLimiting;
 
-
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -23,6 +22,8 @@ using NovaCore.BuildingBlock.Web.HealthChecks;
 using NovaCore.BuildingBlock.Web.Audit;
 using NovaCore.BuildingBlock.Web.Swagger;
 using NovaCore.BuildingBlock.Web.Swagger.Configuration;
+
+using NovaCore.Accounts.API.Setup;
 
 namespace NovaCore.Accounts.API;
 
@@ -77,83 +78,6 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Exposes events that kept failing, to read them and run them again
-    /// </summary>
-    /// <param name="services">Service collection</param>
-    /// <returns>The same collection</returns>
-    private static IServiceCollection AddDeadLetters(
-        this IServiceCollection services)
-    {
-        var read = new DeadLetterEndpoint
-        {
-            Protect = builder => builder.RequirePermissions(
-                AccountsPermissions.DeadLetter.View),
-        };
-        var retry = new DeadLetterEndpoint
-        {
-            Protect = builder => builder.RequirePermissions(
-                AccountsPermissions.DeadLetter.Retry),
-        };
-        var options = new DeadLetterEndpointOptions
-        {
-            Search = read,
-            Count = read,
-            Get = read,
-            Retry = retry,
-            RetryMany = retry,
-            RetryAll = retry,
-        };
-        services.AddDeadLetterEndpoints(options);
-
-        return services;
-    }
-
-    /// <summary>
-    /// Validates access tokens with the shared signing settings
-    /// </summary>
-    /// <param name="services">Service collection</param>
-    /// <returns>The same collection</returns>
-    private static IServiceCollection AddJwtAuthentication(
-        this IServiceCollection services)
-    {
-        services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer();
-        services
-            .AddOptions<JwtBearerOptions>(
-                JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtSettings>>((bearer, jwt) =>
-            {
-                var settings = jwt.Value;
-                bearer.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(settings.SecretKey));
-                bearer.TokenValidationParameters.ValidIssuer = settings.Issuer;
-                bearer.TokenValidationParameters.ValidAudience = settings.Audience;
-                bearer.TokenValidationParameters.ValidateIssuerSigningKey = true;
-                bearer.TokenValidationParameters.ClockSkew = TimeSpan.Zero;
-            });
-
-        return services;
-    }
-
-    /// <summary>
-    /// Allows the configured browser origins; none means no cross-origin access
-    /// </summary>
-    /// <param name="services">Service collection</param>
-    /// <param name="configuration">Configuration</param>
-    /// <returns>The same collection</returns>
-    private static IServiceCollection AddCors(
-        this IServiceCollection services,
-        IConfiguration configuration)
-    {
-        var origins = GetAllowedOrigins(configuration);
-
-        return origins.Length == 0
-            ? services.AddCors()
-            : services.AddCorsPolicy(CorsPolicy, origins);
-    }
-
-    /// <summary>
     /// Reads the browser origins
     /// </summary>
     /// <param name="configuration">Configuration</param>
@@ -162,41 +86,4 @@ public static class DependencyInjection
         => configuration
             .GetSection("Cors:AllowedOrigins")
             .Get<string[]>() ?? [];
-
-    /// <summary>
-    /// Slows down password guessing per caller address
-    /// </summary>
-    /// <param name="services">Service collection</param>
-    /// <returns>The same collection</returns>
-    private static IServiceCollection AddLoginRateLimit(
-        this IServiceCollection services)
-    {
-        return services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(
-                LoginRateLimit,
-                context => RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = 10,
-                        Window = TimeSpan.FromMinutes(1),
-                    }));
-        });
-    }
-
-    /// <summary>
-    /// Registers gRPC with the caller check
-    /// </summary>
-    /// <param name="services">Service collection</param>
-    /// <param name="configuration">Configuration</param>
-    /// <returns>The same collection</returns>
-    private static IServiceCollection AddServiceGrpc(
-        this IServiceCollection services,
-        IConfiguration configuration)
-    {
-        return services.AddGrpcServer(options => options.Interceptors.Add<ServiceKeyInterceptor>(
-            configuration["ServiceAccess:ApiKey"] ?? string.Empty));
-    }
 }
